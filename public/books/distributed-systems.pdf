@@ -1,0 +1,126 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>
+endobj
+2 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Courier >>
+endobj
+4 0 obj
+<< /Type /Pages /Kids [6 0 R 8 0 R 10 0 R 12 0 R] /Count 4 >>
+endobj
+5 0 obj
+<< /Length 1481 >>
+stream
+0.07 0.09 0.14 rg 0 742 612 50 re f
+0.06 0.72 0.50 rg 0 740 612 2 re f
+1 1 1 rg BT /F1 11 Tf 44 762 Td (Distributed Systems Architecture  |  Elena Vance) Tj ET
+0.64 0.70 0.78 rg BT /F3 9 Tf 510 762 Td (Page 1/4) Tj ET
+0.08 0.11 0.16 rg BT /F1 20 Tf 44 690 Td (Chapter 1: Consensus Under Partition) Tj ET
+0.06 0.72 0.50 rg 44 676 64 3 re f
+0.18 0.22 0.29 rg BT /F2 11.5 Tf 44 640 Td (Modern mobile edge networks routinely experience asymmetric latency,) Tj ET
+0.18 0.22 0.29 rg BT /F2 11.5 Tf 44 622 Td (packet reordering, and sudden radio handoffs between cellular and Wi-Fi) Tj ET
+0.18 0.22 0.29 rg BT /F2 11.5 Tf 44 604 Td (interfaces.) Tj ET
+0.18 0.22 0.29 rg BT /F2 11.5 Tf 44 576 Td (Designing resilient client synchronization engines requires separating) Tj ET
+0.18 0.22 0.29 rg BT /F2 11.5 Tf 44 558 Td (idempotent command logs from view projections so partial failures never) Tj ET
+0.18 0.22 0.29 rg BT /F2 11.5 Tf 44 540 Td (corrupt local state.) Tj ET
+0.95 0.96 0.98 rg 44 417 524 92 re f
+0.82 0.85 0.90 RG 1 w 44 417 524 92 re S
+0.06 0.55 0.38 rg BT /F1 10 Tf 60 488 Td (Fig 1.1 - Replicated Log State Machine) Tj ET
+0.20 0.25 0.33 rg BT /F3 9.5 Tf 60 464 Td ([Client Write] -> [Local WAL] -> [Idempotent Sync Queue] -> [Primary Quorum]) Tj ET
+0.20 0.25 0.33 rg BT /F3 9.5 Tf 60 444 Td (Invariant: Monotonic sequence numbers guarantee deterministic replay.) Tj ET
+0.52 0.58 0.67 rg BT /F2 8.5 Tf 44 36 Td (Kinetix Hub Protected Edition - Canvas Read-Only Document) Tj ET
+endstream
+endobj
+6 0 obj
+<< /Type /Page /Parent 4 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 1 0 R /F2 2 0 R /F3 3 0 R >> >> /Contents 5 0 R >>
+endobj
+7 0 obj
+<< /Length 1364 >>
+stream
+0.07 0.09 0.14 rg 0 742 612 50 re f
+0.06 0.72 0.50 rg 0 740 612 2 re f
+1 1 1 rg BT /F1 11 Tf 44 762 Td (Distributed Systems Architecture  |  Elena Vance) Tj ET
+0.64 0.70 0.78 rg BT /F3 9 Tf 510 762 Td (Page 2/4) Tj ET
+0.08 0.11 0.16 rg BT /F1 20 Tf 44 690 Td (Chapter 2: Quorum Reads and Leases) Tj ET
+0.06 0.72 0.50 rg 44 676 64 3 re f
+0.18 0.22 0.29 rg BT /F2 11.5 Tf 44 640 Td (Leader leases bound clock drift across regional replicas, enabling) Tj ET
+0.18 0.22 0.29 rg BT /F2 11.5 Tf 44 622 Td (linearizable reads without forcing every mobile client request through a) Tj ET
+0.18 0.22 0.29 rg BT /F2 11.5 Tf 44 604 Td (full Raft round-trip.) Tj ET
+0.18 0.22 0.29 rg BT /F2 11.5 Tf 44 576 Td (When a lease expires during a network partition, the node automatically) Tj ET
+0.18 0.22 0.29 rg BT /F2 11.5 Tf 44 558 Td (steps down to prevent split-brain stale reads.) Tj ET
+0.95 0.96 0.98 rg 44 435 524 92 re f
+0.82 0.85 0.90 RG 1 w 44 435 524 92 re S
+0.06 0.55 0.38 rg BT /F1 10 Tf 60 506 Td (Fig 2.1 - Lease Window Timeline) Tj ET
+0.20 0.25 0.33 rg BT /F3 9.5 Tf 60 482 Td (t0: Heartbeat Ack  |  [--- Safe Read Lease \(450ms\) ---]  |  t1: Step Down) Tj ET
+0.20 0.25 0.33 rg BT /F3 9.5 Tf 60 462 Td (Clock drift margin: +/- 15ms NTP monotonic bound.) Tj ET
+0.52 0.58 0.67 rg BT /F2 8.5 Tf 44 36 Td (Kinetix Hub Protected Edition - Canvas Read-Only Document) Tj ET
+endstream
+endobj
+8 0 obj
+<< /Type /Page /Parent 4 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 1 0 R /F2 2 0 R /F3 3 0 R >> >> /Contents 7 0 R >>
+endobj
+9 0 obj
+<< /Length 960 >>
+stream
+0.07 0.09 0.14 rg 0 742 612 50 re f
+0.06 0.72 0.50 rg 0 740 612 2 re f
+1 1 1 rg BT /F1 11 Tf 44 762 Td (Distributed Systems Architecture  |  Elena Vance) Tj ET
+0.64 0.70 0.78 rg BT /F3 9 Tf 510 762 Td (Page 3/4) Tj ET
+0.08 0.11 0.16 rg BT /F1 20 Tf 44 690 Td (Chapter 3: Backpressure & Adaptive Batching) Tj ET
+0.06 0.72 0.50 rg 44 676 64 3 re f
+0.18 0.22 0.29 rg BT /F2 11.5 Tf 44 640 Td (Unbounded retry queues amplify tail latency during recovery storms.) Tj ET
+0.18 0.22 0.29 rg BT /F2 11.5 Tf 44 622 Td (Token-bucket admission control paired with exponential jitter preserves) Tj ET
+0.18 0.22 0.29 rg BT /F2 11.5 Tf 44 604 Td (throughput.) Tj ET
+0.18 0.22 0.29 rg BT /F2 11.5 Tf 44 576 Td (Clients coalesce rapid mutations into compact delta frames before) Tj ET
+0.18 0.22 0.29 rg BT /F2 11.5 Tf 44 558 Td (flushing over metered connections.) Tj ET
+0.52 0.58 0.67 rg BT /F2 8.5 Tf 44 36 Td (Kinetix Hub Protected Edition - Canvas Read-Only Document) Tj ET
+endstream
+endobj
+10 0 obj
+<< /Type /Page /Parent 4 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 1 0 R /F2 2 0 R /F3 3 0 R >> >> /Contents 9 0 R >>
+endobj
+11 0 obj
+<< /Length 763 >>
+stream
+0.07 0.09 0.14 rg 0 742 612 50 re f
+0.06 0.72 0.50 rg 0 740 612 2 re f
+1 1 1 rg BT /F1 11 Tf 44 762 Td (Distributed Systems Architecture  |  Elena Vance) Tj ET
+0.64 0.70 0.78 rg BT /F3 9 Tf 510 762 Td (Page 4/4) Tj ET
+0.08 0.11 0.16 rg BT /F1 20 Tf 44 690 Td (Chapter 4: Observability & Tail Latency) Tj ET
+0.06 0.72 0.50 rg 44 676 64 3 re f
+0.18 0.22 0.29 rg BT /F2 11.5 Tf 44 640 Td (Percentile histograms \(p50, p95, p99.9\) reveal queuing bottlenecks hidden) Tj ET
+0.18 0.22 0.29 rg BT /F2 11.5 Tf 44 622 Td (by arithmetic averages. Distributed trace context propagates across async) Tj ET
+0.18 0.22 0.29 rg BT /F2 11.5 Tf 44 604 Td (boundaries.) Tj ET
+0.52 0.58 0.67 rg BT /F2 8.5 Tf 44 36 Td (Kinetix Hub Protected Edition - Canvas Read-Only Document) Tj ET
+endstream
+endobj
+12 0 obj
+<< /Type /Page /Parent 4 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 1 0 R /F2 2 0 R /F3 3 0 R >> >> /Contents 11 0 R >>
+endobj
+13 0 obj
+<< /Type /Catalog /Pages 4 0 R >>
+endobj
+xref
+0 14
+0000000000 65535 f 
+0000000009 00000 n 
+0000000084 00000 n 
+0000000154 00000 n 
+0000000222 00000 n 
+0000000299 00000 n 
+0000001832 00000 n 
+0000001978 00000 n 
+0000003394 00000 n 
+0000003540 00000 n 
+0000004551 00000 n 
+0000004698 00000 n 
+0000005513 00000 n 
+0000005661 00000 n 
+trailer
+<< /Size 14 /Root 13 0 R >>
+startxref
+5711
+%%EOF

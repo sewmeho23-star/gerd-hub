@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="800" y2="450" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0B0E14" />
+      <stop offset="50%" stop-color="#19162B" />
+      <stop offset="100%" stop-color="#1E1B4B" />
+    </linearGradient>
+    <radialGradient id="orb" cx="0.5" cy="0.45" r="0.35">
+      <stop offset="0%" stop-color="#34D399" stop-opacity="0.4" />
+      <stop offset="60%" stop-color="#6366F1" stop-opacity="0.15" />
+      <stop offset="100%" stop-color="#0B0E14" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+  <rect width="800" height="450" fill="url(#bg)" />
+  <rect width="800" height="450" fill="url(#orb)" />
+  <circle cx="400" cy="210" r="76" fill="#0B0E14" stroke="#818CF8" stroke-width="2" />
+  <circle cx="400" cy="210" r="46" stroke="#34D399" stroke-width="2.5" stroke-dasharray="10 8" />
+  <circle cx="400" cy="210" r="12" fill="#34D399" />
+  <path d="M80 340 C 200 310, 310 370, 400 340 C 490 310, 600 370, 720 340" stroke="#34D399" stroke-opacity="0.5" stroke-width="2.5" fill="none" />
+  <path d="M80 365 C 200 335, 310 395, 400 365 C 490 335, 600 395, 720 365" stroke="#818CF8" stroke-opacity="0.4" stroke-width="2" fill="none" />
+</svg>

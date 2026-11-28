@@ -1,0 +1,6 @@
+{
+  "name": "Gerd Hub",
+  "description": "Mobile-first PWA & Android WebView-ready App Store, Protected PDF Library, and Media Hub.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

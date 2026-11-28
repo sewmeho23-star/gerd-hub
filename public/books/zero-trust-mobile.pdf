@@ -1,0 +1,94 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>
+endobj
+2 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Courier >>
+endobj
+4 0 obj
+<< /Type /Pages /Kids [6 0 R 8 0 R 10 0 R] /Count 3 >>
+endobj
+5 0 obj
+<< /Length 1295 >>
+stream
+0.07 0.09 0.14 rg 0 742 612 50 re f
+0.06 0.72 0.50 rg 0 740 612 2 re f
+1 1 1 rg BT /F1 11 Tf 44 762 Td (Zero-Trust Mobile Security  |  Nadia Al-Mansoor) Tj ET
+0.64 0.70 0.78 rg BT /F3 9 Tf 510 762 Td (Page 1/3) Tj ET
+0.08 0.11 0.16 rg BT /F1 20 Tf 44 690 Td (Chapter 1: Hardware-Backed Keystores) Tj ET
+0.06 0.72 0.50 rg 44 676 64 3 re f
+0.18 0.22 0.29 rg BT /F2 11.5 Tf 44 640 Td (StrongBox and Trusted Execution Environments isolate asymmetric signing) Tj ET
+0.18 0.22 0.29 rg BT /F2 11.5 Tf 44 622 Td (keys from the main Android OS kernel, thwarting memory extraction attacks.) Tj ET
+0.18 0.22 0.29 rg BT /F2 11.5 Tf 44 594 Td (Session tokens bound to hardware attestation certificates cannot be) Tj ET
+0.18 0.22 0.29 rg BT /F2 11.5 Tf 44 576 Td (replayed from cloned emulators.) Tj ET
+0.95 0.96 0.98 rg 44 453 524 92 re f
+0.82 0.85 0.90 RG 1 w 44 453 524 92 re S
+0.06 0.55 0.38 rg BT /F1 10 Tf 60 524 Td (Fig 1.1 - Attestation Chain) Tj ET
+0.20 0.25 0.33 rg BT /F3 9.5 Tf 60 500 Td (App KeyPair -> StrongBox TEE -> Google Play Integrity -> Backend Verifier) Tj ET
+0.20 0.25 0.33 rg BT /F3 9.5 Tf 60 480 Td (Result: Short-lived scoped JWT issued only to verified binary digests.) Tj ET
+0.52 0.58 0.67 rg BT /F2 8.5 Tf 44 36 Td (Kinetix Hub Protected Edition - Canvas Read-Only Document) Tj ET
+endstream
+endobj
+6 0 obj
+<< /Type /Page /Parent 4 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 1 0 R /F2 2 0 R /F3 3 0 R >> >> /Contents 5 0 R >>
+endobj
+7 0 obj
+<< /Length 673 >>
+stream
+0.07 0.09 0.14 rg 0 742 612 50 re f
+0.06 0.72 0.50 rg 0 740 612 2 re f
+1 1 1 rg BT /F1 11 Tf 44 762 Td (Zero-Trust Mobile Security  |  Nadia Al-Mansoor) Tj ET
+0.64 0.70 0.78 rg BT /F3 9 Tf 510 762 Td (Page 2/3) Tj ET
+0.08 0.11 0.16 rg BT /F1 20 Tf 44 690 Td (Chapter 2: Certificate Pinning & TLS 1.3) Tj ET
+0.06 0.72 0.50 rg 44 676 64 3 re f
+0.18 0.22 0.29 rg BT /F2 11.5 Tf 44 640 Td (Pinning SPKI public key hashes with backup rotation pins prevents rogue) Tj ET
+0.18 0.22 0.29 rg BT /F2 11.5 Tf 44 622 Td (root CA interception without bricking app updates.) Tj ET
+0.52 0.58 0.67 rg BT /F2 8.5 Tf 44 36 Td (Kinetix Hub Protected Edition - Canvas Read-Only Document) Tj ET
+endstream
+endobj
+8 0 obj
+<< /Type /Page /Parent 4 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 1 0 R /F2 2 0 R /F3 3 0 R >> >> /Contents 7 0 R >>
+endobj
+9 0 obj
+<< /Length 752 >>
+stream
+0.07 0.09 0.14 rg 0 742 612 50 re f
+0.06 0.72 0.50 rg 0 740 612 2 re f
+1 1 1 rg BT /F1 11 Tf 44 762 Td (Zero-Trust Mobile Security  |  Nadia Al-Mansoor) Tj ET
+0.64 0.70 0.78 rg BT /F3 9 Tf 510 762 Td (Page 3/3) Tj ET
+0.08 0.11 0.16 rg BT /F1 20 Tf 44 690 Td (Chapter 3: Protecting Read-Only Content) Tj ET
+0.06 0.72 0.50 rg 44 676 64 3 re f
+0.18 0.22 0.29 rg BT /F2 11.5 Tf 44 640 Td (Rendering sensitive documents to offscreen HTML5 canvas buffers with) Tj ET
+0.18 0.22 0.29 rg BT /F2 11.5 Tf 44 622 Td (dynamic session watermarks prevents trivial DOM scraping and bulk file) Tj ET
+0.18 0.22 0.29 rg BT /F2 11.5 Tf 44 604 Td (extraction.) Tj ET
+0.52 0.58 0.67 rg BT /F2 8.5 Tf 44 36 Td (Kinetix Hub Protected Edition - Canvas Read-Only Document) Tj ET
+endstream
+endobj
+10 0 obj
+<< /Type /Page /Parent 4 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 1 0 R /F2 2 0 R /F3 3 0 R >> >> /Contents 9 0 R >>
+endobj
+11 0 obj
+<< /Type /Catalog /Pages 4 0 R >>
+endobj
+xref
+0 12
+0000000000 65535 f 
+0000000009 00000 n 
+0000000084 00000 n 
+0000000154 00000 n 
+0000000222 00000 n 
+0000000292 00000 n 
+0000001639 00000 n 
+0000001785 00000 n 
+0000002509 00000 n 
+0000002655 00000 n 
+0000003458 00000 n 
+0000003605 00000 n 
+trailer
+<< /Size 12 /Root 11 0 R >>
+startxref
+3655
+%%EOF

@@ -1,0 +1,94 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>
+endobj
+2 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Courier >>
+endobj
+4 0 obj
+<< /Type /Pages /Kids [6 0 R 8 0 R 10 0 R] /Count 3 >>
+endobj
+5 0 obj
+<< /Length 1377 >>
+stream
+0.07 0.09 0.14 rg 0 742 612 50 re f
+0.06 0.72 0.50 rg 0 740 612 2 re f
+1 1 1 rg BT /F1 11 Tf 44 762 Td (Offline-First PWA Engineering  |  David Kowalski) Tj ET
+0.64 0.70 0.78 rg BT /F3 9 Tf 510 762 Td (Page 1/3) Tj ET
+0.08 0.11 0.16 rg BT /F1 20 Tf 44 690 Td (Chapter 1: Service Worker Lifecycles) Tj ET
+0.06 0.72 0.50 rg 44 676 64 3 re f
+0.18 0.22 0.29 rg BT /F2 11.5 Tf 44 640 Td (A resilient Progressive Web App decouples shell rendering from network) Tj ET
+0.18 0.22 0.29 rg BT /F2 11.5 Tf 44 622 Td (availability using cache-first static precaching and) Tj ET
+0.18 0.22 0.29 rg BT /F2 11.5 Tf 44 604 Td (stale-while-revalidate feeds.) Tj ET
+0.18 0.22 0.29 rg BT /F2 11.5 Tf 44 576 Td (Users retain instant access to bookmarked tools and cached manifests even) Tj ET
+0.18 0.22 0.29 rg BT /F2 11.5 Tf 44 558 Td (inside subway tunnels or airplane mode.) Tj ET
+0.95 0.96 0.98 rg 44 435 524 92 re f
+0.82 0.85 0.90 RG 1 w 44 435 524 92 re S
+0.06 0.55 0.38 rg BT /F1 10 Tf 60 506 Td (Fig 1.1 - Cache Strategy Matrix) Tj ET
+0.20 0.25 0.33 rg BT /F3 9.5 Tf 60 482 Td (App Shell \(/index.html, JS, CSS\) -> Precache + Stale-While-Revalidate) Tj ET
+0.20 0.25 0.33 rg BT /F3 9.5 Tf 60 462 Td (Dynamic API Feeds -> Network-First \(3s timeout\) -> IndexedDB / LocalStorage) Tj ET
+0.52 0.58 0.67 rg BT /F2 8.5 Tf 44 36 Td (Kinetix Hub Protected Edition - Canvas Read-Only Document) Tj ET
+endstream
+endobj
+6 0 obj
+<< /Type /Page /Parent 4 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 1 0 R /F2 2 0 R /F3 3 0 R >> >> /Contents 5 0 R >>
+endobj
+7 0 obj
+<< /Length 694 >>
+stream
+0.07 0.09 0.14 rg 0 742 612 50 re f
+0.06 0.72 0.50 rg 0 740 612 2 re f
+1 1 1 rg BT /F1 11 Tf 44 762 Td (Offline-First PWA Engineering  |  David Kowalski) Tj ET
+0.64 0.70 0.78 rg BT /F3 9 Tf 510 762 Td (Page 2/3) Tj ET
+0.08 0.11 0.16 rg BT /F1 20 Tf 44 690 Td (Chapter 2: Installability & Display Modes) Tj ET
+0.06 0.72 0.50 rg 44 676 64 3 re f
+0.18 0.22 0.29 rg BT /F2 11.5 Tf 44 640 Td (Providing a compliant manifest.json with 192px and 512px maskable icons) Tj ET
+0.18 0.22 0.29 rg BT /F2 11.5 Tf 44 622 Td (unlocks native standalone windowing on Android Chrome and iOS Safari.) Tj ET
+0.52 0.58 0.67 rg BT /F2 8.5 Tf 44 36 Td (Kinetix Hub Protected Edition - Canvas Read-Only Document) Tj ET
+endstream
+endobj
+8 0 obj
+<< /Type /Page /Parent 4 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 1 0 R /F2 2 0 R /F3 3 0 R >> >> /Contents 7 0 R >>
+endobj
+9 0 obj
+<< /Length 688 >>
+stream
+0.07 0.09 0.14 rg 0 742 612 50 re f
+0.06 0.72 0.50 rg 0 740 612 2 re f
+1 1 1 rg BT /F1 11 Tf 44 762 Td (Offline-First PWA Engineering  |  David Kowalski) Tj ET
+0.64 0.70 0.78 rg BT /F3 9 Tf 510 762 Td (Page 3/3) Tj ET
+0.08 0.11 0.16 rg BT /F1 20 Tf 44 690 Td (Chapter 3: Storage Quotas & Persistence) Tj ET
+0.06 0.72 0.50 rg 44 676 64 3 re f
+0.18 0.22 0.29 rg BT /F2 11.5 Tf 44 640 Td (Navigator.storage.persist\(\) protects offline bookmarks and cached assets) Tj ET
+0.18 0.22 0.29 rg BT /F2 11.5 Tf 44 622 Td (from opportunistic browser eviction under low disk conditions.) Tj ET
+0.52 0.58 0.67 rg BT /F2 8.5 Tf 44 36 Td (Kinetix Hub Protected Edition - Canvas Read-Only Document) Tj ET
+endstream
+endobj
+10 0 obj
+<< /Type /Page /Parent 4 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 1 0 R /F2 2 0 R /F3 3 0 R >> >> /Contents 9 0 R >>
+endobj
+11 0 obj
+<< /Type /Catalog /Pages 4 0 R >>
+endobj
+xref
+0 12
+0000000000 65535 f 
+0000000009 00000 n 
+0000000084 00000 n 
+0000000154 00000 n 
+0000000222 00000 n 
+0000000292 00000 n 
+0000001721 00000 n 
+0000001867 00000 n 
+0000002612 00000 n 
+0000002758 00000 n 
+0000003497 00000 n 
+0000003644 00000 n 
+trailer
+<< /Size 12 /Root 11 0 R >>
+startxref
+3694
+%%EOF

@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en" class="dark" data-font-size="medium">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <!--GERD_SEO_START-->
+    <title>Gerd Hub - Free Apps, Educational PDFs, AI Tools &amp; Guides</title>
+    <meta name="description" content="Discover free Android apps, educational PDFs &amp; AI tools on Gerd Hub | ነጻ የአንድሮይድ አፖችና የትምህርት PDF መጽሐፍት | تطبيقات أندرويد مجانية وكتب PDF تعليمية | Appiiwwan Android bilisaa fi kitaabota PDF | ናጻ ናይ ኣንድሮይድ ኣፕሊኬሽናትን PDF መጻሕፍትን." />
+    <meta name="keywords" content="Gerd Hub, free Android apps, educational PDFs, AI tools, study guides, offline learning, tech tutorials, digital library, ነጻ የአንድሮይድ አፖች, የትምህርት PDF መጽሐፍት, የቴክኖሎጂ መመሪያዎች, تطبيقات أندرويد مجانية, كتب PDF تعليمية, أدوات الذكاء الاصطناعي, Appiiwwan Android bilisaa, kitaabota PDF barnootaa, meeshaalee AI, ናጻ ናይ ኣንድሮይድ ኣፕሊኬሽናት, ናይ ትምህርቲ PDF መጻሕፍቲ, ናይ ቴክኖሎጂ መምርሒታት" />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+    <link rel="canonical" href="https://gerdhub.app/" />
+    <link rel="alternate" hreflang="en" href="https://gerdhub.app/" />
+    <link rel="alternate" hreflang="am" href="https://gerdhub.app/" />
+    <link rel="alternate" hreflang="ar" href="https://gerdhub.app/" />
+    <link rel="alternate" hreflang="om" href="https://gerdhub.app/" />
+    <link rel="alternate" hreflang="ti" href="https://gerdhub.app/" />
+    <link rel="alternate" hreflang="x-default" href="https://gerdhub.app/" />
+    <meta property="og:site_name" content="Gerd Hub" />
+    <meta property="og:title" content="Gerd Hub - Free Apps, Educational PDFs, AI Tools &amp; Guides" />
+    <meta property="og:description" content="Discover free Android apps, educational PDFs &amp; AI tools on Gerd Hub | ነጻ የአንድሮይድ አፖችና የትምህርት PDF መጽሐፍት | تطبيقات أندرويد مجانية وكتب PDF تعليمية | Appiiwwan Android bilisaa fi kitaabota PDF | ናጻ ናይ ኣንድሮይድ ኣፕሊኬሽናትን PDF መጻሕፍትን." />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://gerdhub.app/" />
+    <meta property="og:image" content="/pwa-512x512.png" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:locale:alternate" content="am_ET" />
+    <meta property="og:locale:alternate" content="ar_AR" />
+    <meta property="og:locale:alternate" content="om_ET" />
+    <meta property="og:locale:alternate" content="ti_ET" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Gerd Hub - Free Apps, Educational PDFs, AI Tools &amp; Guides" />
+    <meta name="twitter:description" content="Discover free Android apps, educational PDFs &amp; AI tools on Gerd Hub | ነጻ የአንድሮይድ አፖችና የትምህርት PDF መጽሐፍት | تطبيقات أندرويد مجانية وكتب PDF تعليمية | Appiiwwan Android bilisaa fi kitaabota PDF | ናጻ ናይ ኣንድሮይድ ኣፕሊኬሽናትን PDF መጻሕፍትን." />
+    <meta name="twitter:image" content="/pwa-512x512.png" />
+    <!--GERD_SEO_END-->
+
+    <!-- PWA & Mobile Meta -->
+    <meta name="theme-color" content="#0B0F19" id="meta-theme-color" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Gerd Hub" />
+    <link rel="manifest" href="/manifest.json" />
+    <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+
+    <!-- Typography: Plus Jakarta Sans, Inter, JetBrains Mono, Noto Sans Ethiopic -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+Ethiopic:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+
+
+    <!-- Apply saved theme, font size, and language before first paint -->
+    <script>
+      (function () {
+        try {
+          var savedTheme = localStorage.getItem('gerd_theme');
+          var isDark = savedTheme ? savedTheme === 'dark' : true;
+          document.documentElement.classList.toggle('dark', isDark);
+          var meta = document.getElementById('meta-theme-color');
+          if (meta) meta.setAttribute('content', isDark ? '#0B0F19' : '#F6F7F9');
+
+          var savedFont = localStorage.getItem('gerd_font_size');
+          if (savedFont === 'small' || savedFont === 'medium' || savedFont === 'large') {
+            document.documentElement.setAttribute('data-font-size', savedFont);
+          }
+
+          var savedLang = localStorage.getItem('gerd_lang');
+          if (savedLang === 'am' || savedLang === 'en' || savedLang === 'ar') {
+            document.documentElement.lang = savedLang;
+            document.documentElement.dir = savedLang === 'ar' ? 'rtl' : 'ltr';
+          }
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body class="bg-[#F6F7F9] text-slate-900 dark:bg-[#0B0F19] dark:text-slate-100 antialiased selection:bg-emerald-500/25 selection:text-emerald-600 dark:selection:text-emerald-300 min-h-screen transition-colors duration-200">
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
