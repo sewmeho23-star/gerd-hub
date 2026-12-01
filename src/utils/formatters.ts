@@ -1,9 +1,20 @@
-export function formatPublishedDate(isoString?: string, lang: 'en' | 'am' | 'ar' = 'en'): string {
+import type { AppLanguage } from '../types';
+
+export function formatPublishedDate(isoString?: string, lang: AppLanguage = 'en'): string {
   if (!isoString) return 'Nov 20, 2026';
   const date = new Date(isoString);
   if (Number.isNaN(date.getTime())) return 'Nov 20, 2026';
   try {
-    const locale = lang === 'am' ? 'am-ET' : lang === 'ar' ? 'ar-SA' : 'en-US';
+    const locale =
+      lang === 'am'
+        ? 'am-ET'
+        : lang === 'ar'
+          ? 'ar-SA'
+          : lang === 'om'
+            ? 'om-ET'
+            : lang === 'ti'
+              ? 'ti-ET'
+              : 'en-US';
     return date.toLocaleDateString(locale, {
       month: 'short',
       day: 'numeric',

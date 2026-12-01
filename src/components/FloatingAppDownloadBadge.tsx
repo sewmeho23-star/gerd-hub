@@ -22,7 +22,14 @@ export const FloatingAppDownloadBadge: React.FC<FloatingAppDownloadBadgeProps> =
   return (
     <div
       role="complementary"
-      aria-label={pickLangText(lang, 'Download Android App', 'አፑን ያውርዱ', 'تنزيل تطبيق أندرويد')}
+      aria-label={pickLangText(
+        lang,
+        'Download Android App',
+        'አፑን ያውርዱ',
+        'تنزيل تطبيق أندرويد',
+        'Appii Android Buufadhu',
+        'ናይ ኣንድሮይድ ኣፕ ኣውርድ'
+      )}
       className="fixed bottom-20 sm:bottom-6 end-3 sm:end-6 z-[60] flex items-center gerd-page-enter"
     >
       <div className="p-[1.5px] rounded-full bg-gradient-to-r from-emerald-500 via-teal-400 to-emerald-600 shadow-xl shadow-emerald-950/20 hover:scale-[1.02] active:scale-[0.98] transition-all">
@@ -42,7 +49,9 @@ export const FloatingAppDownloadBadge: React.FC<FloatingAppDownloadBadgeProps> =
                     lang,
                     'Download Android App',
                     'አፑን ያውርዱ',
-                    'تنزيل تطبيق أندرويد'
+                    'تنزيل تطبيق أندرويد',
+                    'Appii Android Buufadhu',
+                    'ናይ ኣንድሮይድ ኣፕ ኣውርድ'
                   )}
                 </span>
                 <span className="text-[9px] font-mono font-extrabold uppercase px-1 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">
@@ -54,7 +63,9 @@ export const FloatingAppDownloadBadge: React.FC<FloatingAppDownloadBadgeProps> =
                   lang,
                   'Offline Ready · 100% Free',
                   'ያለ ዳታ ይሰራል · ነጻ',
-                  'يعمل دون إنترنت · مجاني 100%'
+                  'يعمل دون إنترنت · مجاني 100%',
+                  'Intarneeta Malee · 100% Bilisa',
+                  'ብዘይ ኢንተርነት · 100% ነጻ'
                 )}
               </p>
             </div>

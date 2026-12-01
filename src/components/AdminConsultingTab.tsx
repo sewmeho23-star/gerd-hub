@@ -155,17 +155,25 @@ export const AdminConsultingTab: React.FC<AdminConsultingTabProps> = ({
   const [pkgTitle, setPkgTitle] = useState('');
   const [pkgTitleAm, setPkgTitleAm] = useState('');
   const [pkgTitleAr, setPkgTitleAr] = useState('');
+  const [pkgTitleOm, setPkgTitleOm] = useState('');
+  const [pkgTitleTi, setPkgTitleTi] = useState('');
   const [pkgDesc, setPkgDesc] = useState('');
   const [pkgDescAm, setPkgDescAm] = useState('');
   const [pkgDescAr, setPkgDescAr] = useState('');
+  const [pkgDescOm, setPkgDescOm] = useState('');
+  const [pkgDescTi, setPkgDescTi] = useState('');
   const [pkgDuration, setPkgDuration] = useState('60 min');
   const [pkgDurationAm, setPkgDurationAm] = useState('60 ደቂቃ');
   const [pkgDurationAr, setPkgDurationAr] = useState('60 دقيقة');
+  const [pkgDurationOm, setPkgDurationOm] = useState('');
+  const [pkgDurationTi, setPkgDurationTi] = useState('');
   const [pkgPriceEtb, setPkgPriceEtb] = useState('2500');
   const [pkgPriceUsd, setPkgPriceUsd] = useState('25');
   const [pkgBenefits, setPkgBenefits] = useState('');
   const [pkgBenefitsAm, setPkgBenefitsAm] = useState('');
   const [pkgBenefitsAr, setPkgBenefitsAr] = useState('');
+  const [pkgBenefitsOm, setPkgBenefitsOm] = useState('');
+  const [pkgBenefitsTi, setPkgBenefitsTi] = useState('');
   const [pkgPopular, setPkgPopular] = useState(false);
   const [pkgActive, setPkgActive] = useState(true);
   const [pkgSortOrder, setPkgSortOrder] = useState('1');
@@ -225,17 +233,25 @@ export const AdminConsultingTab: React.FC<AdminConsultingTabProps> = ({
     setPkgTitle('');
     setPkgTitleAm('');
     setPkgTitleAr('');
+    setPkgTitleOm('');
+    setPkgTitleTi('');
     setPkgDesc('');
     setPkgDescAm('');
     setPkgDescAr('');
+    setPkgDescOm('');
+    setPkgDescTi('');
     setPkgDuration('60 min');
     setPkgDurationAm('60 ደቂቃ');
     setPkgDurationAr('60 دقيقة');
+    setPkgDurationOm('');
+    setPkgDurationTi('');
     setPkgPriceEtb('2500');
     setPkgPriceUsd('25');
     setPkgBenefits('');
     setPkgBenefitsAm('');
     setPkgBenefitsAr('');
+    setPkgBenefitsOm('');
+    setPkgBenefitsTi('');
     setPkgPopular(false);
     setPkgActive(true);
     setPkgSortOrder(String(packages.length + 1));
@@ -246,17 +262,25 @@ export const AdminConsultingTab: React.FC<AdminConsultingTabProps> = ({
     setPkgTitle(pkg.title);
     setPkgTitleAm(pkg.title_am || '');
     setPkgTitleAr(pkg.title_ar || '');
+    setPkgTitleOm(pkg.title_om || '');
+    setPkgTitleTi(pkg.title_ti || '');
     setPkgDesc(pkg.description);
     setPkgDescAm(pkg.description_am || '');
     setPkgDescAr(pkg.description_ar || '');
+    setPkgDescOm(pkg.description_om || '');
+    setPkgDescTi(pkg.description_ti || '');
     setPkgDuration(pkg.duration);
     setPkgDurationAm(pkg.duration_am || '');
     setPkgDurationAr(pkg.duration_ar || '');
+    setPkgDurationOm(pkg.duration_om || '');
+    setPkgDurationTi(pkg.duration_ti || '');
     setPkgPriceEtb(String(pkg.price_etb));
     setPkgPriceUsd(String(pkg.price_usd));
     setPkgBenefits(pkg.benefits.join('\n'));
     setPkgBenefitsAm((pkg.benefits_am || []).join('\n'));
     setPkgBenefitsAr((pkg.benefits_ar || []).join('\n'));
+    setPkgBenefitsOm((pkg.benefits_om || []).join('\n'));
+    setPkgBenefitsTi((pkg.benefits_ti || []).join('\n'));
     setPkgPopular(Boolean(pkg.is_popular));
     setPkgActive(pkg.active !== false);
     setPkgSortOrder(String(pkg.sort_order));
@@ -278,23 +302,39 @@ export const AdminConsultingTab: React.FC<AdminConsultingTabProps> = ({
         .split('\n')
         .map((s) => s.trim())
         .filter(Boolean);
+      const benefitsOmList = pkgBenefitsOm
+        .split('\n')
+        .map((s) => s.trim())
+        .filter(Boolean);
+      const benefitsTiList = pkgBenefitsTi
+        .split('\n')
+        .map((s) => s.trim())
+        .filter(Boolean);
 
       await saveConsultingPackage({
         id: editingPkg?.id || `pkg-${Date.now()}`,
         title: pkgTitle,
         title_am: pkgTitleAm || undefined,
         title_ar: pkgTitleAr || undefined,
+        title_om: pkgTitleOm || undefined,
+        title_ti: pkgTitleTi || undefined,
         description: pkgDesc,
         description_am: pkgDescAm || undefined,
         description_ar: pkgDescAr || undefined,
+        description_om: pkgDescOm || undefined,
+        description_ti: pkgDescTi || undefined,
         duration: pkgDuration,
         duration_am: pkgDurationAm || undefined,
         duration_ar: pkgDurationAr || undefined,
+        duration_om: pkgDurationOm || undefined,
+        duration_ti: pkgDurationTi || undefined,
         price_etb: Number(pkgPriceEtb) || 0,
         price_usd: Number(pkgPriceUsd) || 0,
         benefits: benefitsList.length > 0 ? benefitsList : ['1-on-1 expert consultation'],
         benefits_am: benefitsAmList.length > 0 ? benefitsAmList : undefined,
         benefits_ar: benefitsArList.length > 0 ? benefitsArList : undefined,
+        benefits_om: benefitsOmList.length > 0 ? benefitsOmList : undefined,
+        benefits_ti: benefitsTiList.length > 0 ? benefitsTiList : undefined,
         is_popular: pkgPopular,
         active: pkgActive,
         sort_order: Number(pkgSortOrder) || 1,
@@ -855,6 +895,104 @@ export const AdminConsultingTab: React.FC<AdminConsultingTabProps> = ({
                   className="w-full p-3 rounded-xl bg-slate-50 dark:bg-[#0B0F19] border border-slate-200/85 dark:border-white/10 text-xs"
                 />
               </div>
+            </div>
+
+            <div className="space-y-2.5">
+              <details className="rounded-xl bg-slate-50 dark:bg-[#0B0F19] border border-slate-200/85 dark:border-white/10 p-3.5">
+                <summary className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 cursor-pointer select-none">
+                  Optional Afaan Oromoo Package Fields (title_om, description_om)
+                </summary>
+                <div className="mt-3 space-y-3">
+                  <div className="grid sm:grid-cols-2 gap-3">
+                    <div>
+                      <label className="block text-[11px] font-medium mb-1">Title (Afaan Oromoo)</label>
+                      <input
+                        value={pkgTitleOm}
+                        onChange={(e) => setPkgTitleOm(e.target.value)}
+                        placeholder="Gorsa Tarsiimoo Sa'aatii 1"
+                        className="w-full h-10 px-3 rounded-xl bg-white dark:bg-[#121826] border border-slate-200/85 dark:border-white/10 text-sm"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[11px] font-medium mb-1">Duration (Afaan Oromoo)</label>
+                      <input
+                        value={pkgDurationOm}
+                        onChange={(e) => setPkgDurationOm(e.target.value)}
+                        placeholder="Daqiiqaa 60 · Bilbila Kallattii"
+                        className="w-full h-10 px-3 rounded-xl bg-white dark:bg-[#121826] border border-slate-200/85 dark:border-white/10 text-sm"
+                      />
+                    </div>
+                  </div>
+                  <div>
+                    <label className="block text-[11px] font-medium mb-1">Description (Afaan Oromoo)</label>
+                    <textarea
+                      rows={2}
+                      value={pkgDescOm}
+                      onChange={(e) => setPkgDescOm(e.target.value)}
+                      placeholder="Ibsa paakeejii Afaan Oromootiin..."
+                      className="w-full p-2.5 rounded-xl bg-white dark:bg-[#121826] border border-slate-200/85 dark:border-white/10 text-sm"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] font-medium mb-1">Benefits OM (1 per line)</label>
+                    <textarea
+                      rows={2}
+                      value={pkgBenefitsOm}
+                      onChange={(e) => setPkgBenefitsOm(e.target.value)}
+                      placeholder={'Marii viidiyoo kallattii 1-tti-1\nTarree gochaa'}
+                      className="w-full p-2.5 rounded-xl bg-white dark:bg-[#121826] border border-slate-200/85 dark:border-white/10 text-xs"
+                    />
+                  </div>
+                </div>
+              </details>
+
+              <details className="rounded-xl bg-slate-50 dark:bg-[#0B0F19] border border-slate-200/85 dark:border-white/10 p-3.5">
+                <summary className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 cursor-pointer select-none">
+                  Optional Tigrinya Package Fields (ትግርኛ · title_ti, description_ti)
+                </summary>
+                <div className="mt-3 space-y-3">
+                  <div className="grid sm:grid-cols-2 gap-3">
+                    <div>
+                      <label className="block text-[11px] font-medium mb-1">Title (Tigrinya)</label>
+                      <input
+                        value={pkgTitleTi}
+                        onChange={(e) => setPkgTitleTi(e.target.value)}
+                        placeholder="ናይ 1 ሰዓት ዓሚቕ ስትራተጂካዊ ምኽሪ"
+                        className="w-full h-10 px-3 rounded-xl bg-white dark:bg-[#121826] border border-slate-200/85 dark:border-white/10 text-sm"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[11px] font-medium mb-1">Duration (Tigrinya)</label>
+                      <input
+                        value={pkgDurationTi}
+                        onChange={(e) => setPkgDurationTi(e.target.value)}
+                        placeholder="60 ደቒቕ · ቀጥታዊ ጻውዒት"
+                        className="w-full h-10 px-3 rounded-xl bg-white dark:bg-[#121826] border border-slate-200/85 dark:border-white/10 text-sm"
+                      />
+                    </div>
+                  </div>
+                  <div>
+                    <label className="block text-[11px] font-medium mb-1">Description (Tigrinya)</label>
+                    <textarea
+                      rows={2}
+                      value={pkgDescTi}
+                      onChange={(e) => setPkgDescTi(e.target.value)}
+                      placeholder="መግለጺ ፓኬጅ ብትግርኛ..."
+                      className="w-full p-2.5 rounded-xl bg-white dark:bg-[#121826] border border-slate-200/85 dark:border-white/10 text-sm"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] font-medium mb-1">Benefits TI (1 per line)</label>
+                    <textarea
+                      rows={2}
+                      value={pkgBenefitsTi}
+                      onChange={(e) => setPkgBenefitsTi(e.target.value)}
+                      placeholder={'ቀጥታዊ 1-ን-1 ቪድዮ ጻውዒት\nንጹር መደብ ስራሕ'}
+                      className="w-full p-2.5 rounded-xl bg-white dark:bg-[#121826] border border-slate-200/85 dark:border-white/10 text-xs"
+                    />
+                  </div>
+                </div>
+              </details>
             </div>
 
             <div className="flex flex-wrap items-center gap-5 pt-1">

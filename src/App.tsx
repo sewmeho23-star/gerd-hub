@@ -37,6 +37,8 @@ import {
   InterstitialAdController,
 } from './components/AdSlots';
 import { AppDetailModal } from './components/AppDetailModal';
+import { BackgroundRemoverCard } from './components/BackgroundRemoverCard';
+import { BackgroundRemoverModal } from './components/BackgroundRemoverModal';
 import { BookDetailModal } from './components/BookDetailModal';
 import { ConsultingModal } from './components/ConsultingModal';
 import { ConsultingSpotlightCard } from './components/ConsultingSpotlightCard';
@@ -45,6 +47,7 @@ import { AppCard, BookCard, MediaCard, NewsCard } from './components/FeedCards';
 import { FloatingAppDownloadBadge } from './components/FloatingAppDownloadBadge';
 import { HeroCarousel } from './components/HeroCarousel';
 import { InstallAppModal } from './components/InstallAppModal';
+import { LanguageDropdown } from './components/LanguageDropdown';
 import {
   AboutContactPage,
   LegalRoutePath,
@@ -113,6 +116,7 @@ import {
 } from './services/supabaseClient';
 import {
   AdConfig,
+  AdPolicySettings,
   AppItem,
   AppLanguage,
   BookItem,
@@ -126,8 +130,19 @@ import {
   SupporterPledge,
   ToastNotice,
 } from './types';
+import {
+  fetchAdPolicySettings,
+  getStoredAdPolicySettings,
+  isAndroidWebView,
+  saveAdPolicySettings,
+} from './utils/adCompliance';
 import { applyDocumentSeo } from './utils/domSeo';
-import { pickLangText } from './utils/localize';
+import {
+  getLocalizedApp,
+  getLocalizedBook,
+  getLocalizedNews,
+  pickLangText,
+} from './utils/localize';
 import { sanitizePlainText } from './utils/sanitize';
 import {
   buildSeoMetadata,
@@ -348,12 +363,33 @@ function GerdHubShell({
   });
   const [lang, setLang] = useState<AppLanguage>(() => {
     const saved = localStorage.getItem('gerd_lang');
-    return saved === 'am' || saved === 'ar' ? saved : 'en';
+    return saved === 'am' || saved === 'ar' || saved === 'om' || saved === 'ti' ? saved : 'en';
   });
   const [isOnline, setIsOnline] = useState<boolean>(() =>
     typeof navigator !== 'undefined' ? navigator.onLine : true
   );
   const [stickyAdDismissed, setStickyAdDismissed] = useState(false);
+  // Google AdSense & AdMob Policy Compliance state (Strict mode enabled by default)
+  const [adPolicySettings, setAdPolicySettings] = useState<AdPolicySettings>(() =>
+    getStoredAdPolicySettings()
+  );
+
+  useEffect(() => {
+    let isMounted = true;
+    fetchAdPolicySettings()
+      .then((settings) => {
+        if (isMounted) setAdPolicySettings(settings);
+      })
+      .catch(() => {});
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
+  const handleUpdateAdPolicySettings = async (settings: AdPolicySettings) => {
+    const saved = await saveAdPolicySettings(settings);
+    setAdPolicySettings(saved);
+  };
 
   const t = I18N[lang];
   const initialLangRef = useRef(lang);
@@ -375,7 +411,9 @@ function GerdHubShell({
     [adConfigs]
   );
   const hasVisibleStickyAd = Boolean(
-    !stickyAdDismissed &&
+    !adPolicySettings.strictMode &&
+      !isAndroidWebView() &&
+      !stickyAdDismissed &&
       stickyAdConfig &&
       stickyAdConfig.enabled &&
       (stickyAdConfig.image_url?.trim() || stickyAdConfig.snippet_html?.trim())
@@ -406,6 +444,7 @@ function GerdHubShell({
   const [supportPresetCurrency, setSupportPresetCurrency] = useState<'ETB' | 'USD' | undefined>(undefined);
   const [showOfflineLibraryModal, setShowOfflineLibraryModal] = useState(false);
   const [showResourceRequestModal, setShowResourceRequestModal] = useState(false);
+  const [showBgRemoverModal, setShowBgRemoverModal] = useState(false);
   const [showBackToTop, setShowBackToTop] = useState(false);
   const [selectedBlogCategory, setSelectedBlogCategory] = useState<string>(() => {
     if (typeof window !== 'undefined' && window.location.pathname.startsWith('/category/')) {
@@ -577,7 +616,8 @@ function GerdHubShell({
       selectedMedia ||
       showAdminStudio ||
       showInstallModal ||
-      showConsultingModal
+      showConsultingModal ||
+      showBgRemoverModal
   );
 
   useEffect(() => {
@@ -982,38 +1022,52 @@ function GerdHubShell({
   const q = searchQuery.trim().toLowerCase();
   const filteredNews = useMemo(
     () =>
-      news.filter(
-        (n) =>
-          !q ||
+      news.filter((n) => {
+        if (!q) return true;
+        const loc = getLocalizedNews(n, lang);
+        return (
           n.title.toLowerCase().includes(q) ||
           n.excerpt.toLowerCase().includes(q) ||
-          n.category.toLowerCase().includes(q)
-      ),
-    [news, q]
+          n.category.toLowerCase().includes(q) ||
+          loc.title.toLowerCase().includes(q) ||
+          loc.excerpt.toLowerCase().includes(q) ||
+          loc.category.toLowerCase().includes(q)
+        );
+      }),
+    [news, q, lang]
   );
 
   const filteredApps = useMemo(
     () =>
-      apps.filter(
-        (a) =>
-          !q ||
+      apps.filter((a) => {
+        if (!q) return true;
+        const loc = getLocalizedApp(a, lang);
+        return (
           a.title.toLowerCase().includes(q) ||
           a.developer.toLowerCase().includes(q) ||
-          a.category.toLowerCase().includes(q)
-      ),
-    [apps, q]
+          a.category.toLowerCase().includes(q) ||
+          loc.title.toLowerCase().includes(q) ||
+          loc.category.toLowerCase().includes(q)
+        );
+      }),
+    [apps, q, lang]
   );
 
   const filteredBooks = useMemo(
     () =>
-      books.filter(
-        (b) =>
-          !q ||
+      books.filter((b) => {
+        if (!q) return true;
+        const loc = getLocalizedBook(b, lang);
+        return (
           b.title.toLowerCase().includes(q) ||
           b.author.toLowerCase().includes(q) ||
-          b.description.toLowerCase().includes(q)
-      ),
-    [books, q]
+          b.description.toLowerCase().includes(q) ||
+          loc.title.toLowerCase().includes(q) ||
+          loc.author.toLowerCase().includes(q) ||
+          loc.description.toLowerCase().includes(q)
+        );
+      }),
+    [books, q, lang]
   );
 
   const filteredMedia = useMemo(
@@ -1275,18 +1329,19 @@ function GerdHubShell({
         </div>
       )}
 
-      {/* Top Header */}
-      <header className="sticky top-0 z-40 h-14 sm:h-16 bg-white/80 dark:bg-[#0B0F19]/80 backdrop-blur-xl border-b border-slate-200/80 dark:border-white/10 transition-colors duration-200">
-        <div className="max-w-7xl mx-auto h-full px-2.5 sm:px-6 flex items-center justify-between gap-1.5 sm:gap-4">
+      {/* Top Header: Clean two-row layout on mobile (< 640px), single-row on desktop */}
+      <header className="sticky top-0 z-40 h-auto sm:h-16 bg-white/85 dark:bg-[#0B0F19]/85 backdrop-blur-xl border-b border-slate-200/80 dark:border-white/10 transition-colors duration-200">
+        {/* Row 1: Brand + Desktop Search + Compact Actions */}
+        <div className="max-w-7xl mx-auto h-13 sm:h-16 px-3 sm:px-6 flex items-center justify-between gap-2 sm:gap-4">
           {/* Brand Logo (5x rapid tap opens Admin Studio) */}
           <button
             type="button"
             onClick={handleLogoTap}
             aria-label="Gerd Hub"
-            className="flex items-center gap-2 shrink-0 min-h-[44px] pe-0.5 text-start rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 cursor-pointer select-none active:scale-95 transition-transform duration-200"
+            className="flex items-center gap-1.5 sm:gap-2 shrink-0 min-h-[40px] sm:min-h-[44px] pe-0.5 text-start rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 cursor-pointer select-none active:scale-95 transition-transform duration-200"
           >
-            <span className="w-8 h-8 rounded-xl bg-[#121826] border border-white/10 shadow-sm flex items-center justify-center shrink-0">
-              <svg className="w-5 h-5" viewBox="0 0 512 512" fill="none" aria-hidden="true">
+            <span className="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-[#121826] border border-white/10 shadow-sm flex items-center justify-center shrink-0">
+              <svg className="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 512 512" fill="none" aria-hidden="true">
                 <path
                   d="M256 112C176.47 112 112 176.47 112 256C112 335.53 176.47 400 256 400C328.94 400 389.18 345.78 398.67 275.4H256V224H400V256"
                   stroke="#10B981"
@@ -1302,17 +1357,17 @@ function GerdHubShell({
             </span>
           </button>
 
-          {/* Global Live Search Bar */}
-          <div className="flex-1 max-w-md min-w-0">
+          {/* Desktop Search Bar (>= 640px) */}
+          <div className="hidden sm:block flex-1 max-w-md min-w-0">
             <div className="relative flex items-center">
-              <Search className="pointer-events-none absolute start-2.5 sm:start-3 w-4 h-4 text-slate-400 dark:text-slate-500" />
+              <Search className="pointer-events-none absolute start-3 w-4 h-4 text-slate-400 dark:text-slate-500" />
               <input
                 type="search"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder={t.searchPlaceholder}
                 aria-label={t.searchAriaLabel}
-                className="w-full h-11 ps-8 sm:ps-9 pe-10 rounded-xl text-xs sm:text-sm bg-slate-100/80 dark:bg-[#121826]/90 text-slate-900 dark:text-slate-100 placeholder:text-slate-500 dark:placeholder:text-slate-400 border border-slate-200/80 dark:border-white/10 focus:outline-none focus:border-emerald-500/70 transition-colors duration-200"
+                className="w-full h-11 ps-9 pe-10 rounded-xl text-sm bg-slate-100/80 dark:bg-[#121826]/90 text-slate-900 dark:text-slate-100 placeholder:text-slate-500 dark:placeholder:text-slate-400 border border-slate-200/80 dark:border-white/10 focus:outline-none focus:border-emerald-500/70 transition-colors duration-200"
               />
               {searchQuery && (
                 <button
@@ -1327,39 +1382,49 @@ function GerdHubShell({
             </div>
           </div>
 
-          {/* Consulting CTA + Desktop Install PWA + Language Switcher (EN | አማ) + Theme Toggle */}
+          {/* Right Action Controls: Consulting (Desktop), Support/Donate, Offline (Desktop), Install (Desktop), 5-Language Dropdown, Theme Toggle */}
           <div className="flex items-center gap-1.5 shrink-0">
             <button
               type="button"
               onClick={() => handleOpenConsulting()}
               aria-label={t.consultingTitle}
-              className="min-h-[44px] px-2.5 sm:px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold inline-flex items-center gap-1.5 shadow-sm active:scale-95 transition-all duration-150 cursor-pointer shrink-0 whitespace-nowrap"
+              className="hidden sm:inline-flex min-h-[44px] px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold items-center gap-1.5 shadow-sm active:scale-95 transition-all duration-150 cursor-pointer shrink-0 whitespace-nowrap"
             >
               <Briefcase className="w-3.5 h-3.5 shrink-0" />
-              <span className="hidden sm:inline">{t.consultingHeaderBtn}</span>
+              <span>{t.consultingHeaderBtn}</span>
             </button>
 
             <button
               type="button"
               onClick={() => handleOpenSupport()}
               aria-label={t.supportModalTitle}
-              className="min-h-[44px] px-2.5 sm:px-3 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 text-xs font-bold inline-flex items-center gap-1.5 shadow-sm shadow-amber-500/25 active:scale-95 transition-all duration-150 cursor-pointer shrink-0 whitespace-nowrap"
+              className="min-h-[40px] sm:min-h-[44px] px-2.5 sm:px-3 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 text-[11px] sm:text-xs font-bold inline-flex items-center gap-1 sm:gap-1.5 shadow-sm shadow-amber-500/25 active:scale-95 transition-all duration-150 cursor-pointer shrink-0 whitespace-nowrap"
             >
               <Heart className="w-3.5 h-3.5 fill-slate-950 shrink-0" />
+              <span className="sm:hidden">
+                {pickLangText(lang, 'Donate', 'ለግሱ', 'تبرع', 'Deeggari', 'ደግፉ')}
+              </span>
               <span className="hidden sm:inline">{t.headerSupportBtn}</span>
             </button>
 
-            {/* Offline Saved Library Quick Link in Header */}
+            {/* Offline Saved Library Quick Link (md+) */}
             <button
               type="button"
               onClick={() => setShowOfflineLibraryModal(true)}
               title={t.offlineLibraryTitle}
               aria-label={t.offlineLibraryTitle}
-              className="min-h-[44px] px-2.5 sm:px-3 rounded-xl border border-slate-200/85 dark:border-white/10 hover:bg-slate-100 dark:hover:bg-white/[0.06] text-slate-700 dark:text-slate-200 text-xs font-semibold inline-flex items-center gap-1.5 active:scale-95 transition-all duration-150 cursor-pointer shrink-0 whitespace-nowrap"
+              className="hidden md:inline-flex min-h-[44px] px-3 rounded-xl border border-slate-200/85 dark:border-white/10 hover:bg-slate-100 dark:hover:bg-white/[0.06] text-slate-700 dark:text-slate-200 text-xs font-semibold items-center gap-1.5 active:scale-95 transition-all duration-150 cursor-pointer shrink-0 whitespace-nowrap"
             >
               <WifiOff className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
               <span className="hidden lg:inline">
-                {pickLangText(lang, 'Offline', 'ከመስመር ውጭ', 'بدون إنترنت')}
+                {pickLangText(
+                  lang,
+                  'Offline',
+                  'ከመስመር ውጭ',
+                  'بدون إنترنت',
+                  'Intarneeta Malee',
+                  'ብዘይ ኢንተርነት'
+                )}
               </span>
             </button>
 
@@ -1374,54 +1439,46 @@ function GerdHubShell({
                 <span>{t.headerInstallBtn}</span>
               </button>
             )}
-            <div
-              role="group"
-              aria-label={t.appLanguage}
-              className="inline-flex items-center p-0.5 rounded-xl bg-slate-100/80 dark:bg-[#121826]/90 border border-slate-200/80 dark:border-white/10 min-h-[44px]"
-            >
-              <button
-                type="button"
-                onClick={() => handleLanguageChange('en')}
-                className={`min-h-[40px] px-2 sm:px-2.5 rounded-lg text-[11px] font-semibold transition-all duration-200 cursor-pointer whitespace-nowrap ${
-                  lang === 'en'
-                    ? 'bg-emerald-600 text-white shadow-sm'
-                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
-                }`}
-              >
-                EN
-              </button>
-              <button
-                type="button"
-                onClick={() => handleLanguageChange('am')}
-                className={`min-h-[40px] px-2 sm:px-2.5 rounded-lg text-[11px] font-semibold transition-all duration-200 cursor-pointer whitespace-nowrap ${
-                  lang === 'am'
-                    ? 'bg-emerald-600 text-white shadow-sm'
-                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
-                }`}
-              >
-                አማ
-              </button>
-              <button
-                type="button"
-                onClick={() => handleLanguageChange('ar')}
-                className={`min-h-[40px] px-2 sm:px-2.5 rounded-lg text-[11px] font-semibold transition-all duration-200 cursor-pointer whitespace-nowrap ${
-                  lang === 'ar'
-                    ? 'bg-emerald-600 text-white shadow-sm'
-                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
-                }`}
-              >
-                عربي
-              </button>
-            </div>
+
+            <LanguageDropdown
+              lang={lang}
+              onChangeLanguage={handleLanguageChange}
+              ariaLabel={t.appLanguage}
+            />
 
             <button
               type="button"
               onClick={handleToggleTheme}
               aria-label={t.appearanceTheme}
-              className="min-h-[44px] min-w-[44px] flex items-center justify-center rounded-xl border border-slate-200/80 dark:border-white/10 bg-white/80 dark:bg-[#121826]/90 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-white/10 active:scale-95 transition-all duration-200 cursor-pointer shrink-0"
+              className="min-h-[40px] min-w-[40px] sm:min-h-[44px] sm:min-w-[44px] flex items-center justify-center rounded-xl border border-slate-200/80 dark:border-white/10 bg-white/80 dark:bg-[#121826]/90 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-white/10 active:scale-95 transition-all duration-200 cursor-pointer shrink-0"
             >
               {isDark ? <Sun className="w-4 h-4 sm:w-5 sm:h-5" /> : <Moon className="w-4 h-4 sm:w-5 sm:h-5" />}
             </button>
+          </div>
+        </div>
+
+        {/* Row 2 (Mobile < 640px): Full-width Search Bar */}
+        <div className="sm:hidden px-3 pb-2">
+          <div className="relative flex items-center">
+            <Search className="pointer-events-none absolute start-3 w-4 h-4 text-slate-400 dark:text-slate-500" />
+            <input
+              type="search"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder={t.searchPlaceholder}
+              aria-label={t.searchAriaLabel}
+              className="w-full h-10 ps-9 pe-10 rounded-xl text-xs bg-slate-100/90 dark:bg-[#121826]/90 text-slate-900 dark:text-slate-100 placeholder:text-slate-500 dark:placeholder:text-slate-400 border border-slate-200/80 dark:border-white/10 focus:outline-none focus:border-emerald-500/70 transition-colors duration-200"
+            />
+            {searchQuery && (
+              <button
+                type="button"
+                onClick={() => setSearchQuery('')}
+                aria-label="Clear search"
+                className="absolute end-0 min-w-[40px] min-h-[40px] flex items-center justify-center text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 cursor-pointer"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            )}
           </div>
         </div>
       </header>
@@ -1774,8 +1831,22 @@ function GerdHubShell({
                 onOpenSupport={handleOpenSupport}
               />
 
-              {/* Public Media Link Resolver & Saver */}
-              <MediaDownloaderCard lang={lang} onToast={pushToast} />
+              {/* Public Media Link Resolver (Hidden in Strict Policy Mode) & AI Background Remover Studio */}
+              <div
+                className={
+                  adPolicySettings.strictMode
+                    ? 'w-full'
+                    : 'grid grid-cols-1 lg:grid-cols-2 gap-4 items-stretch'
+                }
+              >
+                {!adPolicySettings.strictMode && (
+                  <MediaDownloaderCard lang={lang} onToast={pushToast} />
+                )}
+                <BackgroundRemoverCard
+                  lang={lang}
+                  onOpenStudio={() => setShowBgRemoverModal(true)}
+                />
+              </div>
 
               {/* Request an App or Book Showcase Card */}
               <section className="rounded-[22px] bg-gradient-to-br from-indigo-500/10 via-emerald-500/5 to-transparent dark:from-indigo-500/15 dark:to-[#121826] border border-indigo-500/30 p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm">
@@ -1786,7 +1857,14 @@ function GerdHubShell({
                   <div className="space-y-0.5 min-w-0">
                     <div className="flex items-center gap-2">
                       <span className="text-[10px] font-mono font-bold uppercase px-2 py-0.5 rounded-full bg-indigo-500/15 text-indigo-700 dark:text-indigo-300">
-                        {pickLangText(lang, 'Community Request', 'የማህበረሰብ ጥያቄ', 'طلب المجتمع')}
+                        {pickLangText(
+                          lang,
+                          'Community Request',
+                          'የማህበረሰብ ጥያቄ',
+                          'طلب المجتمع',
+                          'Gaaffii Hawaasaa',
+                          'ሕቶ ማሕበረሰብ'
+                        )}
                       </span>
                     </div>
                     <h2 className="font-display font-bold text-base sm:text-lg text-slate-900 dark:text-slate-50">
@@ -1797,7 +1875,9 @@ function GerdHubShell({
                         lang,
                         "Can't find an educational book, syllabus, or Android tool? Submit a request and our curators will upload it free.",
                         'በGerd Hub ላይ ያላገኙትን ማንኛውንም የትምህርት መጽሐፍ፣ አንድሮይድ አፕ ወይም መመሪያ ይጠይቁን፤ አዘጋጅተን በነጻ እንጭነዋለን።',
-                        'لم تجد كتابًا تعليميًا أو منهجًا أو تطبيق أندرويد؟ أرسل طلبًا وسيقوم فريقنا برفعه مجانًا.'
+                        'لم تجد كتابًا تعليميًا أو منهجًا أو تطبيق أندرويد؟ أرسل طلبًا وسيقوم فريقنا برفعه مجانًا.',
+                        'Kitaaba barnootaa, silabasii ykn appii Android hin argannee? Gaaffii ergaa, gareen keenya bilisaan isiniif fe’a.',
+                        'ናይ ትምህርቲ መጽሓፍ፣ ስርዓተ-ትምህርቲ ወይ ናይ ኣንድሮይድ ኣፕ ስኢንኩምዶ? ሕቶ ስደዱልና እሞ ብነጻ ክንጽዕኖ ኢና።'
                       )}
                     </p>
                   </div>
@@ -2135,6 +2215,14 @@ function GerdHubShell({
                   {apps.length} {t.appsUnit}
                 </span>
               </div>
+              <div className="mb-5">
+                <BackgroundRemoverCard
+                  lang={lang}
+                  onOpenStudio={() => setShowBgRemoverModal(true)}
+                  compact
+                />
+              </div>
+
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                 {apps.map((item, idx) => (
                   <React.Fragment key={item.id}>
@@ -2387,6 +2475,7 @@ function GerdHubShell({
         lang={lang}
         dismissed={stickyAdDismissed}
         onDismiss={() => setStickyAdDismissed(true)}
+        strictMode={adPolicySettings.strictMode}
       />
 
       <PersistentMiniPlayer
@@ -2451,6 +2540,7 @@ function GerdHubShell({
           allApps={apps}
           allBooks={books}
           countdownAdConfig={feedAdConfig}
+          strictMode={adPolicySettings.strictMode}
           onClose={handleCloseDetailModal}
           onOpenNews={handleOpenNewsArticle}
           onOpenApp={handleOpenAppDetail}
@@ -2479,6 +2569,7 @@ function GerdHubShell({
           allApps={apps}
           allBooks={books}
           countdownAdConfig={feedAdConfig}
+          strictMode={adPolicySettings.strictMode}
           onClose={handleCloseDetailModal}
           onStartReading={(bk, page) => handleStartPdfReader(bk, page)}
           onOpenNews={handleOpenNewsArticle}
@@ -2528,6 +2619,8 @@ function GerdHubShell({
           books={books}
           media={media}
           adConfigs={adConfigs}
+          adPolicySettings={adPolicySettings}
+          onUpdateAdPolicySettings={handleUpdateAdPolicySettings}
           consultingPackages={consultingPackages}
           consultingSettings={consultingSettings}
           onConsultingDataChanged={loadConsultingData}
@@ -2593,6 +2686,13 @@ function GerdHubShell({
         onToast={pushToast}
       />
 
+      <BackgroundRemoverModal
+        isOpen={showBgRemoverModal}
+        onClose={() => setShowBgRemoverModal(false)}
+        lang={lang}
+        onToast={pushToast}
+      />
+
       {/* Floating High-Conversion Android App Download Badge */}
       <FloatingAppDownloadBadge
         lang={lang}
@@ -2600,7 +2700,7 @@ function GerdHubShell({
       />
 
       {/* Interstitial Ad Bridge Hook */}
-      <InterstitialAdController />
+      <InterstitialAdController strictMode={adPolicySettings.strictMode} />
 
       {/* Toast Stack */}
       <div className="fixed top-16 sm:top-20 end-4 z-[95] flex flex-col gap-2 pointer-events-none">

@@ -97,7 +97,9 @@ export const OfflineLibraryModal: React.FC<OfflineLibraryModalProps> = ({
           lang,
           'Removed from offline storage',
           'ከመሳሪያው ላይ ተሰርዟል',
-          'تمت الإزالة من التخزين دون اتصال'
+          'تمت الإزالة من التخزين دون اتصال',
+          'Kuusaa intarneeta malee keessaa haqameera',
+          'ካብ መኽዘን ብዘይ ኢንተርነት ተሰሪዙ'
         ),
         'info'
       );
@@ -107,7 +109,9 @@ export const OfflineLibraryModal: React.FC<OfflineLibraryModalProps> = ({
           lang,
           'Failed to remove offline item',
           'ከመሳሪያው ላይ ማጥፋት አልተቻለም',
-          'تعذر حذف العنصر المحفوظ'
+          'تعذر حذف العنصر المحفوظ',
+          'Qabiyyee intarneeta malee haquun hin milkoofne',
+          'ካብ መኽዘን ብዘይ ኢንተርነት ምስራዝ ኣይተኻእለን'
         ),
         'error'
       );
@@ -123,7 +127,9 @@ export const OfflineLibraryModal: React.FC<OfflineLibraryModalProps> = ({
           lang,
           'Cleared all offline items',
           'ሁሉም ያለ ኢንተርኔት የተቀመጡ ይዘቶች ተሰርዘዋል',
-          'تم مسح جميع العناصر المحفوظة دون اتصال'
+          'تم مسح جميع العناصر المحفوظة دون اتصال',
+          'Qabiyyeewwan intarneeta malee hundi haqamaniiru',
+          'ኩሎም ብዘይ ኢንተርነት ዝተዓቀቡ ተሰሪዞም'
         ),
         'info'
       );
@@ -133,7 +139,9 @@ export const OfflineLibraryModal: React.FC<OfflineLibraryModalProps> = ({
           lang,
           'Failed to clear offline library',
           'የተቀመጡ ይዘቶችን ማጽዳት አልተቻለም',
-          'تعذر مسح المكتبة دون اتصال'
+          'تعذر مسح المكتبة دون اتصال',
+          'Mana kitaabaa intarneeta malee qulqulleessuun hin milkoofne',
+          'ቤተ-መጻሕፍቲ ብዘይ ኢንተርነት ምጽራይ ኣይተኻእለን'
         ),
         'error'
       );
@@ -180,14 +188,23 @@ export const OfflineLibraryModal: React.FC<OfflineLibraryModalProps> = ({
                   lang,
                   'Offline Saved Library',
                   'ያለ ኢንተርኔት የተቀመጡ',
-                  'المكتبة المحفوظة دون اتصال'
+                  'المكتبة المحفوظة دون اتصال',
+                  'Mana Kitaabaa Intarneeta Malee',
+                  'ቤተ-መጻሕፍቲ ብዘይ ኢንተርነት'
                 )}
               </span>
             </h1>
             <p className="text-xs text-slate-500 dark:text-slate-400 truncate">
               {items.length}{' '}
-              {pickLangText(lang, 'saved items', 'የተቀመጡ ይዘቶች', 'عناصر محفوظة')} ·{' '}
-              {formatBytes(totalBytes)}
+              {pickLangText(
+                lang,
+                'saved items',
+                'የተቀመጡ ይዘቶች',
+                'عناصر محفوظة',
+                'qabiyyeewwan olkaawwaman',
+                'ዝተዓቀቡ ትሕዝቶታት'
+              )}{' '}
+              · {formatBytes(totalBytes)}
             </p>
           </div>
         </div>
@@ -201,7 +218,7 @@ export const OfflineLibraryModal: React.FC<OfflineLibraryModalProps> = ({
             >
               <Trash2 className="w-3.5 h-3.5" />
               <span className="hidden sm:inline">
-                {pickLangText(lang, 'Clear All', 'ሁሉንም አጽዳ', 'مسح الكل')}
+                {pickLangText(lang, 'Clear All', 'ሁሉንም አጽዳ', 'مسح الكل', 'Hunda Qulqulleessi', 'ኩሉ ኣጽሪ')}
               </span>
             </button>
           )}
@@ -230,7 +247,9 @@ export const OfflineLibraryModal: React.FC<OfflineLibraryModalProps> = ({
                   lang,
                   '100% Offline Accessible on Your Device',
                   '100% ያለ ዳታ እና ኢንተርኔት ይሰራል',
-                  'متاح 100% دون إنترنت على جهازك'
+                  'متاح 100% دون إنترنت على جهازك',
+                  '100% Meeshaa Keessan Irratti Intarneeta Malee Hojjeta',
+                  '100% ኣብ መሳርሒኹም ብዘይ ኢንተርነት ይሰርሕ'
                 )}
               </h2>
               <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
@@ -238,7 +257,9 @@ export const OfflineLibraryModal: React.FC<OfflineLibraryModalProps> = ({
                   lang,
                   'All resources saved here are securely cached on your device. You can read, view, and learn anytime without using your mobile data or Wi-Fi.',
                   'እዚህ የተቀመጡ ጽሁፎች፣ መጽሐፍት እና አፖች በመሳሪያዎ IndexedDB ውስጥ ተቀምጠዋል። የኢንተርኔት ግንኙነት ባይኖርም እንኳን በማንኛውም ሰዓት ማንበብ ይችላሉ።',
-                  'يتم حفظ جميع المحتويات هنا بأمان على جهازك، ويمكنك قراءتها وتصفحها في أي وقت دون استهلاك بيانات الهاتف أو الواي فاي.'
+                  'يتم حفظ جميع المحتويات هنا بأمان على جهازك، ويمكنك قراءتها وتصفحها في أي وقت دون استهلاك بيانات الهاتف أو الواي فاي.',
+                  'Qabiyyeewwan asitti olkaawwaman hundi meeshaa keessan irratti nageenyaan kuufamaniiru. Daataa mobaayilaa ykn Wi-Fi malee yeroo barbaaddan dubbisuu dandeessu.',
+                  'ኣብዚ ዝተዓቀቡ ኩሎም ትሕዝቶታት ኣብ መሳርሒኹም ብውሑስ መንገዲ ተዓቂቦም ኣለዉ። ብዘይ ዳታ ሞባይል ወይ ዋይ-ፋይ ኣብ ዝደለኹምዎ እዋን ከተንብቡ ትኽእሉ።'
                 )}
               </p>
             </div>
@@ -255,7 +276,7 @@ export const OfflineLibraryModal: React.FC<OfflineLibraryModalProps> = ({
                   : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
               }`}
             >
-              {pickLangText(lang, 'All', 'ሁሉም', 'الكل')} ({items.length})
+              {pickLangText(lang, 'All', 'ሁሉም', 'الكل', 'Hunda', 'ኩሉ')} ({items.length})
             </button>
             <button
               type="button"
@@ -267,7 +288,7 @@ export const OfflineLibraryModal: React.FC<OfflineLibraryModalProps> = ({
               }`}
             >
               <FileText className="w-3.5 h-3.5 text-emerald-500" />
-              <span>{pickLangText(lang, 'Articles', 'ጽሁፎች', 'المقالات')}</span>
+              <span>{pickLangText(lang, 'Articles', 'ጽሁፎች', 'المقالات', 'Barreeffamoota', 'ጽሑፋት')}</span>
             </button>
             <button
               type="button"
@@ -279,7 +300,7 @@ export const OfflineLibraryModal: React.FC<OfflineLibraryModalProps> = ({
               }`}
             >
               <BookOpen className="w-3.5 h-3.5 text-indigo-500" />
-              <span>{pickLangText(lang, 'Books', 'መጽሐፍት', 'الكتب')}</span>
+              <span>{pickLangText(lang, 'Books', 'መጽሐፍት', 'الكتب', 'Kitaabota', 'መጻሕፍቲ')}</span>
             </button>
             <button
               type="button"
@@ -291,14 +312,21 @@ export const OfflineLibraryModal: React.FC<OfflineLibraryModalProps> = ({
               }`}
             >
               <Smartphone className="w-3.5 h-3.5 text-teal-500" />
-              <span>{pickLangText(lang, 'Apps', 'አፖች', 'التطبيقات')}</span>
+              <span>{pickLangText(lang, 'Apps', 'አፖች', 'التطبيقات', 'Appiiwwan', 'ኣፕሊኬሽናት')}</span>
             </button>
           </div>
 
           {/* List of Saved Items */}
           {loading ? (
             <div className="py-12 text-center text-xs text-slate-500">
-              {pickLangText(lang, 'Loading offline library...', 'በመጫን ላይ...', 'جارٍ تحميل المكتبة...')}
+              {pickLangText(
+                lang,
+                'Loading offline library...',
+                'በመጫን ላይ...',
+                'جارٍ تحميل المكتبة...',
+                'Mana kitaabaa intarneeta malee fe’aa jira...',
+                'ቤተ-መጻሕፍቲ ብዘይ ኢንተርነት ይጽዕን ኣሎ...'
+              )}
             </div>
           ) : filteredItems.length === 0 ? (
             <div className="rounded-[22px] bg-white dark:bg-[#121826] border border-slate-200/85 dark:border-white/10 p-8 text-center space-y-3">
@@ -310,7 +338,9 @@ export const OfflineLibraryModal: React.FC<OfflineLibraryModalProps> = ({
                   lang,
                   'No offline items saved yet',
                   'ምንም የተቀመጠ ይዘት የለም',
-                  'لا توجد عناصر محفوظة دون اتصال بعد'
+                  'لا توجد عناصر محفوظة دون اتصال بعد',
+                  'Ammatti wanti intarneeta malee olkaa’ame hin jiru',
+                  'ክሳብ ሕጂ ብዘይ ኢንተርነት ዝተዓቀበ የለን'
                 )}
               </h3>
               <p className="text-xs text-slate-500 dark:text-slate-400 max-w-sm mx-auto leading-relaxed">
@@ -318,7 +348,9 @@ export const OfflineLibraryModal: React.FC<OfflineLibraryModalProps> = ({
                   lang,
                   'When browsing articles, books, or apps, tap the "Save for Offline" bookmark icon to keep them locally on your device.',
                   'ጽሁፎችን፣ መጽሐፍትን ወይም አፖችን በዝርዝሩ ውስጥ ሲመለከቱ "ያለ ኢንተርኔት አስቀምጥ" የሚለውን ምልክት በመጫን ከመስመር ውጭ ለማንበብ ያስቀምጡ።',
-                  'أثناء تصفح المقالات أو الكتب أو التطبيقات، اضغط على زر "الحفظ دون اتصال" للاحتفاظ بها محلياً على جهازك.'
+                  'أثناء تصفح المقالات أو الكتب أو التطبيقات، اضغط على زر "الحفظ دون اتصال" للاحتفاظ بها محلياً على جهازك.',
+                  'Yeroo barreeffamoota, kitaabota ykn appiiwwan ilaaltan, meeshaa keessan irratti olkaa’uuf mallattoo "Intarneeta Malee Olkaa’i" jedhu cuqaasaa.',
+                  'ጽሑፋት፣ መጻሕፍቲ ወይ ኣፕታት ክትርእዩ ከለኹም ኣብ መሳርሒኹም ንምዕቃብ ምልክት "ብዘይ ኢንተርነት ዓቅብ" ጠውቑ።'
                 )}
               </p>
             </div>
@@ -355,7 +387,16 @@ export const OfflineLibraryModal: React.FC<OfflineLibraryModalProps> = ({
                         <span className="text-slate-400">·</span>
                         <span className="font-mono text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
                           <CheckCircle2 className="w-3 h-3 shrink-0" />
-                          <span>{pickLangText(lang, 'Ready Offline', 'ዝግጁ ነው', 'جاهز دون اتصال')}</span>
+                          <span>
+                            {pickLangText(
+                              lang,
+                              'Ready Offline',
+                              'ዝግጁ ነው',
+                              'جاهز دون اتصال',
+                              'Intarneeta Malee Qophaa’e',
+                              'ብዘይ ኢንተርነት ድሉው'
+                            )}
+                          </span>
                         </span>
                       </div>
                       <h4 className="font-display font-bold text-sm sm:text-base text-slate-900 dark:text-slate-50 group-hover:text-emerald-600 dark:group-hover:text-emerald-400 line-clamp-1 transition-colors">
@@ -373,14 +414,14 @@ export const OfflineLibraryModal: React.FC<OfflineLibraryModalProps> = ({
                       onClick={() => handleOpen(item)}
                       className="min-h-[40px] px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer"
                     >
-                      <span>{pickLangText(lang, 'Open', 'ክፈት', 'فتح')}</span>
+                      <span>{pickLangText(lang, 'Open', 'ክፈት', 'فتح', 'Bani', 'ክፈት')}</span>
                       <ExternalLink className="w-3.5 h-3.5" />
                     </button>
                     <button
                       type="button"
                       onClick={() => handleRemove(item)}
-                      title={pickLangText(lang, 'Remove from device', 'አስወግድ', 'إزالة من الجهاز')}
-                      aria-label={pickLangText(lang, 'Remove item', 'አስወግድ', 'إزالة العنصر')}
+                      title={pickLangText(lang, 'Remove from device', 'አስወግድ', 'إزالة من الجهاز', 'Meeshaa irraa haqi', 'ካብ መሳርሒ ኣውጽእ')}
+                      aria-label={pickLangText(lang, 'Remove item', 'አስወግድ', 'إزالة العنصر', 'Qabiyyee haqi', 'ትሕዝቶ ኣውጽእ')}
                       className="min-h-[40px] min-w-[40px] rounded-xl border border-slate-200/85 dark:border-white/10 hover:bg-rose-500/10 hover:border-rose-500/30 text-slate-400 hover:text-rose-600 flex items-center justify-center transition-colors cursor-pointer"
                     >
                       <Trash2 className="w-4 h-4" />

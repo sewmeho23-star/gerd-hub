@@ -103,7 +103,9 @@ export const MediaLightboxModal: React.FC<MediaLightboxModalProps> = ({
                 lang,
                 'Media stream cannot be played on this browser',
                 'ሚዲያውን በዚህ አሳሽ ማጫወት አልተቻለም',
-                'تعذر تشغيل هذا الوسيط في هذا المتصفح'
+                'تعذر تشغيل هذا الوسيط في هذا المتصفح',
+                'Miidiyaan kun biraawzarii kana irratti taphachuu hin dandeenye',
+                'እዚ ሚድያ ኣብዚ መርበብ ሓበሬታ ክጻወት ኣይከኣለን'
               )}
             </p>
             <p className="text-xs text-slate-400">
@@ -111,7 +113,9 @@ export const MediaLightboxModal: React.FC<MediaLightboxModalProps> = ({
                 lang,
                 'This codec or source may require a newer browser or direct network access.',
                 'ይህ ፋይል በአሮጌ ሞባይል አሳሽ የማይደገፍ ፎርማት ሊሆን ይችላል።',
-                'قد يتطلب هذا التنسيق أو المصدر متصفحاً أحدث أو اتصالاً مباشراً بالشبكة.'
+                'قد يتطلب هذا التنسيق أو المصدر متصفحاً أحدث أو اتصالاً مباشراً بالشبكة.',
+                'Koodekiin ykn maddi kun biraawzarii haaraa ykn interneeta kallattii barbaaduu danda’a.',
+                'እዚ ፎርማት ሓድሽ መርበብ ሓበሬታ ወይ ቀጥታዊ ኢንተርነት ክሓትት ይኽእል እዩ።'
               )}
             </p>
           </div>

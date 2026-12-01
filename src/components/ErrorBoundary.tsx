@@ -12,7 +12,7 @@ interface ErrorBoundaryState {
 function getSafeLang(): AppLanguage {
   try {
     const saved = localStorage.getItem('gerd_lang');
-    if (saved === 'am' || saved === 'ar') return saved;
+    if (saved === 'am' || saved === 'ar' || saved === 'om' || saved === 'ti') return saved;
     return 'en';
   } catch {
     return 'en';
@@ -92,7 +92,14 @@ export class ErrorBoundary extends React.Component<
           </div>
 
           <h1 className="font-heading text-xl sm:text-2xl font-bold tracking-tight mb-2">
-            {pickLangText(lang, 'Something went wrong', 'ችግር ተከስቷል', 'حدث خطأ ما')}
+            {pickLangText(
+              lang,
+              'Something went wrong',
+              'ችግር ተከስቷል',
+              'حدث خطأ ما',
+              'Rakkoon uumameera',
+              'ጸገም ኣጋጢሙ'
+            )}
           </h1>
 
           <p
@@ -104,7 +111,9 @@ export class ErrorBoundary extends React.Component<
               lang,
               'Gerd Hub hit an unexpected interruption. Your saved bookmarks and settings are safe — please reload to continue.',
               'Gerd Hub ያልተጠበቀ ስህተት አጋጥሞታል። የእርስዎ ውሂብ ደህንነቱ የተጠበቀ ነው — እባክዎ መተግበሪያውን እንደገና ይጫኑት።',
-              'واجه Gerd Hub عطلاً غير متوقع. بياناتك وإشاراتك المرجعية المحفوظة بأمان — يرجى إعادة تحميل الصفحة للمتابعة.'
+              'واجه Gerd Hub عطلاً غير متوقع. بياناتك وإشاراتك المرجعية المحفوظة بأمان — يرجى إعادة تحميل الصفحة للمتابعة.',
+              'Gerd Hub addaan citinsa hin eegamne mudate. Qabiyyeen olkaawwattanii fi qindaa’inni keessan nageenya qaba — itti fufuuf irra deebi’aa fe’aa.',
+              'Gerd Hub ዘይተጸበናዮ ምቁራጽ ኣጋጢምዎ። ዝዓቀብኩምዎ ትሕዝቶን ቅጥዕታትን ውሑስ እዩ — ንምቕጻል በጃኹም እንደገና ጽዕንዎ።'
             )}
           </p>
 
@@ -120,7 +129,9 @@ export class ErrorBoundary extends React.Component<
                   lang,
                   'Reload Gerd Hub',
                   'Gerd Hubን እንደገና ጫን',
-                  'إعادة تحميل Gerd Hub'
+                  'إعادة تحميل Gerd Hub',
+                  'Gerd Hub Irra Deebi’ii Fe’i',
+                  'Gerd Hub እንደገና ጽዓን'
                 )}
               </span>
             </button>
@@ -141,7 +152,9 @@ export class ErrorBoundary extends React.Component<
                   lang,
                   'Clear Cache & Reload',
                   'መሸጎጫውን አጽዳና እንደገና ጫን',
-                  'مسح الذاكرة المؤقتة وإعادة التحميل'
+                  'مسح الذاكرة المؤقتة وإعادة التحميل',
+                  'Kuusaa Qulqulleessiitii Irra Deebi’ii Fe’i',
+                  'ካሽ ኣጽሪኻ እንደገና ጽዓን'
                 )}
               </span>
             </button>

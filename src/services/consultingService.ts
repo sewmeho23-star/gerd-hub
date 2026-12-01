@@ -394,6 +394,22 @@ export async function saveConsultingPackage(
     if (cleanAr.length > 0) record.benefits_ar = cleanAr;
   }
 
+  if (pkg.title_om?.trim()) record.title_om = sanitizePlainText(pkg.title_om, 140);
+  if (pkg.description_om?.trim()) record.description_om = sanitizeRichText(pkg.description_om, 2000);
+  if (pkg.duration_om?.trim()) record.duration_om = sanitizePlainText(pkg.duration_om, 60);
+  if (Array.isArray(pkg.benefits_om)) {
+    const cleanOm = pkg.benefits_om.map((b) => sanitizePlainText(b, 160)).filter(Boolean);
+    if (cleanOm.length > 0) record.benefits_om = cleanOm;
+  }
+
+  if (pkg.title_ti?.trim()) record.title_ti = sanitizePlainText(pkg.title_ti, 140);
+  if (pkg.description_ti?.trim()) record.description_ti = sanitizeRichText(pkg.description_ti, 2000);
+  if (pkg.duration_ti?.trim()) record.duration_ti = sanitizePlainText(pkg.duration_ti, 60);
+  if (Array.isArray(pkg.benefits_ti)) {
+    const cleanTi = pkg.benefits_ti.map((b) => sanitizePlainText(b, 160)).filter(Boolean);
+    if (cleanTi.length > 0) record.benefits_ti = cleanTi;
+  }
+
   const current = getCachedConsultingPackages();
   const exists = current.some((p) => p.id === record.id);
   const nextLocal = normalizePackagesList(

@@ -59,7 +59,9 @@ export const TelegramBroadcastModal: React.FC<TelegramBroadcastModalProps> = ({
           lang,
           'Telegram post copied to clipboard! Ready to paste into your channel.',
           'የቴሌግራም ፖስት ተቀድቷል! በቻናልዎ ላይ ፔስት ያድርጉት።',
-          'تم نسخ منشور تيليجرام إلى الحافظة! جاهز للصق في قناتك.'
+          'تم نسخ منشور تيليجرام إلى الحافظة! جاهز للصق في قناتك.',
+          'Barreeffamni Telegram garagalchameera! Chaanala keessanitti maxxansaa.',
+          'ጽሑፍ ቴሌግራም ተቐዲሑ! ኣብ ቻናልኩም ለጥፍዎ።'
         ),
         'success'
       );
@@ -106,7 +108,9 @@ export const TelegramBroadcastModal: React.FC<TelegramBroadcastModalProps> = ({
                   lang,
                   'Telegram Channel Broadcast Generator',
                   'የቴሌግራም ቻናል ፖስት ማዘጋጃ',
-                  'منشئ منشورات قناة تيليجرام'
+                  'منشئ منشورات قناة تيليجرام',
+                  'Qopheessaa Beeksisa Chaanala Telegram',
+                  'መዳለዊ ጽሑፍ ቻናል ቴሌግራም'
                 )}
               </h2>
               <p className="text-xs text-slate-500 dark:text-slate-400 truncate">

@@ -47,7 +47,9 @@ export const SupportSpotlightCard: React.FC<SupportSpotlightCardProps> = ({
                   lang,
                   '100% Non-Profit Community Driven',
                   '100% ለትርፍ ያልተቋቋመ የማህበረሰብ አገልግሎት',
-                  'مبادرة مجتمعية غير ربحية 100%'
+                  'مبادرة مجتمعية غير ربحية 100%',
+                  '100% Tajaajila Hawaasaa Bu’aa Hin Argamsiifne',
+                  '100% ንረብሓ ዘይኮነ ኣገልግሎት ማሕበረሰብ'
                 )}
               </span>
             </span>
@@ -91,12 +93,12 @@ export const SupportSpotlightCard: React.FC<SupportSpotlightCardProps> = ({
             <div className="flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400 font-mono">
               <span>
                 {settings.monthly_goal_current_etb.toLocaleString()} ETB{' '}
-                {pickLangText(lang, 'raised', 'ተሰብስቧል', 'تم جمعه')}
+                {pickLangText(lang, 'raised', 'ተሰብስቧል', 'تم جمعه', 'walitti qabame', 'ተኣኪቡ')}
               </span>
               <span>
-                {pickLangText(lang, 'Target:', 'ግብ፦', 'الهدف:')}{' '}
+                {pickLangText(lang, 'Target:', 'ግብ፦', 'الهدف:', 'Kaayyoo:', 'ዕላማ:')}{' '}
                 {settings.monthly_goal_target_etb.toLocaleString()} ETB /{' '}
-                {pickLangText(lang, 'month', 'በወር', 'شهرياً')}
+                {pickLangText(lang, 'month', 'በወር', 'شهرياً', 'ji’atti', 'ኣብ ወርሒ')}
               </span>
             </div>
           </div>

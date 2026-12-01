@@ -94,7 +94,9 @@ export const ResourceRequestModal: React.FC<ResourceRequestModalProps> = ({
           lang,
           'Resource request submitted! Our team will review and upload it soon.',
           'ጥያቄዎ ደርሶናል! በቅርቡ ገምግመን እንጭነዋለን።',
-          'تم إرسال طلبك! سيقوم فريقنا بمراجعته ورفعه قريباً.'
+          'تم إرسال طلبك! سيقوم فريقنا بمراجعته ورفعه قريباً.',
+          'Gaaffiin keessan ergameera! Gareen keenya ilaalee dhiheenyatti ni fe’a.',
+          'ሕቶኹም ተላኢኹ! ጉጅለና ገምጊሙ ኣብ ቀረባ እዋን ክጽዕኖ እዩ።'
         ),
         'success'
       );
@@ -104,7 +106,9 @@ export const ResourceRequestModal: React.FC<ResourceRequestModalProps> = ({
           lang,
           'Failed to submit request',
           'ጥያቄውን መላክ አልተቻለም',
-          'تعذر إرسال الطلب'
+          'تعذر إرسال الطلب',
+          'Gaaffii erguun hin milkoofne',
+          'ሕቶ ምልኣኽ ኣይተኻእለን'
         ),
         'error'
       );
@@ -142,7 +146,9 @@ export const ResourceRequestModal: React.FC<ResourceRequestModalProps> = ({
                   lang,
                   'Request an App or Book',
                   'አፕ ወይም መጽሐፍ ይጠይቁ',
-                  'اطلب تطبيقاً أو كتاباً'
+                  'اطلب تطبيقاً أو كتاباً',
+                  'Appii ykn Kitaaba Gaafadhu',
+                  'ኣፕ ወይ መጽሓፍ ሕተቱ'
                 )}
               </span>
             </h1>
@@ -151,7 +157,9 @@ export const ResourceRequestModal: React.FC<ResourceRequestModalProps> = ({
                 lang,
                 'Suggest resources for Gerd Hub',
                 'የሚፈልጉትን የትምህርት ይዘት እኛ እንጭነዋለን',
-                'اقترح مصادر تعليمية لإضافتها إلى Gerd Hub'
+                'اقترح مصادر تعليمية لإضافتها إلى Gerd Hub',
+                'Qabeenyaalee barnootaa Gerd Hub-f yaada dhiyeessaa',
+                'ንGerd Hub ትምህርታዊ ትሕዝቶታት ሓሳብ ኣቕርቡ'
               )}
             </p>
           </div>
@@ -179,7 +187,9 @@ export const ResourceRequestModal: React.FC<ResourceRequestModalProps> = ({
                   lang,
                   'Free Community Curation',
                   'ነጻ የማህበረሰብ አገልግሎት',
-                  'خدمة مجتمعية مجانية'
+                  'خدمة مجتمعية مجانية',
+                  'Tajaajila Hawaasaa Bilisaa',
+                  'ነጻ ኣገልግሎት ማሕበረሰብ'
                 )}
               </span>
             </div>
@@ -188,7 +198,9 @@ export const ResourceRequestModal: React.FC<ResourceRequestModalProps> = ({
                 lang,
                 "Can't find a book, syllabus, or Android app?",
                 'የሚፈልጉት መጽሐፍ ወይም አፕ በGerd Hub ላይ የለም?',
-                'ألا تجد كتاباً أو منهجاً دراسياً أو تطبيق أندرويد؟'
+                'ألا تجد كتاباً أو منهجاً دراسياً أو تطبيق أندرويد؟',
+                'Kitaaba, silabasii ykn appii Android hin argannee?',
+                'መጽሓፍ፣ ስርዓተ-ትምህርቲ ወይ ናይ ኣንድሮይድ ኣፕ ስኢንኩምዶ?'
               )}
             </h2>
             <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
@@ -196,7 +208,9 @@ export const ResourceRequestModal: React.FC<ResourceRequestModalProps> = ({
                 lang,
                 'Submit the title and details below. Our team verifies safety, curates the material, and uploads it free for everyone on Gerd Hub.',
                 'ስሙን እና ዝርዝሩን ከዚህ በታች ያስገቡ። የእኛ አዘጋጆች ፋይሉን አረጋግጠው በነጻ ለሁሉም ሰው ተደራሽ እንዲሆን በHub ላይ ይጭኑታል።',
-                'أدخل العنوان والتفاصيل أدناه. يتحقق فريقنا من أمان الملف ويوفره مجاناً للجميع على Gerd Hub.'
+                'أدخل العنوان والتفاصيل أدناه. يتحقق فريقنا من أمان الملف ويوفره مجاناً للجميع على Gerd Hub.',
+                'Mata duree fi ibsa gadiitti galchaa. Gareen keenya nageenya isaa mirkaneessee hundaaf bilisaan Gerd Hub irratti fe’a.',
+                'ኣርእስትን ዝርዝርን ኣብ ታሕቲ ኣእትዉ። ጉጅለና ድሕንነቱ ኣረጋጊጹ ንኹሉ ሰብ ብነጻ ኣብ Gerd Hub ይጽዕኖ።'
               )}
             </p>
           </div>
@@ -211,7 +225,9 @@ export const ResourceRequestModal: React.FC<ResourceRequestModalProps> = ({
                     lang,
                     'Request Submitted Successfully!',
                     'ጥያቄዎ በተሳካ ሁኔታ ተልኳል!',
-                    'تم إرسال الطلب بنجاح!'
+                    'تم إرسال الطلب بنجاح!',
+                    'Gaaffiin Milkaa’inaan Ergameera!',
+                    'ሕቶ ብዓወት ተላኢኹ!'
                   )}
                 </h3>
                 <p className="text-xs text-slate-600 dark:text-slate-300 max-w-md mx-auto">
@@ -219,7 +235,9 @@ export const ResourceRequestModal: React.FC<ResourceRequestModalProps> = ({
                     lang,
                     'Your request is recorded. Once verified and uploaded, it will be announced on our Telegram channel.',
                     'ጥያቄዎ በማህበረሰብ ዝርዝር ውስጥ ተመዝግቧል። አዘጋጆቻችን ይዘቱን አዘጋጅተው ሲጭኑት በማስታወቂያ ቻናላችን ይለጠፋል።',
-                    'تم تسجيل طلبك. بمجرد التحقق من المحتوى ورفعه، سيتم الإعلان عنه في قناتنا على تيليجرام.'
+                    'تم تسجيل طلبك. بمجرد التحقق من المحتوى ورفعه، سيتم الإعلان عنه في قناتنا على تيليجرام.',
+                    'Gaaffiin keessan galmaa’eera. Erga mirkanaa’ee fe’amee booda chaanala Telegram keenya irratti beeksifama.',
+                    'ሕቶኹም ተመዝጊቡ ኣሎ። ምስ ተረጋገጸን ምስ ተጻዕነን ኣብ ቻናል ቴሌግራምና ክግለጽ እዩ።'
                   )}
                 </p>
                 <button
@@ -231,7 +249,9 @@ export const ResourceRequestModal: React.FC<ResourceRequestModalProps> = ({
                     lang,
                     'Submit Another Request',
                     'ሌላ አፕ ወይም መጽሐፍ ይጠይቁ',
-                    'إرسال طلب آخر'
+                    'إرسال طلب آخر',
+                    'Gaaffii Biraa Ergi',
+                    'ካልእ ሕቶ ስደድ'
                   )}
                 </button>
               </div>
@@ -244,7 +264,9 @@ export const ResourceRequestModal: React.FC<ResourceRequestModalProps> = ({
                       lang,
                       'What kind of resource are you requesting?',
                       'የይዘቱ ዓይነት',
-                      'ما نوع المحتوى الذي تطلبه؟'
+                      'ما نوع المحتوى الذي تطلبه؟',
+                      'Qabeenya gosa akkamii gaafachaa jirtu?',
+                      'እንታይ ዓይነት ትሕዝቶ ትሓቱ ኣለኹም?'
                     )}
                   </label>
                   <div className="grid grid-cols-3 gap-2">
@@ -258,7 +280,16 @@ export const ResourceRequestModal: React.FC<ResourceRequestModalProps> = ({
                       }`}
                     >
                       <Smartphone className="w-4 h-4 text-emerald-500" />
-                      <span>{pickLangText(lang, 'Android App', 'አንድሮይድ አፕ', 'تطبيق أندرويد')}</span>
+                      <span>
+                        {pickLangText(
+                          lang,
+                          'Android App',
+                          'አንድሮይድ አፕ',
+                          'تطبيق أندرويد',
+                          'Appii Android',
+                          'ኣፕ ኣንድሮይድ'
+                        )}
+                      </span>
                     </button>
                     <button
                       type="button"
@@ -270,7 +301,9 @@ export const ResourceRequestModal: React.FC<ResourceRequestModalProps> = ({
                       }`}
                     >
                       <BookOpen className="w-4 h-4 text-indigo-500" />
-                      <span>{pickLangText(lang, 'Book / PDF', 'መጽሐፍ / PDF', 'كتاب / PDF')}</span>
+                      <span>
+                        {pickLangText(lang, 'Book / PDF', 'መጽሐፍ / PDF', 'كتاب / PDF', 'Kitaaba / PDF', 'መጽሓፍ / PDF')}
+                      </span>
                     </button>
                     <button
                       type="button"
@@ -282,7 +315,16 @@ export const ResourceRequestModal: React.FC<ResourceRequestModalProps> = ({
                       }`}
                     >
                       <FileText className="w-4 h-4 text-teal-500" />
-                      <span>{pickLangText(lang, 'Study Guide', 'የትምህርት መረጃ', 'دليل دراسي')}</span>
+                      <span>
+                        {pickLangText(
+                          lang,
+                          'Study Guide',
+                          'የትምህርት መረጃ',
+                          'دليل دراسي',
+                          'Qajeelfama Barnootaa',
+                          'መምርሒ መጽናዕቲ'
+                        )}
+                      </span>
                     </button>
                   </div>
                 </div>
@@ -290,7 +332,15 @@ export const ResourceRequestModal: React.FC<ResourceRequestModalProps> = ({
                 {/* Resource Title */}
                 <div>
                   <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">
-                    {pickLangText(lang, 'Resource Name / Title', 'የአፑ ወይም የመጽሐፉ ስም', 'اسم أو عنوان المحتوى')} *
+                    {pickLangText(
+                      lang,
+                      'Resource Name / Title',
+                      'የአፑ ወይም የመጽሐፉ ስም',
+                      'اسم أو عنوان المحتوى',
+                      'Maqaa / Mata Duree Qabeenyaa',
+                      'ስም / ኣርእስቲ ትሕዝቶ'
+                    )}{' '}
+                    *
                   </label>
                   <input
                     type="text"
@@ -304,13 +354,17 @@ export const ResourceRequestModal: React.FC<ResourceRequestModalProps> = ({
                             lang,
                             'e.g. Offline Amharic Dictionary, VLC Player',
                             'ምሳሌ፦ Amharic Keyboard ወይም Offline Dictionary',
-                            'مثال: قاموس عربي أوفلاين، مشغل VLC'
+                            'مثال: قاموس عربي أوفلاين، مشغل VLC',
+                            'Fakkeenya: Galmee Jechootaa Afaan Oromoo, VLC',
+                            'ንኣብነት፡ መዝገበ ቃላት ብዘይ ኢንተርነት፣ VLC Player'
                           )
                         : pickLangText(
                             lang,
                             'e.g. Grade 12 Biology Textbook, Afan Oromo Grammar',
                             'ምሳሌ፦ የ11ኛ ክፍል ፊዚክስ መጽሐፍ',
-                            'مثال: كتاب الفيزياء للصف الثاني عشر'
+                            'مثال: كتاب الفيزياء للصف الثاني عشر',
+                            'Fakkeenya: Kitaaba Baayoloojii Kutaa 12ffaa',
+                            'ንኣብነት፡ መጽሓፍ ባዮሎጂ 12 ክፍሊ'
                           )
                     }
                     className="w-full h-11 px-3.5 rounded-xl bg-slate-50 dark:bg-[#0B0F19] border border-slate-200/85 dark:border-white/10 text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:border-emerald-500"
@@ -324,7 +378,9 @@ export const ResourceRequestModal: React.FC<ResourceRequestModalProps> = ({
                       lang,
                       'Specific Details / Edition / Language',
                       'ተጨማሪ መግለጫ (እትም፣ ቋንቋ ወይም ዓላማ)',
-                      'تفاصيل إضافية (النسخة، اللغة أو الغرض)'
+                      'تفاصيل إضافية (النسخة، اللغة أو الغرض)',
+                      'Ibsa Dabalataa (Maxxansa, Afaan ykn Kaayyoo)',
+                      'ተወሳኺ ዝርዝር (ሕታም፣ ቋንቋ ወይ ዕላማ)'
                     )}
                   </label>
                   <textarea
@@ -336,7 +392,9 @@ export const ResourceRequestModal: React.FC<ResourceRequestModalProps> = ({
                       lang,
                       'Explain which edition, syllabus year, or features you are looking for...',
                       'የተለየ እትም፣ ክፍል ወይም ለምን እንደሚፈልጉት ያብራሩ...',
-                      'اذكر الطبعة أو المنهج أو المزايا التي تبحث عنها...'
+                      'اذكر الطبعة أو المنهج أو المزايا التي تبحث عنها...',
+                      'Maxxansa, kutaa barnootaa ykn amaloota barbaaddan ibsaa...',
+                      'ዝደለኹምዎ ሕታም፣ ክፍሊ ወይ ባህርያት ግለጹ...'
                     )}
                     className="w-full p-3.5 rounded-xl bg-slate-50 dark:bg-[#0B0F19] border border-slate-200/85 dark:border-white/10 text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:border-emerald-500"
                   />
@@ -346,14 +404,14 @@ export const ResourceRequestModal: React.FC<ResourceRequestModalProps> = ({
                 <div className="grid sm:grid-cols-2 gap-3.5">
                   <div>
                     <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1.5">
-                      {pickLangText(lang, 'Your Name', 'ስምዎ', 'اسمك')}
+                      {pickLangText(lang, 'Your Name', 'ስምዎ', 'اسمك', 'Maqaa Keessan', 'ስምኩም')}
                     </label>
                     <input
                       type="text"
                       maxLength={60}
                       value={requesterName}
                       onChange={(e) => setRequesterName(e.target.value)}
-                      placeholder={pickLangText(lang, 'e.g. Dawit', 'ምሳሌ፦ ዳዊት', 'مثال: داود')}
+                      placeholder={pickLangText(lang, 'e.g. Dawit', 'ምሳሌ፦ ዳዊት', 'مثال: داود', 'Fakkeenya: Caalaa', 'ንኣብነት፡ ዳዊት')}
                       className="w-full h-11 px-3.5 rounded-xl bg-slate-50 dark:bg-[#0B0F19] border border-slate-200/85 dark:border-white/10 text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:border-emerald-500"
                     />
                   </div>
@@ -363,7 +421,9 @@ export const ResourceRequestModal: React.FC<ResourceRequestModalProps> = ({
                         lang,
                         'Telegram / Phone (Optional)',
                         'ቴሌግራም ወይም ስልክ (አማራጭ)',
-                        'تيليجرام أو رقم الهاتف (اختياري)'
+                        'تيليجرام أو رقم الهاتف (اختياري)',
+                        'Telegram / Bilbila (Dirqama miti)',
+                        'ቴሌግራም ወይ ስልኪ (ኣማራጺ)'
                       )}
                     </label>
                     <input
@@ -386,12 +446,30 @@ export const ResourceRequestModal: React.FC<ResourceRequestModalProps> = ({
                     {submitting ? (
                       <>
                         <Loader2 className="w-4 h-4 animate-spin" />
-                        <span>{pickLangText(lang, 'Submitting...', 'በመላክ ላይ...', 'جارٍ الإرسال...')}</span>
+                        <span>
+                          {pickLangText(
+                            lang,
+                            'Submitting...',
+                            'በመላክ ላይ...',
+                            'جارٍ الإرسال...',
+                            'Ergamaa jira...',
+                            'ይልኣኽ ኣሎ...'
+                          )}
+                        </span>
                       </>
                     ) : (
                       <>
                         <Send className="w-4 h-4" />
-                        <span>{pickLangText(lang, 'Submit Request', 'ጥያቄውን ላክ', 'إرسال الطلب')}</span>
+                        <span>
+                          {pickLangText(
+                            lang,
+                            'Submit Request',
+                            'ጥያቄውን ላክ',
+                            'إرسال الطلب',
+                            'Gaaffii Ergi',
+                            'ሕቶ ስደድ'
+                          )}
+                        </span>
                       </>
                     )}
                   </button>
@@ -408,11 +486,13 @@ export const ResourceRequestModal: React.FC<ResourceRequestModalProps> = ({
                   lang,
                   'Community Requests Board',
                   'የቅርብ ጊዜ የማህበረሰብ ጥያቄዎች',
-                  'لوحة طلبات المجتمع'
+                  'لوحة طلبات المجتمع',
+                  'Gabatee Gaaffilee Hawaasaa',
+                  'ሰሌዳ ሕቶታት ማሕበረሰብ'
                 )}
               </span>
               <span className="font-mono text-xs font-normal text-slate-500">
-                {requests.length} {pickLangText(lang, 'requests', 'ጥያቄዎች', 'طلبات')}
+                {requests.length} {pickLangText(lang, 'requests', 'ጥያቄዎች', 'طلبات', 'gaaffilee', 'ሕቶታት')}
               </span>
             </h3>
 

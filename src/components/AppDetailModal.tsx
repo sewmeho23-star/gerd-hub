@@ -47,6 +47,7 @@ interface AppDetailModalProps {
   onDownloadsUpdated: (appId: string, nextCount: number) => void;
   onToast: (message: string, variant?: 'info' | 'success' | 'warning' | 'error') => void;
   lang?: AppLanguage;
+  strictMode?: boolean;
 }
 
 export const AppDetailModal: React.FC<AppDetailModalProps> = ({
@@ -64,6 +65,7 @@ export const AppDetailModal: React.FC<AppDetailModalProps> = ({
   onDownloadsUpdated,
   onToast,
   lang = 'en',
+  strictMode = true,
 }) => {
   const t = I18N[lang];
   const locApp = getLocalizedApp(app, lang);
@@ -91,8 +93,22 @@ export const AppDetailModal: React.FC<AppDetailModalProps> = ({
     setSavedOffline(isNowSaved);
     onToast(
       isNowSaved
-        ? pickLangText(lang, 'App saved to offline library', 'አፑ ከመስመር ውጭ ተቀምጧል', 'تم حفظ التطبيق للقراءة بدون إنترنت')
-        : pickLangText(lang, 'Removed from offline library', 'ከመሳሪያው ላይ ተሰርዟል', 'تمت الإزالة من المكتبة دون اتصال'),
+        ? pickLangText(
+            lang,
+            'App saved to offline library',
+            'አፑ ከመስመር ውጭ ተቀምጧል',
+            'تم حفظ التطبيق للقراءة بدون إنترنت',
+            'Appiin kuusaa interneetii malee keessa kuufameera',
+            'እቲ ኣፕ ብዘይ ኢንተርነት ተዓቂቡ ኣሎ'
+          )
+        : pickLangText(
+            lang,
+            'Removed from offline library',
+            'ከመሳሪያው ላይ ተሰርዟል',
+            'تمت الإزالة من المكتبة دون اتصال',
+            'Kuusaa interneetii malee keessaa haqameera',
+            'ካብ ናይ ብዘይ ኢንተርነት መዝገብ ተኣልዩ'
+          ),
       'success'
     );
   };
@@ -140,7 +156,9 @@ export const AppDetailModal: React.FC<AppDetailModalProps> = ({
           lang,
           'Download link is unavailable or invalid for this app.',
           'ይህ የAPK ማውረጃ አገናኝ አይሰራም ወይም ደህንነቱ የተጠበቀ አይደለም።',
-          'رابط التنزيل غير متاح أو غير صالح لهذا التطبيق.'
+          'رابط التنزيل غير متاح أو غير صالح لهذا التطبيق.',
+          'Geessituun buufata appii kanaa hin jiru ykn sirrii miti.',
+          'ናይዚ ኣፕሊኬሽን መውረዲ ሊንክ የለን ወይ ድማ ቅኑዕ ኣይኮነን።'
         ),
         'error'
       );
@@ -194,8 +212,8 @@ export const AppDetailModal: React.FC<AppDetailModalProps> = ({
             <Bookmark className={`w-4 h-4 ${savedOffline ? 'fill-current' : ''}`} />
             <span>
               {savedOffline
-                ? pickLangText(lang, 'Saved Offline ✓', 'ከመስመር ውጭ ✓', 'تم الحفظ ✓')
-                : pickLangText(lang, 'Save Offline', 'ያለ ኢንተርኔት አስቀምጥ', 'حفظ بدون إنترنت')}
+                ? pickLangText(lang, 'Saved Offline ✓', 'ከመስመር ውጭ ✓', 'تم الحفظ ✓', 'Olkaa’ameera ✓', 'ተዓቂቡ ✓')
+                : pickLangText(lang, 'Save Offline', 'ያለ ኢንተርኔት አስቀምጥ', 'حفظ بدون إنترنت', 'Interneetii Malee Olkaa’i', 'ብዘይ ኢንተርነት ዓቅብ')}
             </span>
           </button>
 
@@ -302,7 +320,13 @@ export const AppDetailModal: React.FC<AppDetailModalProps> = ({
             <div className="flex flex-wrap items-center gap-3">
               <button
                 type="button"
-                onClick={() => setPreparingDownload(true)}
+                onClick={() => {
+                  if (strictMode) {
+                    void executeApkDownload();
+                  } else {
+                    setPreparingDownload(true);
+                  }
+                }}
                 className="w-full sm:w-auto sm:min-w-[240px] min-h-[48px] px-6 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold flex items-center justify-center gap-2 shadow-sm active:scale-95 transition-all duration-150 cursor-pointer"
               >
                 <Download className="w-4 h-4" />

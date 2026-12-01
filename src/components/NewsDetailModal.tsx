@@ -688,7 +688,9 @@ export const NewsDetailModal: React.FC<NewsDetailModalProps> = ({
                         lang,
                         'Video playback unavailable on this browser',
                         'ቪዲዮውን በዚህ አሳሽ ማጫወት አልተቻለም',
-                        'تعذر تشغيل الفيديو في هذا المتصفح'
+                        'تعذر تشغيل الفيديو في هذا المتصفح',
+                        'Viidiyoon kun biraawzarii kana irratti taphachuu hin dandeenye',
+                        'እዚ ቪድዮ ኣብዚ መርበብ ሓበሬታ ክጻወት ኣይከኣለን'
                       )}
                     </p>
                     {safeSlideVideoUrl && (
@@ -698,7 +700,14 @@ export const NewsDetailModal: React.FC<NewsDetailModalProps> = ({
                         rel="noopener noreferrer"
                         className="inline-flex min-h-[44px] items-center px-4 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-semibold text-white"
                       >
-                        {pickLangText(lang, 'Open Media Link', 'በውጫዊ አገናኝ ክፈት', 'فتح رابط الوسائط')}
+                        {pickLangText(
+                          lang,
+                          'Open Media Link',
+                          'በውጫዊ አገናኝ ክፈት',
+                          'فتح رابط الوسائط',
+                          'Liinkii Miidiyaa Bani',
+                          'ሊንክ ሚድያ ክፈት'
+                        )}
                       </a>
                     )}
                   </div>

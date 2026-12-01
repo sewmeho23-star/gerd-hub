@@ -37,6 +37,7 @@ interface BookDetailModalProps {
   onRatingUpdated?: () => void;
   onToast: (message: string, variant?: 'info' | 'success' | 'warning' | 'error') => void;
   lang?: AppLanguage;
+  strictMode?: boolean;
 }
 
 export const BookDetailModal: React.FC<BookDetailModalProps> = ({
@@ -54,6 +55,7 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({
   onRatingUpdated,
   onToast,
   lang = 'en',
+  strictMode = true,
 }) => {
   const t = I18N[lang];
   const locBook = getLocalizedBook(book, lang);
@@ -78,8 +80,22 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({
     setSavedOffline(isNowSaved);
     onToast(
       isNowSaved
-        ? pickLangText(lang, 'Book saved to offline library', 'መጽሐፉ ከመስመር ውጭ ተቀምጧል', 'تم حفظ الكتاب للقراءة بدون إنترنت')
-        : pickLangText(lang, 'Removed from offline library', 'ከመሳሪያው ላይ ተሰርዟል', 'تمت الإزالة من المكتبة دون اتصال'),
+        ? pickLangText(
+            lang,
+            'Book saved to offline library',
+            'መጽሐፉ ከመስመር ውጭ ተቀምጧል',
+            'تم حفظ الكتاب للقراءة بدون إنترنت',
+            'Kitaabni kuusaa interneetii malee keessa kuufameera',
+            'እቲ መጽሓፍ ብዘይ ኢንተርነት ተዓቂቡ ኣሎ'
+          )
+        : pickLangText(
+            lang,
+            'Removed from offline library',
+            'ከመሳሪያው ላይ ተሰርዟል',
+            'تمت الإزالة من المكتبة دون اتصال',
+            'Kuusaa interneetii malee keessaa haqameera',
+            'ካብ ናይ ብዘይ ኢንተርነት መዝገብ ተኣልዩ'
+          ),
       'success'
     );
   };
@@ -149,8 +165,8 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({
             <Bookmark className={`w-4 h-4 ${savedOffline ? 'fill-current' : ''}`} />
             <span>
               {savedOffline
-                ? pickLangText(lang, 'Saved Offline ✓', 'ከመስመር ውጭ ✓', 'تم الحفظ ✓')
-                : pickLangText(lang, 'Save Offline', 'ያለ ኢንተርኔት አስቀምጥ', 'حفظ بدون إنترنت')}
+                ? pickLangText(lang, 'Saved Offline ✓', 'ከመስመር ውጭ ✓', 'تم الحفظ ✓', 'Olkaa’ameera ✓', 'ተዓቂቡ ✓')
+                : pickLangText(lang, 'Save Offline', 'ያለ ኢንተርኔት አስቀምጥ', 'حفظ بدون إنترنت', 'Interneetii Malee Olkaa’i', 'ብዘይ ኢንተርነት ዓቅብ')}
             </span>
           </button>
 
@@ -267,7 +283,14 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({
             <div className="flex flex-wrap items-center gap-3">
               <button
                 type="button"
-                onClick={() => setPreparingRead(true)}
+                onClick={() => {
+                  if (strictMode) {
+                    recordReferralConversion('read');
+                    onStartReading(book, resumePage);
+                  } else {
+                    setPreparingRead(true);
+                  }
+                }}
                 className="w-full sm:w-auto sm:min-w-[240px] min-h-[48px] px-6 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold flex items-center justify-center gap-2 shadow-sm active:scale-95 transition-all duration-150 cursor-pointer"
               >
                 <BookOpen className="w-4 h-4" />

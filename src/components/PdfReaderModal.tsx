@@ -955,7 +955,14 @@ export const PdfReaderModal: React.FC<PdfReaderModalProps> = ({
               onClick={() => setRetryNonce((n) => n + 1)}
               className="min-h-[44px] px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold cursor-pointer"
             >
-              {pickLangText(lang, 'Retry Document', 'እንደገና ሞክር', 'إعادة تحميل المستند')}
+              {pickLangText(
+                lang,
+                'Retry Document',
+                'እንደገና ሞክር',
+                'إعادة تحميل المستند',
+                'Sanada Irra Deebi’ii Yaali',
+                'ነቲ ሰነድ ከም ብሓድሽ ፈትን'
+              )}
             </button>
           </div>
         )}

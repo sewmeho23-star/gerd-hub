@@ -15,6 +15,7 @@ import {
   getPostPath,
   injectSeoIntoHtml,
   slugify,
+  TARGETED_HREFLANG_CODES,
 } from './src/utils/seo.ts';
 
 dotenv.config();
@@ -992,14 +993,76 @@ async function startServer() {
     });
   });
 
-  // 7. Dynamic /robots.txt
+  const ADS_TXT_PATH = path.resolve(__dirname, 'public', 'ads.txt');
+  const DEFAULT_ADS_TXT = 'google.com, pub-XXXXXXXXXXXXXXXX, DIRECT, f08c47fec0942fa0';
+
+  const currentAdsPolicy = {
+    strictMode: true,
+    adsTxtContent: DEFAULT_ADS_TXT,
+    updated_at: new Date().toISOString(),
+  };
+
+  try {
+    if (fs.existsSync(ADS_TXT_PATH)) {
+      const existing = fs.readFileSync(ADS_TXT_PATH, 'utf8').trim();
+      if (existing) {
+        currentAdsPolicy.adsTxtContent = existing;
+      }
+    } else {
+      fs.writeFileSync(ADS_TXT_PATH, DEFAULT_ADS_TXT + '\n', 'utf8');
+    }
+  } catch {
+    // Ignore disk read error
+  }
+
+  // 7. Dynamic /ads.txt for Google AdSense authorized digital sellers
+  app.get('/ads.txt', (req, res) => {
+    try {
+      if (fs.existsSync(ADS_TXT_PATH)) {
+        const fileContent = fs.readFileSync(ADS_TXT_PATH, 'utf8');
+        res.type('text/plain; charset=utf-8');
+        res.send(fileContent);
+        return;
+      }
+    } catch {
+      // Fallback
+    }
+    res.type('text/plain; charset=utf-8');
+    res.send(currentAdsPolicy.adsTxtContent + '\n');
+  });
+
+  // API endpoints for Ad Policy & ads.txt Manager
+  app.get('/api/ads-policy', (req, res) => {
+    res.json(currentAdsPolicy);
+  });
+
+  app.post('/api/ads-policy', (req, res) => {
+    const { strictMode, adsTxtContent } = req.body || {};
+    if (typeof strictMode === 'boolean') {
+      currentAdsPolicy.strictMode = strictMode;
+    }
+    if (typeof adsTxtContent === 'string' && adsTxtContent.trim()) {
+      currentAdsPolicy.adsTxtContent = adsTxtContent.trim();
+      try {
+        fs.writeFileSync(ADS_TXT_PATH, currentAdsPolicy.adsTxtContent + '\n', 'utf8');
+      } catch (err) {
+        console.error('Failed to write public/ads.txt:', err);
+      }
+    }
+    currentAdsPolicy.updated_at = new Date().toISOString();
+    res.json({ ok: true, ...currentAdsPolicy });
+  });
+
+  // 8. Dynamic /robots.txt
   app.get('/robots.txt', (req, res) => {
     const baseUrl = getBaseAppUrl(req);
     res.type('text/plain; charset=utf-8');
-    res.send(`User-agent: *\nAllow: /\n\nSitemap: ${baseUrl}/sitemap.xml\n`);
+    res.send(
+      `User-agent: *\nAllow: /\n\nUser-agent: Googlebot\nAllow: /\n\nUser-agent: Bingbot\nAllow: /\n\nUser-agent: Yandex\nAllow: /\n\nUser-agent: OAI-SearchBot\nAllow: /\n\nUser-agent: PerplexityBot\nAllow: /\n\nSitemap: ${baseUrl}/sitemap.xml\n`
+    );
   });
 
-  // 8. Dynamic /sitemap.xml fetching published posts, apps, PDFs, and categories
+  // 9. Dynamic /sitemap.xml fetching published posts, apps, PDFs, and categories
   app.get('/sitemap.xml', async (req, res) => {
     const baseUrl = getBaseAppUrl(req);
     const catalog = await fetchServerCatalog();
@@ -1010,7 +1073,7 @@ async function startServer() {
       { loc: `${baseUrl}/blog`, lastmod: today, changefreq: 'daily', priority: '0.9' },
       { loc: `${baseUrl}/apps`, lastmod: today, changefreq: 'daily', priority: '0.9' },
       { loc: `${baseUrl}/books`, lastmod: today, changefreq: 'daily', priority: '0.9' },
-      { loc: `${baseUrl}/consulting`, lastmod: today, changefreq: 'weekly', priority: '0.9' },
+      { loc: `${baseUrl}/consulting`, lastmod: today, changefreq: 'weekly', priority: '0.8' },
       { loc: `${baseUrl}/privacy-policy`, lastmod: '2026-11-23', changefreq: 'monthly', priority: '0.4' },
       { loc: `${baseUrl}/terms-of-service`, lastmod: '2026-11-23', changefreq: 'monthly', priority: '0.4' },
       { loc: `${baseUrl}/about`, lastmod: '2026-11-23', changefreq: 'monthly', priority: '0.5' },
@@ -1059,12 +1122,10 @@ async function startServer() {
       });
     }
 
-    const hreflangCodes = ['en', 'am', 'ar', 'om', 'ti', 'x-default'] as const;
-
     const xmlUrls = entries
       .map((u) => {
         const escapedLoc = escapeXml(u.loc);
-        const alternateLinks = hreflangCodes
+        const alternateLinks = TARGETED_HREFLANG_CODES
           .map(
             (code) =>
               `    <xhtml:link rel="alternate" hreflang="${code}" href="${escapedLoc}" />`

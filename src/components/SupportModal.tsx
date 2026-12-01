@@ -362,7 +362,7 @@ export const SupportModal: React.FC<SupportModalProps> = ({
               <div className="flex items-center justify-between text-xs font-mono tabular-nums">
                 <span className="text-slate-600 dark:text-slate-400">
                   {liveSettings.monthly_goal_current_etb.toLocaleString()} ETB{' '}
-                  {pickLangText(lang, 'raised', 'ተሰብስቧል', 'تم جمعه')}
+                  {pickLangText(lang, 'raised', 'ተሰብስቧል', 'تم جمعه', 'walitti qabame', 'ተኣኪቡ')}
                 </span>
                 <span className="font-bold text-amber-600 dark:text-amber-400">
                   {liveSettings.monthly_goal_percent}% {t.supportFundedLabel}
@@ -393,13 +393,17 @@ export const SupportModal: React.FC<SupportModalProps> = ({
                         lang,
                         'Hide Live Crypto Rates',
                         'የቀጥታ ክሪፕቶ ተመንን ደብቅ',
-                        'إخفاء أسعار العملات الرقمية المباشرة'
+                        'إخفاء أسعار العملات الرقمية المباشرة',
+                        'Gatii Kiriptoo Kallattii Dhoksi',
+                        'ናይ ቀጥታ ክሪፕቶ ተመን ሕባእ'
                       )
                     : pickLangText(
                         lang,
                         'Live USDT Ticker & Converter (CoinGecko / Binance)',
                         'የቀጥታ USDT ተመን እና መቀየሪያ (CoinGecko / Binance)',
-                        'سعر USDT المباشر والمحوّل (CoinGecko / Binance)'
+                        'سعر USDT المباشر والمحوّل (CoinGecko / Binance)',
+                        'Gatii USDT Kallattii fi Jijjiirraa (CoinGecko / Binance)',
+                        'ናይ ቀጥታ USDT ተመንን መቀየርን (CoinGecko / Binance)'
                       )}
                 </span>
                 <span className="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-800 dark:text-amber-300">
@@ -1083,7 +1087,9 @@ export const SupportModal: React.FC<SupportModalProps> = ({
                     lang,
                     'After sending your donation, record your name and encouragement for our Community Wall of Fame.',
                     'ድጋፍዎን ከላኩ በኋላ ስምዎን እና የምስጋና መልዕክትዎን በደጋፊዎች ሰሌዳ ላይ ያስመዝግቡ።',
-                    'بعد إرسال تبرعك، سجّل اسمك ورسالة التشجيع في لوحة شرف الداعمين.'
+                    'بعد إرسال تبرعك، سجّل اسمك ورسالة التشجيع في لوحة شرف الداعمين.',
+                    'Ergama deeggarsa keessanii ergitanii booda, maqaa fi ergaa jajjabinaa keessan gabatee hawaasaa irratti galmeessaa.',
+                    'ደገፍኩም ምስ ሰደድኩም፡ ስምኩምን ናይ ምትብባዕ መልእኽትኹምን ኣብ ሰሌዳ ደገፍቲ ማሕበረሰብ ኣመዝግቡ።'
                   )}
                 </p>
               </div>
@@ -1094,8 +1100,8 @@ export const SupportModal: React.FC<SupportModalProps> = ({
                 className="min-h-[44px] px-4 rounded-xl bg-slate-900 dark:bg-white/[0.1] hover:bg-slate-800 dark:hover:bg-white/[0.16] text-white text-xs font-semibold cursor-pointer shrink-0 whitespace-nowrap"
               >
                 {showPledgeForm
-                  ? pickLangText(lang, 'Close Form', 'ዝጋ', 'إغلاق النموذج')
-                  : pickLangText(lang, 'Add My Name', 'ስሜን አስገባ', 'أضف اسمي')}
+                  ? pickLangText(lang, 'Close Form', 'ዝጋ', 'إغلاق النموذج', 'Unka Cufi', 'ቅጥዒ ዕጾ')
+                  : pickLangText(lang, 'Add My Name', 'ስሜን አስገባ', 'أضف اسمي', 'Maqaa Koo Dabali', 'ስመይ ወስኽ')}
               </button>
             </div>
 

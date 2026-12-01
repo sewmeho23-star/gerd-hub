@@ -1,23 +1,39 @@
 import type { AppItem, AppLanguage, BookItem, FaqEntry, NewsItem, SeoPayload } from '../types.ts';
+import { getLocalizedField } from './localize.ts';
 
 export const SEO_SUPPORTED_LANGUAGES = ['en', 'am', 'ar', 'om', 'ti'] as const;
 
-export const MULTILINGUAL_CORE_KEYWORDS =
-  'ነጻ የአንድሮይድ አፖች, የትምህርት PDF መጽሐፍት, የቴክኖሎጂ መመሪያዎች, تطبيقات أندرويد مجانية, كتب PDF تعليمية, أدوات الذكاء الاصطناعي, Appiiwwan Android bilisaa, kitaabota PDF barnootaa, meeshaalee AI, ናጻ ናይ ኣንድሮይድ ኣፕሊኬሽናት, ናይ ትምህርቲ PDF መጻሕፍቲ, ናይ ቴክኖሎጂ መምርሒታት';
+export const TARGETED_HREFLANG_CODES = [
+  'x-default',
+  'en',
+  'am-ET',
+  'am',
+  'om-ET',
+  'om',
+  'ti-ET',
+  'ti',
+  'ar',
+] as const;
+
+export const GLOCAL_CORE_KEYWORDS =
+  'Free Verified Android APKs, Educational PDF Library, AI Background Remover, Online Tech Guides, Ethiopian Apps, Telebirr & CBE Guides, Amharic PDF Books, Free Software Ethiopia, ነጻ የአንድሮይድ አፖች, የትምህርት PDF መጽሐፍት, የቴክኖሎጂ መመሪያዎች, تطبيقات أندرويد مجانية, كتب PDF تعليمية, أدوات الذكاء الاصطناعي, Appiiwwan Android bilisaa, kitaabota PDF barnootaa, meeshaalee AI, ናጻ ናይ ኣንድሮይድ ኣፕሊኬሽናት, ናይ ትምህርቲ PDF መጻሕፍቲ, ናይ ቴክኖሎጂ መምርሒታት';
+
+export const MULTILINGUAL_CORE_KEYWORDS = GLOCAL_CORE_KEYWORDS;
 
 export const DEFAULT_SEO_TITLE =
-  'Gerd Hub - Free Apps, Educational PDFs, AI Tools & Guides';
+  'Gerd Hub - Free Verified Android APKs, Educational PDF Library, AI Tools & Ethiopian Guides';
 export const DEFAULT_SEO_DESCRIPTION =
-  'Discover free Android apps, educational PDFs & AI tools on Gerd Hub | ነጻ የአንድሮይድ አፖችና የትምህርት PDF መጽሐፍት | تطبيقات أندرويد مجانية وكتب PDF تعليمية | Appiiwwan Android bilisaa fi kitaabota PDF | ናጻ ናይ ኣንድሮይድ ኣፕሊኬሽናትን PDF መጻሕፍትን.';
+  'Gerd Hub is the premier glocal digital library: Free Verified Android APKs, Educational PDF Books, AI Background Remover, and step-by-step Telebirr, CBE & tech guides in English, Amharic (አማርኛ), Arabic (العربية), Afaan Oromoo, and Tigrinya (ትግርኛ).';
 export const DEFAULT_SEO_KEYWORDS =
-  `Gerd Hub, free Android apps, educational PDFs, AI tools, study guides, offline learning, tech tutorials, digital library, ${MULTILINGUAL_CORE_KEYWORDS}`;
+  `Gerd Hub, free Android apps, verified APKs, educational PDFs, AI background remover, AI tools, Ethiopian apps, Telebirr guides, CBE Birr tutorials, Amharic PDF books, free software Ethiopia, offline learning, tech tutorials, digital library, ${GLOCAL_CORE_KEYWORDS}`;
 
 export const DEFAULT_SEO_TITLE_AR =
-  'Gerd Hub - تطبيقات مجانية، كتب PDF تعليمية، أدوات الذكاء الاصطناعي وأدلة شاملة';
+  'Gerd Hub - تطبيقات أندرويد مجانية وموثوقة، كتب PDF تعليمية، أدوات الذكاء الاصطناعي وأدلة تقنية';
 export const DEFAULT_SEO_DESCRIPTION_AR =
-  'اكتشف تطبيقات أندرويد مجانية، كتب PDF تعليمية، وأدوات الذكاء الاصطناعي على Gerd Hub — مع أدلة وموارد مجانية باللغات الإنجليزية والأمهرية والعربية والأورومو والتغرينية (free Android apps, educational PDFs, AI tools).';
+  'منصة Gerd Hub: نزّل تطبيقات أندرويد مجانية وموثوقة، وكتيبات PDF تعليمية، وأدوات الذكاء الاصطناعي مع إزالة خلفيات الصور، وشروحات التقنية والخدمات الرقمية باللغات العربية والإنجليزية والأمهرية والأورومو والتغرينية.';
 export const DEFAULT_SEO_KEYWORDS_AR =
-  `Gerd Hub, تطبيقات أندرويد مجانية, كتب PDF تعليمية, أدوات الذكاء الاصطناعي, أدلة دراسية, التعلم دون إنترنت, مكتبة رقمية, free Android apps, educational PDFs, AI tools, ነጻ የአንድሮይድ አፖች, የትምህርት PDF መጽሐፍት, የቴክኖሎጂ መመሪያዎች, Appiiwwan Android bilisaa, kitaabota PDF barnootaa, meeshaalee AI, ናጻ ናይ ኣንድሮይድ ኣፕሊኬሽናት, ናይ ትምህርቲ PDF መጻሕፍቲ, ናይ ቴክኖሎጂ መምርሒታት`;
+  `Gerd Hub, تطبيقات أندرويد مجانية, ملفات APK موثوقة, كتب PDF تعليمية, إزالة خلفية الصور بالذكاء الاصطناعي, أدوات الذكاء الاصطناعي, أدلة تقنية, مكتبة رقمية, تطبيقات إثيوبيا, شروحات تيليبير, ${GLOCAL_CORE_KEYWORDS}`;
+
 
 export interface RatingSummary {
   average: number;
@@ -598,6 +614,182 @@ export function buildFaqPageSchema(faqs: FaqEntry[]): Record<string, unknown> {
   };
 }
 
+export function getLocalizedBreadcrumbName(key: string, lang: AppLanguage): string {
+  const dictionary: Record<string, Record<AppLanguage, string>> = {
+    home: {
+      en: 'Home',
+      am: 'መነሻ',
+      ar: 'الرئيسية',
+      om: 'Fuula Duraa',
+      ti: 'መበገሲ ገጽ',
+    },
+    blog: {
+      en: 'Education Blog',
+      am: 'የትምህርት ብሎግ',
+      ar: 'مدونة التعليم',
+      om: 'Biloogii Barnootaa',
+      ti: 'ትምህርታዊ ብሎግ',
+    },
+    apps: {
+      en: 'Free Android Apps',
+      am: 'ነጻ የአንድሮይድ አፖች',
+      ar: 'تطبيقات أندرويد مجانية',
+      om: 'Appiiwwan Android Bilisaa',
+      ti: 'ናጻ ናይ ኣንድሮይድ ኣፕሊኬሽናት',
+    },
+    books: {
+      en: 'Books & Educational PDFs',
+      am: 'መጻሕፍት እና PDF',
+      ar: 'الكتب وملفات PDF التعليمية',
+      om: 'Kitaabota fi PDF Barnootaa',
+      ti: 'መጻሕፍትን ናይ ትምህርቲ PDFን',
+    },
+    consulting: {
+      en: 'Consulting & Mentorship',
+      am: 'የማማከር አገልግሎት',
+      ar: 'الاستشارات التقنية',
+      om: 'Tajaajila Gorsaa',
+      ti: 'ናይ ምኽሪ ኣገልግሎት',
+    },
+    about: {
+      en: 'About Gerd Hub',
+      am: 'ስለ Gerd Hub',
+      ar: 'من نحن',
+      om: "Waa'ee Gerd Hub",
+      ti: 'ብዛዕባ Gerd Hub',
+    },
+    privacy: {
+      en: 'Privacy Policy',
+      am: 'የግላዊነት ፖሊሲ',
+      ar: 'سياسة الخصوصية',
+      om: 'Imaammata Qubannaa',
+      ti: 'ናይ ብሕትውና ፖሊሲ',
+    },
+    terms: {
+      en: 'Terms of Service',
+      am: 'የአጠቃቀም ደንቦች',
+      ar: 'شروط الاستخدام',
+      om: 'Waliigaltee Tajaajilaa',
+      ti: 'ናይ ኣጠቓቕማ ደንቢ',
+    },
+    tags: {
+      en: 'Tags',
+      am: 'መለያዎች',
+      ar: 'الوسوم',
+      om: 'Tags',
+      ti: 'መለያታት',
+    },
+  };
+
+  return dictionary[key]?.[lang] || dictionary[key]?.en || key;
+}
+
+export function buildBreadcrumbSchema(
+  items: Array<{ name: string; item: string }>
+): Record<string, unknown> {
+  return {
+    '@type': 'BreadcrumbList',
+    itemListElement: items.map((it, idx) => ({
+      '@type': 'ListItem',
+      position: idx + 1,
+      name: it.name,
+      item: it.item,
+    })),
+  };
+}
+
+export function getOrganizationSchema(baseUrl: string): Record<string, unknown> {
+  const cleanBase = baseUrl.replace(/\/+$/, '');
+  return {
+    '@type': 'Organization',
+    '@id': `${cleanBase}/#organization`,
+    name: 'Gerd Hub',
+    url: cleanBase,
+    logo: {
+      '@type': 'ImageObject',
+      '@id': `${cleanBase}/#logo`,
+      url: `${cleanBase}/pwa-512x512.png`,
+      caption: 'Gerd Hub',
+    },
+    image: `${cleanBase}/pwa-512x512.png`,
+    description:
+      'Gerd Hub is the leading bilingual & multilingual tech portal for free verified Android apps, educational PDFs, AI background tools, and Ethiopian guides.',
+    email: 'promptdotai@gmail.com',
+    areaServed: ['ET', 'Worldwide'],
+    knowsLanguage: ['English', 'Amharic', 'Arabic', 'Afaan Oromoo', 'Tigrinya'],
+    sameAs: [
+      'https://t.me/gerdhub',
+      'https://x.com/gerdhub',
+      'https://facebook.com/gerdhub',
+    ],
+    contactPoint: {
+      '@type': 'ContactPoint',
+      contactType: 'customer support',
+      email: 'promptdotai@gmail.com',
+      availableLanguage: ['English', 'Amharic', 'Arabic', 'Afaan Oromoo', 'Tigrinya'],
+    },
+  };
+}
+
+export function getWebSiteSchema(baseUrl: string, homeDesc?: string): Record<string, unknown> {
+  const cleanBase = baseUrl.replace(/\/+$/, '');
+  return {
+    '@type': 'WebSite',
+    '@id': `${cleanBase}/#website`,
+    name: 'Gerd Hub',
+    alternateName: 'Gerd Hub Digital Library',
+    url: cleanBase,
+    description: homeDesc || DEFAULT_SEO_DESCRIPTION,
+    publisher: {
+      '@id': `${cleanBase}/#organization`,
+    },
+    inLanguage: [...SEO_SUPPORTED_LANGUAGES],
+    potentialAction: {
+      '@type': 'SearchAction',
+      target: {
+        '@type': 'EntryPoint',
+        urlTemplate: `${cleanBase}/?q={search_term_string}`,
+      },
+      'query-input': 'required name=search_term_string',
+    },
+  };
+}
+
+export function formatJsonLdGraph(
+  schemas: Array<Record<string, unknown>>
+): Record<string, unknown> {
+  const cleaned: Array<Record<string, unknown>> = [];
+  const seenTypesAndIds = new Set<string>();
+
+  for (const s of schemas) {
+    if (!s) continue;
+    if (Array.isArray(s['@graph'])) {
+      for (const item of s['@graph']) {
+        if (item && typeof item === 'object') {
+          const c = { ...(item as Record<string, unknown>) };
+          delete c['@context'];
+          const key = `${c['@type'] || ''}::${c['@id'] || c['name'] || c['headline'] || ''}`;
+          if (key.length > 2 && seenTypesAndIds.has(key)) continue;
+          if (key.length > 2) seenTypesAndIds.add(key);
+          cleaned.push(c);
+        }
+      }
+    } else {
+      const copy = { ...s };
+      delete copy['@context'];
+      const key = `${copy['@type'] || ''}::${copy['@id'] || copy['name'] || copy['headline'] || ''}`;
+      if (key.length > 2 && seenTypesAndIds.has(key)) continue;
+      if (key.length > 2) seenTypesAndIds.add(key);
+      cleaned.push(copy);
+    }
+  }
+
+  return {
+    '@context': 'https://schema.org',
+    '@graph': cleaned,
+  };
+}
+
 export interface RouteSeoInput {
   pathname: string;
   baseUrl: string;
@@ -648,14 +840,16 @@ export function buildSeoMetadata(input: RouteSeoInput): SeoPayload {
     }
   }
 
-  const publisherSchema = {
+  const orgSchema = getOrganizationSchema(cleanBase);
+  const siteSchema = getWebSiteSchema(
+    cleanBase,
+    lang === 'ar' ? DEFAULT_SEO_DESCRIPTION_AR : DEFAULT_SEO_DESCRIPTION
+  );
+  const publisherRef = {
     '@type': 'Organization',
+    '@id': `${cleanBase}/#organization`,
     name: 'Gerd Hub',
     url: cleanBase,
-    logo: {
-      '@type': 'ImageObject',
-      url: `${cleanBase}/pwa-512x512.png`,
-    },
   };
 
   if (selectedNews) {
@@ -664,17 +858,46 @@ export function buildSeoMetadata(input: RouteSeoInput): SeoPayload {
     const ogImage = resolveAbsoluteUrl(cleanBase, selectedNews.thumbnail_url);
     const tags = getNewsTags(selectedNews);
     const rating = ratingResolver('news', selectedNews.id);
-    const localizedTitle =
-      lang === 'ar' && selectedNews.title_ar?.trim() ? selectedNews.title_ar : selectedNews.title;
-    const localizedExcerpt =
-      lang === 'ar' && selectedNews.excerpt_ar?.trim()
-        ? selectedNews.excerpt_ar
-        : selectedNews.excerpt;
-    const localizedContent =
-      lang === 'ar' && selectedNews.content_ar?.trim()
-        ? selectedNews.content_ar
-        : selectedNews.content;
+    const localizedTitle = getLocalizedField(selectedNews, 'title', lang);
+    const localizedExcerpt = getLocalizedField(selectedNews, 'excerpt', lang);
+    const localizedContent = getLocalizedField(selectedNews, 'content', lang);
     const localizedDesc = truncateDescription(localizedExcerpt || localizedContent);
+
+    const articleSchema: Record<string, unknown> = {
+      '@type': 'Article',
+      headline: localizedTitle,
+      description: localizedDesc,
+      inLanguage: [...SEO_SUPPORTED_LANGUAGES],
+      image: [ogImage],
+      datePublished: selectedNews.created_at,
+      dateModified: selectedNews.created_at,
+      articleSection: selectedNews.category,
+      keywords: tags.join(', '),
+      author: {
+        '@type': 'Organization',
+        name: 'Gerd Hub',
+        url: cleanBase,
+      },
+      publisher: publisherRef,
+      mainEntityOfPage: {
+        '@type': 'WebPage',
+        '@id': canonicalUrl,
+      },
+      isAccessibleForFree: true,
+      aggregateRating: {
+        '@type': 'AggregateRating',
+        ratingValue: rating.average.toFixed(1),
+        ratingCount: rating.count,
+        bestRating: '5',
+        worstRating: '1',
+      },
+    };
+
+    const breadcrumbs = buildBreadcrumbSchema([
+      { name: getLocalizedBreadcrumbName('home', lang), item: cleanBase },
+      { name: getLocalizedBreadcrumbName('blog', lang), item: `${cleanBase}/blog` },
+      { name: localizedTitle, item: canonicalUrl },
+    ]);
 
     return {
       title: `${localizedTitle} | Gerd Hub`,
@@ -687,55 +910,11 @@ export function buildSeoMetadata(input: RouteSeoInput): SeoPayload {
       ogType: 'article',
       ogImage,
       jsonLd: [
-        {
-          '@context': 'https://schema.org',
-          '@type': 'Article',
-          headline: localizedTitle,
-          description: localizedDesc,
-          inLanguage: [...SEO_SUPPORTED_LANGUAGES],
-          image: [ogImage],
-          datePublished: selectedNews.created_at,
-          dateModified: selectedNews.created_at,
-          articleSection: selectedNews.category,
-          keywords: tags.join(', '),
-          author: {
-            '@type': 'Organization',
-            name: 'Gerd Hub',
-            url: cleanBase,
-          },
-          publisher: publisherSchema,
-          mainEntityOfPage: {
-            '@type': 'WebPage',
-            '@id': canonicalUrl,
-          },
-          aggregateRating: {
-            '@type': 'AggregateRating',
-            ratingValue: rating.average.toFixed(1),
-            ratingCount: rating.count,
-            bestRating: '5',
-            worstRating: '1',
-          },
-        },
-        {
-          '@context': 'https://schema.org',
-          '@type': 'BreadcrumbList',
-          itemListElement: [
-            {
-              '@type': 'ListItem',
-              position: 1,
-              name: lang === 'ar' ? 'الرئيسية' : 'Home',
-              item: cleanBase,
-            },
-            {
-              '@type': 'ListItem',
-              position: 2,
-              name: lang === 'ar' ? 'مدونة التعليم' : 'Education Blog',
-              item: `${cleanBase}/blog`,
-            },
-            { '@type': 'ListItem', position: 3, name: localizedTitle, item: canonicalUrl },
-          ],
-        },
+        articleSchema,
+        breadcrumbs,
         buildFaqPageSchema(generateNewsFaqs(selectedNews, lang)),
+        orgSchema,
+        siteSchema,
       ],
     };
   }
@@ -747,14 +926,53 @@ export function buildSeoMetadata(input: RouteSeoInput): SeoPayload {
     const tags = getAppTags(selectedApp);
     const rating = ratingResolver('app', selectedApp.id);
     const versionLabel = (selectedApp.version || '').trim() || '1.0.0';
-    const hasValidSize = typeof selectedApp.size_mb === 'number' && Number.isFinite(selectedApp.size_mb) && selectedApp.size_mb > 0;
-    const localizedTitle =
-      lang === 'ar' && selectedApp.title_ar?.trim() ? selectedApp.title_ar : selectedApp.title;
-    const localizedDesc = truncateDescription(
-      lang === 'ar' && selectedApp.description_ar?.trim()
-        ? selectedApp.description_ar
-        : selectedApp.description
-    );
+    const hasValidSize =
+      typeof selectedApp.size_mb === 'number' &&
+      Number.isFinite(selectedApp.size_mb) &&
+      selectedApp.size_mb > 0;
+    const localizedTitle = getLocalizedField(selectedApp, 'title', lang);
+    const rawLocalizedDesc = getLocalizedField(selectedApp, 'description', lang);
+    const localizedDesc = truncateDescription(rawLocalizedDesc);
+
+    const appSchema: Record<string, unknown> = {
+      '@type': 'SoftwareApplication',
+      name: localizedTitle,
+      description: truncateDescription(rawLocalizedDesc, 220),
+      inLanguage: [...SEO_SUPPORTED_LANGUAGES],
+      applicationCategory: selectedApp.category || 'UtilitiesApplication',
+      operatingSystem: 'Android',
+      softwareVersion: versionLabel,
+      isAccessibleForFree: true,
+      ...(hasValidSize ? { fileSize: `${selectedApp.size_mb} MB` } : {}),
+      image: ogImage,
+      url: canonicalUrl,
+      ...(selectedApp.apk_url
+        ? { downloadUrl: resolveAbsoluteUrl(cleanBase, selectedApp.apk_url) }
+        : {}),
+      author: {
+        '@type': 'Organization',
+        name: selectedApp.developer || 'Gerd Hub',
+      },
+      publisher: publisherRef,
+      offers: {
+        '@type': 'Offer',
+        price: '0',
+        priceCurrency: 'USD',
+      },
+      aggregateRating: {
+        '@type': 'AggregateRating',
+        ratingValue: rating.average.toFixed(1),
+        ratingCount: rating.count,
+        bestRating: '5',
+        worstRating: '1',
+      },
+    };
+
+    const breadcrumbs = buildBreadcrumbSchema([
+      { name: getLocalizedBreadcrumbName('home', lang), item: cleanBase },
+      { name: getLocalizedBreadcrumbName('apps', lang), item: `${cleanBase}/apps` },
+      { name: localizedTitle, item: canonicalUrl },
+    ]);
 
     return {
       title:
@@ -770,61 +988,11 @@ export function buildSeoMetadata(input: RouteSeoInput): SeoPayload {
       ogType: 'website',
       ogImage,
       jsonLd: [
-        {
-          '@context': 'https://schema.org',
-          '@type': 'SoftwareApplication',
-          name: localizedTitle,
-          description: truncateDescription(
-            lang === 'ar' && selectedApp.description_ar?.trim()
-              ? selectedApp.description_ar
-              : selectedApp.description,
-            220
-          ),
-          inLanguage: [...SEO_SUPPORTED_LANGUAGES],
-          applicationCategory: selectedApp.category || 'UtilitiesApplication',
-          operatingSystem: 'Android',
-          softwareVersion: versionLabel,
-          ...(hasValidSize ? { fileSize: `${selectedApp.size_mb} MB` } : {}),
-          image: ogImage,
-          url: canonicalUrl,
-          ...(selectedApp.apk_url ? { downloadUrl: resolveAbsoluteUrl(cleanBase, selectedApp.apk_url) } : {}),
-          author: {
-            '@type': 'Organization',
-            name: selectedApp.developer || 'Gerd Hub',
-          },
-          offers: {
-            '@type': 'Offer',
-            price: '0',
-            priceCurrency: 'USD',
-          },
-          aggregateRating: {
-            '@type': 'AggregateRating',
-            ratingValue: rating.average.toFixed(1),
-            ratingCount: rating.count,
-            bestRating: '5',
-            worstRating: '1',
-          },
-        },
-        {
-          '@context': 'https://schema.org',
-          '@type': 'BreadcrumbList',
-          itemListElement: [
-            {
-              '@type': 'ListItem',
-              position: 1,
-              name: lang === 'ar' ? 'الرئيسية' : 'Home',
-              item: cleanBase,
-            },
-            {
-              '@type': 'ListItem',
-              position: 2,
-              name: lang === 'ar' ? 'التطبيقات' : 'Apps',
-              item: `${cleanBase}/apps`,
-            },
-            { '@type': 'ListItem', position: 3, name: localizedTitle, item: canonicalUrl },
-          ],
-        },
+        appSchema,
+        breadcrumbs,
         buildFaqPageSchema(generateAppFaqs(selectedApp, lang)),
+        orgSchema,
+        siteSchema,
       ],
     };
   }
@@ -835,24 +1003,51 @@ export function buildSeoMetadata(input: RouteSeoInput): SeoPayload {
     const ogImage = resolveAbsoluteUrl(cleanBase, selectedBook.cover_url);
     const tags = getBookTags(selectedBook);
     const rating = ratingResolver('book', selectedBook.id);
-    const bookAuthor = (
-      lang === 'ar' && selectedBook.author_ar?.trim()
-        ? selectedBook.author_ar
-        : selectedBook.author || ''
-    ).trim();
-    const localizedTitle =
-      lang === 'ar' && selectedBook.title_ar?.trim() ? selectedBook.title_ar : selectedBook.title;
-    const localizedDesc = truncateDescription(
-      lang === 'ar' && selectedBook.description_ar?.trim()
-        ? selectedBook.description_ar
-        : selectedBook.description
-    );
+    const bookAuthor = getLocalizedField(selectedBook, 'author', lang).trim();
+    const localizedTitle = getLocalizedField(selectedBook, 'title', lang);
+    const rawLocalizedDesc = getLocalizedField(selectedBook, 'description', lang);
+    const localizedDesc = truncateDescription(rawLocalizedDesc);
     const keywordList = [
       localizedTitle,
       lang === 'ar' ? 'كتاب PDF مجاني' : 'PDF handbook',
       ...(bookAuthor ? [bookAuthor] : []),
       ...tags,
     ];
+
+    const bookSchema: Record<string, unknown> = {
+      '@type': 'DigitalDocument',
+      name: localizedTitle,
+      headline: localizedTitle,
+      description: truncateDescription(rawLocalizedDesc, 220),
+      inLanguage: [...SEO_SUPPORTED_LANGUAGES],
+      image: ogImage,
+      datePublished: selectedBook.created_at,
+      encodingFormat: 'application/pdf',
+      numberOfPages:
+        typeof selectedBook.page_count === 'number' && selectedBook.page_count > 0
+          ? selectedBook.page_count
+          : 1,
+      author: {
+        '@type': 'Person',
+        name: bookAuthor || 'Gerd Hub',
+      },
+      publisher: publisherRef,
+      url: canonicalUrl,
+      isAccessibleForFree: true,
+      aggregateRating: {
+        '@type': 'AggregateRating',
+        ratingValue: rating.average.toFixed(1),
+        ratingCount: rating.count,
+        bestRating: '5',
+        worstRating: '1',
+      },
+    };
+
+    const breadcrumbs = buildBreadcrumbSchema([
+      { name: getLocalizedBreadcrumbName('home', lang), item: cleanBase },
+      { name: getLocalizedBreadcrumbName('books', lang), item: `${cleanBase}/books` },
+      { name: localizedTitle, item: canonicalUrl },
+    ]);
 
     return {
       title:
@@ -868,66 +1063,22 @@ export function buildSeoMetadata(input: RouteSeoInput): SeoPayload {
       ogType: 'article',
       ogImage,
       jsonLd: [
-        {
-          '@context': 'https://schema.org',
-          '@type': 'DigitalDocument',
-          name: localizedTitle,
-          headline: localizedTitle,
-          description: truncateDescription(
-            lang === 'ar' && selectedBook.description_ar?.trim()
-              ? selectedBook.description_ar
-              : selectedBook.description,
-            220
-          ),
-          inLanguage: [...SEO_SUPPORTED_LANGUAGES],
-          image: ogImage,
-          datePublished: selectedBook.created_at,
-          encodingFormat: 'application/pdf',
-          numberOfPages:
-            typeof selectedBook.page_count === 'number' && selectedBook.page_count > 0
-              ? selectedBook.page_count
-              : 1,
-          author: {
-            '@type': 'Person',
-            name: bookAuthor || 'Gerd Hub',
-          },
-          publisher: publisherSchema,
-          url: canonicalUrl,
-          isAccessibleForFree: true,
-          aggregateRating: {
-            '@type': 'AggregateRating',
-            ratingValue: rating.average.toFixed(1),
-            ratingCount: rating.count,
-            bestRating: '5',
-            worstRating: '1',
-          },
-        },
-        {
-          '@context': 'https://schema.org',
-          '@type': 'BreadcrumbList',
-          itemListElement: [
-            {
-              '@type': 'ListItem',
-              position: 1,
-              name: lang === 'ar' ? 'الرئيسية' : 'Home',
-              item: cleanBase,
-            },
-            {
-              '@type': 'ListItem',
-              position: 2,
-              name: lang === 'ar' ? 'الكتب وملفات PDF' : 'Books & PDFs',
-              item: `${cleanBase}/books`,
-            },
-            { '@type': 'ListItem', position: 3, name: localizedTitle, item: canonicalUrl },
-          ],
-        },
+        bookSchema,
+        breadcrumbs,
         buildFaqPageSchema(generateBookFaqs(selectedBook, lang)),
+        orgSchema,
+        siteSchema,
       ],
     };
   }
 
   if (cleanPath === '/privacy-policy') {
     const canonicalUrl = `${cleanBase}/privacy-policy`;
+    const breadcrumbs = buildBreadcrumbSchema([
+      { name: getLocalizedBreadcrumbName('home', lang), item: cleanBase },
+      { name: getLocalizedBreadcrumbName('privacy', lang), item: canonicalUrl },
+    ]);
+
     return {
       title: 'Privacy Policy for Gerd Hub | Gerd Hub',
       description:
@@ -938,19 +1089,26 @@ export function buildSeoMetadata(input: RouteSeoInput): SeoPayload {
       ogImage: `${cleanBase}/pwa-512x512.png`,
       jsonLd: [
         {
-          '@context': 'https://schema.org',
           '@type': 'WebPage',
           name: 'Privacy Policy for Gerd Hub',
           inLanguage: [...SEO_SUPPORTED_LANGUAGES],
           url: canonicalUrl,
-          publisher: publisherSchema,
+          publisher: publisherRef,
         },
+        breadcrumbs,
+        orgSchema,
+        siteSchema,
       ],
     };
   }
 
   if (cleanPath === '/terms-of-service') {
     const canonicalUrl = `${cleanBase}/terms-of-service`;
+    const breadcrumbs = buildBreadcrumbSchema([
+      { name: getLocalizedBreadcrumbName('home', lang), item: cleanBase },
+      { name: getLocalizedBreadcrumbName('terms', lang), item: canonicalUrl },
+    ]);
+
     return {
       title: 'Terms of Service for Gerd Hub | Gerd Hub',
       description:
@@ -961,19 +1119,26 @@ export function buildSeoMetadata(input: RouteSeoInput): SeoPayload {
       ogImage: `${cleanBase}/pwa-512x512.png`,
       jsonLd: [
         {
-          '@context': 'https://schema.org',
           '@type': 'WebPage',
           name: 'Terms of Service for Gerd Hub',
           inLanguage: [...SEO_SUPPORTED_LANGUAGES],
           url: canonicalUrl,
-          publisher: publisherSchema,
+          publisher: publisherRef,
         },
+        breadcrumbs,
+        orgSchema,
+        siteSchema,
       ],
     };
   }
 
   if (cleanPath === '/about') {
     const canonicalUrl = `${cleanBase}/about`;
+    const breadcrumbs = buildBreadcrumbSchema([
+      { name: getLocalizedBreadcrumbName('home', lang), item: cleanBase },
+      { name: getLocalizedBreadcrumbName('about', lang), item: canonicalUrl },
+    ]);
+
     return {
       title: 'About Gerd Hub & Contact Us | Gerd Hub',
       description:
@@ -984,38 +1149,46 @@ export function buildSeoMetadata(input: RouteSeoInput): SeoPayload {
       ogImage: `${cleanBase}/pwa-512x512.png`,
       jsonLd: [
         {
-          '@context': 'https://schema.org',
           '@type': 'AboutPage',
           name: 'About Gerd Hub & Contact Us',
           inLanguage: [...SEO_SUPPORTED_LANGUAGES],
           url: canonicalUrl,
-          mainEntity: publisherSchema,
+          publisher: publisherRef,
         },
+        breadcrumbs,
+        orgSchema,
+        siteSchema,
       ],
     };
   }
 
   if (cleanPath === '/consulting') {
     const canonicalUrl = `${cleanBase}/consulting`;
+    const breadcrumbs = buildBreadcrumbSchema([
+      { name: getLocalizedBreadcrumbName('home', lang), item: cleanBase },
+      { name: getLocalizedBreadcrumbName('consulting', lang), item: canonicalUrl },
+    ]);
+
     return {
       title: 'Premium 1-on-1 Consulting & Project Mentorship | Gerd Hub',
       description:
         'Book verified 1-on-1 technical consulting, mobile app architecture reviews, SEO growth strategy, and project mentorship on Gerd Hub with Telebirr, CBE Birr, and international payment support.',
-      keywords:
-        `Gerd Hub consulting, 1-on-1 mentorship Ethiopia, Telebirr consulting, mobile app architecture review, tech strategy, ${DEFAULT_SEO_KEYWORDS}`,
+      keywords: `Gerd Hub consulting, 1-on-1 mentorship Ethiopia, Telebirr consulting, mobile app architecture review, tech strategy, ${DEFAULT_SEO_KEYWORDS}`,
       canonicalUrl,
       ogType: 'website',
       ogImage: `${cleanBase}/pwa-512x512.png`,
       jsonLd: [
         {
-          '@context': 'https://schema.org',
           '@type': 'Service',
           name: 'Gerd Hub Premium Consulting',
           inLanguage: [...SEO_SUPPORTED_LANGUAGES],
-          provider: publisherSchema,
+          provider: publisherRef,
           url: canonicalUrl,
           serviceType: '1-on-1 Technical & Digital Strategy Consulting',
         },
+        breadcrumbs,
+        orgSchema,
+        siteSchema,
       ],
     };
   }
@@ -1023,6 +1196,12 @@ export function buildSeoMetadata(input: RouteSeoInput): SeoPayload {
   if (activeTag) {
     const cleanTag = formatReadableLabel(activeTag);
     const canonicalUrl = `${cleanBase}/tag/${tagToSlug(activeTag)}`;
+    const breadcrumbs = buildBreadcrumbSchema([
+      { name: getLocalizedBreadcrumbName('home', lang), item: cleanBase },
+      { name: getLocalizedBreadcrumbName('tags', lang), item: `${cleanBase}/` },
+      { name: cleanTag, item: canonicalUrl },
+    ]);
+
     return {
       title: `${cleanTag} Guides, Apps & PDFs | Gerd Hub`,
       description: `Browse free apps, educational PDFs, and tech guides tagged with ${cleanTag} on Gerd Hub.`,
@@ -1032,13 +1211,15 @@ export function buildSeoMetadata(input: RouteSeoInput): SeoPayload {
       ogImage: `${cleanBase}/pwa-512x512.png`,
       jsonLd: [
         {
-          '@context': 'https://schema.org',
           '@type': 'CollectionPage',
           name: `Resources tagged ${cleanTag}`,
           inLanguage: [...SEO_SUPPORTED_LANGUAGES],
           url: canonicalUrl,
           isPartOf: { '@type': 'WebSite', name: 'Gerd Hub', url: cleanBase },
         },
+        breadcrumbs,
+        orgSchema,
+        siteSchema,
       ],
     };
   }
@@ -1050,6 +1231,12 @@ export function buildSeoMetadata(input: RouteSeoInput): SeoPayload {
     const rawCategory = activeCategory || cleanPath.slice('/category/'.length);
     const categoryLabel = formatReadableLabel(rawCategory);
     const canonicalUrl = `${cleanBase}/category/${slugify(categoryLabel)}`;
+    const breadcrumbs = buildBreadcrumbSchema([
+      { name: getLocalizedBreadcrumbName('home', lang), item: cleanBase },
+      { name: getLocalizedBreadcrumbName('blog', lang), item: `${cleanBase}/blog` },
+      { name: categoryLabel, item: canonicalUrl },
+    ]);
+
     return {
       title: `${categoryLabel} Education Blog & Guides | Gerd Hub`,
       description: `Explore ${categoryLabel} tutorials, educational PDFs, free Android apps, and AI tools on Gerd Hub across English, Amharic, Arabic, Afaan Oromoo, and Tigrinya.`,
@@ -1059,19 +1246,26 @@ export function buildSeoMetadata(input: RouteSeoInput): SeoPayload {
       ogImage: `${cleanBase}/pwa-512x512.png`,
       jsonLd: [
         {
-          '@context': 'https://schema.org',
           '@type': 'CollectionPage',
           name: `${categoryLabel} Articles & Resources`,
           inLanguage: [...SEO_SUPPORTED_LANGUAGES],
           url: canonicalUrl,
           isPartOf: { '@type': 'WebSite', name: 'Gerd Hub', url: cleanBase },
         },
+        breadcrumbs,
+        orgSchema,
+        siteSchema,
       ],
     };
   }
 
   if (cleanPath === '/blog' || input.activeTab === 'news') {
     const canonicalUrl = `${cleanBase}/blog`;
+    const breadcrumbs = buildBreadcrumbSchema([
+      { name: getLocalizedBreadcrumbName('home', lang), item: cleanBase },
+      { name: getLocalizedBreadcrumbName('blog', lang), item: canonicalUrl },
+    ]);
+
     return {
       title:
         lang === 'ar'
@@ -1090,19 +1284,26 @@ export function buildSeoMetadata(input: RouteSeoInput): SeoPayload {
       ogImage: `${cleanBase}/pwa-512x512.png`,
       jsonLd: [
         {
-          '@context': 'https://schema.org',
           '@type': 'CollectionPage',
           name: lang === 'ar' ? 'مدونة Gerd Hub التعليمية' : 'Gerd Hub Education Blog',
           inLanguage: [...SEO_SUPPORTED_LANGUAGES],
           url: canonicalUrl,
           isPartOf: { '@type': 'WebSite', name: 'Gerd Hub', url: cleanBase },
         },
+        breadcrumbs,
+        orgSchema,
+        siteSchema,
       ],
     };
   }
 
   if (cleanPath === '/apps' || input.activeTab === 'apps') {
     const canonicalUrl = `${cleanBase}/apps`;
+    const breadcrumbs = buildBreadcrumbSchema([
+      { name: getLocalizedBreadcrumbName('home', lang), item: cleanBase },
+      { name: getLocalizedBreadcrumbName('apps', lang), item: canonicalUrl },
+    ]);
+
     return {
       title:
         lang === 'ar'
@@ -1121,19 +1322,26 @@ export function buildSeoMetadata(input: RouteSeoInput): SeoPayload {
       ogImage: `${cleanBase}/pwa-512x512.png`,
       jsonLd: [
         {
-          '@context': 'https://schema.org',
           '@type': 'CollectionPage',
           name: lang === 'ar' ? 'تطبيقات وأدوات Gerd Hub' : 'Gerd Hub Android Apps & Tools',
           inLanguage: [...SEO_SUPPORTED_LANGUAGES],
           url: canonicalUrl,
           isPartOf: { '@type': 'WebSite', name: 'Gerd Hub', url: cleanBase },
         },
+        breadcrumbs,
+        orgSchema,
+        siteSchema,
       ],
     };
   }
 
   if (cleanPath === '/books' || input.activeTab === 'books') {
     const canonicalUrl = `${cleanBase}/books`;
+    const breadcrumbs = buildBreadcrumbSchema([
+      { name: getLocalizedBreadcrumbName('home', lang), item: cleanBase },
+      { name: getLocalizedBreadcrumbName('books', lang), item: canonicalUrl },
+    ]);
+
     return {
       title:
         lang === 'ar'
@@ -1152,13 +1360,15 @@ export function buildSeoMetadata(input: RouteSeoInput): SeoPayload {
       ogImage: `${cleanBase}/pwa-512x512.png`,
       jsonLd: [
         {
-          '@context': 'https://schema.org',
           '@type': 'CollectionPage',
           name: lang === 'ar' ? 'مكتبة Gerd Hub للكتب الرقمية' : 'Gerd Hub Digital Books & PDFs',
           inLanguage: [...SEO_SUPPORTED_LANGUAGES],
           url: canonicalUrl,
           isPartOf: { '@type': 'WebSite', name: 'Gerd Hub', url: cleanBase },
         },
+        breadcrumbs,
+        orgSchema,
+        siteSchema,
       ],
     };
   }
@@ -1175,26 +1385,7 @@ export function buildSeoMetadata(input: RouteSeoInput): SeoPayload {
     canonicalUrl: homeCanonical,
     ogType: 'website',
     ogImage: `${cleanBase}/pwa-512x512.png`,
-    jsonLd: [
-      {
-        '@context': 'https://schema.org',
-        '@type': 'WebSite',
-        name: 'Gerd Hub',
-        alternateName: homeTitle,
-        inLanguage: [...SEO_SUPPORTED_LANGUAGES],
-        url: homeCanonical,
-        description: homeDesc,
-        potentialAction: {
-          '@type': 'SearchAction',
-          target: {
-            '@type': 'EntryPoint',
-            urlTemplate: `${cleanBase}/?q={search_term_string}`,
-          },
-          'query-input': 'required name=search_term_string',
-        },
-      },
-      publisherSchema,
-    ],
+    jsonLd: [siteSchema, orgSchema],
   };
 }
 
@@ -1212,14 +1403,12 @@ export function injectSeoIntoHtml(html: string, seo: SeoPayload): string {
   const safeKeywords = escapeHtmlAttr(seo.keywords);
   const safeCanonical = escapeHtmlAttr(seo.canonicalUrl);
   const safeOgImage = escapeHtmlAttr(seo.ogImage);
-  const safeJsonLd = JSON.stringify(seo.jsonLd).replace(/</g, '\\u003c');
+  const graph = formatJsonLdGraph(seo.jsonLd);
+  const safeJsonLd = JSON.stringify(graph).replace(/</g, '\\u003c');
 
-  const hreflangTags = [
-    ...SEO_SUPPORTED_LANGUAGES.map(
-      (langCode) => `<link rel="alternate" hreflang="${langCode}" href="${safeCanonical}" />`
-    ),
-    `<link rel="alternate" hreflang="x-default" href="${safeCanonical}" />`,
-  ];
+  const hreflangTags = TARGETED_HREFLANG_CODES.map(
+    (code) => `<link rel="alternate" hreflang="${code}" href="${safeCanonical}" />`
+  );
 
   const seoHeadBlock = [
     `<title>${safeTitle}</title>`,

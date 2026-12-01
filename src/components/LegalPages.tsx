@@ -145,7 +145,9 @@ export const PrivacyPolicyPage: React.FC<LegalPageProps> = ({
               lang,
               'Privacy Policy for Gerd Hub',
               'የGerd Hub የግላዊነት ፖሊሲ',
-              'سياسة الخصوصية لـ Gerd Hub'
+              'سياسة الخصوصية لـ Gerd Hub',
+              'Imaammata Dhuunfaa Gerd Hub',
+              'ናይ Gerd Hub ፖሊሲ ብሕትውና'
             )}
           </h1>
           <p className="text-xs sm:text-sm font-medium text-slate-500 dark:text-slate-400">
@@ -153,7 +155,9 @@ export const PrivacyPolicyPage: React.FC<LegalPageProps> = ({
               lang,
               'Last Updated: November 23, 2026',
               'መጨረሻ የተሻሻለው፦ ህዳር 23, 2026',
-              'آخر تحديث: 23 نوفمبر 2026'
+              'آخر تحديث: 23 نوفمبر 2026',
+              'Kan Dhuma Fooyya’e: Sadaasa 23, 2026',
+              'መወዳእታ ዝተሓደሰሉ: ሕዳር 23, 2026'
             )}
           </p>
         </header>
@@ -161,7 +165,7 @@ export const PrivacyPolicyPage: React.FC<LegalPageProps> = ({
         <div className="space-y-7 text-sm sm:text-base text-slate-700 dark:text-slate-300 leading-relaxed">
           <section className="space-y-2.5">
             <h2 className="font-display font-bold text-lg sm:text-xl text-slate-900 dark:text-slate-100">
-              {pickLangText(lang, '1. Introduction', '1. መግቢያ', '1. مقدمة')}
+              {pickLangText(lang, '1. Introduction', '1. መግቢያ', '1. مقدمة', '1. Seensa', '1. መእተዊ')}
             </h2>
             <p>
               Welcome to Gerd Hub (&ldquo;we,&rdquo; &ldquo;our,&rdquo; or &ldquo;us&rdquo;). We are committed to
@@ -178,7 +182,9 @@ export const PrivacyPolicyPage: React.FC<LegalPageProps> = ({
                 lang,
                 '2. Information We Collect',
                 '2. የምንሰበስበው መረጃ',
-                '2. المعلومات التي نجمعها'
+                '2. المعلومات التي نجمعها',
+                '2. Odeeffannoo Nuti Walitti Qabnu',
+                '2. እንእክቦ ሓበሬታ'
               )}
             </h2>
             <ul className="list-disc ps-5 space-y-2 marker:text-emerald-500">
@@ -203,7 +209,9 @@ export const PrivacyPolicyPage: React.FC<LegalPageProps> = ({
                 lang,
                 '3. Cookies, Advertising IDs, and Third-Party Ad Networks',
                 '3. ኩኪዎች፣ የማስታወቂያ መለያዎች እና የሶስተኛ ወገን ማስታወቂያዎች',
-                '3. ملفات تعريف الارتباط ومعرّفات الإعلانات وشبكات الإعلان الخارجية'
+                '3. ملفات تعريف الارتباط ومعرّفات الإعلانات وشبكات الإعلان الخارجية',
+                '3. Kuukiiwwan, Eenyummeessitoota Beeksisaafi Neetworkiiwwan Beeksisa Qaama Sadaffaa',
+                '3. ኩኪታት፡ መለለዪታት መወዓውዒን ናይ ሳልሳይ ወገን መርበባት መወዓውዒን'
               )}
             </h2>
             <p>
@@ -258,7 +266,9 @@ export const PrivacyPolicyPage: React.FC<LegalPageProps> = ({
                 lang,
                 '4. How We Use Your Information',
                 '4. መረጃዎን እንዴት እንደምንጠቀምበት',
-                '4. كيف نستخدم معلوماتك'
+                '4. كيف نستخدم معلوماتك',
+                '4. Odeeffannoo Keessan Akkamitti Akka Itti Fayyadamnu',
+                '4. ሓበሬታኹም ከመይ ከም እንጥቀመሉ'
               )}
             </h2>
             <p>We use the collected data to:</p>
@@ -279,7 +289,9 @@ export const PrivacyPolicyPage: React.FC<LegalPageProps> = ({
                 lang,
                 '5. Data Retention and Account Deletion',
                 '5. የውሂብ አጠባበቅ እና መለያ ስረዛ',
-                '5. الاحتفاظ بالبيانات وحذف الحساب'
+                '5. الاحتفاظ بالبيانات وحذف الحساب',
+                '5. Tursiisa Daataa fi Haqumsa Herregaa',
+                '5. ምዕቃብ ዳታን ምስራዝ ሕሳብን'
               )}
             </h2>
             <p>
@@ -303,7 +315,9 @@ export const PrivacyPolicyPage: React.FC<LegalPageProps> = ({
                 lang,
                 "6. Children's Privacy",
                 '6. የህጻናት ግላዊነት',
-                '6. خصوصية الأطفال'
+                '6. خصوصية الأطفال',
+                '6. Dhuunfaa Daa’immanii',
+                '6. ብሕትውና ህጻናት'
               )}
             </h2>
             <p>
@@ -320,7 +334,9 @@ export const PrivacyPolicyPage: React.FC<LegalPageProps> = ({
                 lang,
                 '7. Changes to This Privacy Policy',
                 '7. የግላዊነት ፖሊሲው ማሻሻያዎች',
-                '7. التغييرات على سياسة الخصوصية هذه'
+                '7. التغييرات على سياسة الخصوصية هذه',
+                '7. Jijjiirama Imaammata Dhuunfaa Kanaa',
+                '7. ለውጥታት ኣብዚ ፖሊሲ ብሕትውና'
               )}
             </h2>
             <p>
@@ -331,7 +347,7 @@ export const PrivacyPolicyPage: React.FC<LegalPageProps> = ({
 
           <section className="space-y-2.5 rounded-2xl bg-slate-50 dark:bg-[#0B0F19] border border-slate-200/85 dark:border-white/10 p-5">
             <h2 className="font-display font-bold text-lg sm:text-xl text-slate-900 dark:text-slate-100">
-              {pickLangText(lang, '8. Contact Us', '8. ያግኙን', '8. اتصل بنا')}
+              {pickLangText(lang, '8. Contact Us', '8. ያግኙን', '8. اتصل بنا', '8. Nu Quunnamaa', '8. ርኸቡና')}
             </h2>
             <p>If you have any questions about this Privacy Policy, please contact us at:</p>
             <p className="font-medium">
@@ -373,7 +389,9 @@ export const TermsOfServicePage: React.FC<LegalPageProps> = ({
               lang,
               'Terms of Service for Gerd Hub',
               'የGerd Hub የአገልግሎት ውል',
-              'شروط الخدمة لـ Gerd Hub'
+              'شروط الخدمة لـ Gerd Hub',
+              'Haalawwan Tajaajilaa Gerd Hub',
+              'ውዕል ኣገልግሎት Gerd Hub'
             )}
           </h1>
           <p className="text-xs sm:text-sm font-medium text-slate-500 dark:text-slate-400">
@@ -381,7 +399,9 @@ export const TermsOfServicePage: React.FC<LegalPageProps> = ({
               lang,
               'Last Updated: November 23, 2026',
               'መጨረሻ የተሻሻለው፦ ህዳር 23, 2026',
-              'آخر تحديث: 23 نوفمبر 2026'
+              'آخر تحديث: 23 نوفمبر 2026',
+              'Kan Dhuma Fooyya’e: Sadaasa 23, 2026',
+              'መወዳእታ ዝተሓደሰሉ: ሕዳር 23, 2026'
             )}
           </p>
         </header>
@@ -389,7 +409,7 @@ export const TermsOfServicePage: React.FC<LegalPageProps> = ({
         <div className="space-y-7 text-sm sm:text-base text-slate-700 dark:text-slate-300 leading-relaxed">
           <section className="space-y-2.5">
             <h2 className="font-display font-bold text-lg sm:text-xl text-slate-900 dark:text-slate-100">
-              {pickLangText(lang, '1. Acceptance of Terms', '1. ውሉን መቀበል', '1. قبول الشروط')}
+              {pickLangText(lang, '1. Acceptance of Terms', '1. ውሉን መቀበል', '1. قبول الشروط', '1. Fudhannaa Haalawwanii', '1. ምቕባል ውዕል')}
             </h2>
             <p>
               By accessing and using the Gerd Hub website and mobile application (&ldquo;Service&rdquo;), you
@@ -404,7 +424,9 @@ export const TermsOfServicePage: React.FC<LegalPageProps> = ({
                 lang,
                 '2. Description of Service',
                 '2. የአገልግሎቱ መግለጫ',
-                '2. وصف الخدمة'
+                '2. وصف الخدمة',
+                '2. Ibsa Tajaajilaa',
+                '2. መግለጺ ኣገልግሎት'
               )}
             </h2>
             <p>
@@ -416,7 +438,7 @@ export const TermsOfServicePage: React.FC<LegalPageProps> = ({
 
           <section className="space-y-2.5">
             <h2 className="font-display font-bold text-lg sm:text-xl text-slate-900 dark:text-slate-100">
-              {pickLangText(lang, '3. Acceptable Use', '3. ተቀባይነት ያለው አጠቃቀም', '3. الاستخدام المقبول')}
+              {pickLangText(lang, '3. Acceptable Use', '3. ተቀባይነት ያለው አጠቃቀም', '3. الاستخدام المقبول', '3. Itti Fayyadama Fudhatamaa', '3. ቅቡል ኣጠቓቕማ')}
             </h2>
             <p>You agree to use Gerd Hub only for lawful purposes. You are prohibited from:</p>
             <ul className="list-disc ps-5 space-y-1.5 marker:text-emerald-500">
@@ -441,7 +463,9 @@ export const TermsOfServicePage: React.FC<LegalPageProps> = ({
                 lang,
                 '4. Intellectual Property and DMCA / Copyright Policy',
                 '4. የአዕምሯዊ ንብረት እና የቅጂ መብት ፖሊሲ',
-                '4. الملكية الفكرية وسياسة حقوق النشر وDMCA'
+                '4. الملكية الفكرية وسياسة حقوق النشر وDMCA',
+                '4. Qabeenya Sammuu fi Imaammata Mirga Waraabbii / DMCA',
+                '4. ኣእምሮኣዊ ንብረትን ፖሊሲ መሰል ቅዳሕ / DMCA'
               )}
             </h2>
             <p>
@@ -470,7 +494,9 @@ export const TermsOfServicePage: React.FC<LegalPageProps> = ({
                 lang,
                 '5. Third-Party Links and Advertisements',
                 '5. የሶስተኛ ወገን ሊንኮች እና ማስታወቂያዎች',
-                '5. روابط الجهات الخارجية والإعلانات'
+                '5. روابط الجهات الخارجية والإعلانات',
+                '5. Geessituuwwan Qaama Sadaffaa fi Beeksisa',
+                '5. ናይ ሳልሳይ ወገን ሊንክታትን መወዓውዒታትን'
               )}
             </h2>
             <p>
@@ -487,7 +513,9 @@ export const TermsOfServicePage: React.FC<LegalPageProps> = ({
                 lang,
                 '6. Disclaimer of Warranties & Limitation of Liability',
                 '6. የዋስትና ማስተባበያ እና የተጠያቂነት ገደብ',
-                '6. إخلاء المسؤولية عن الضمانات وحدود المسؤولية'
+                '6. إخلاء المسؤولية عن الضمانات وحدود المسؤولية',
+                '6. Itti Gaafatamummaa fi Waadaa Dhabamsiisuu',
+                '6. ካብ ውሕስናን ተሓታትነትን ነጻ ምዃን'
               )}
             </h2>
             <p>
@@ -500,7 +528,7 @@ export const TermsOfServicePage: React.FC<LegalPageProps> = ({
 
           <section className="space-y-2.5">
             <h2 className="font-display font-bold text-lg sm:text-xl text-slate-900 dark:text-slate-100">
-              {pickLangText(lang, '7. Changes to Terms', '7. የውሉ ማሻሻያዎች', '7. التغييرات على الشروط')}
+              {pickLangText(lang, '7. Changes to Terms', '7. የውሉ ማሻሻያዎች', '7. التغييرات على الشروط', '7. Jijjiirama Haalawwanii', '7. ለውጥታት ኣብ ውዕል')}
             </h2>
             <p>
               We reserve the right to modify or replace these Terms at any time. Continued use of
@@ -510,7 +538,7 @@ export const TermsOfServicePage: React.FC<LegalPageProps> = ({
 
           <section className="space-y-2.5 rounded-2xl bg-slate-50 dark:bg-[#0B0F19] border border-slate-200/85 dark:border-white/10 p-5">
             <h2 className="font-display font-bold text-lg sm:text-xl text-slate-900 dark:text-slate-100">
-              {pickLangText(lang, '8. Contact Information', '8. የመገኛ አድራሻ', '8. معلومات التواصل')}
+              {pickLangText(lang, '8. Contact Information', '8. የመገኛ አድራሻ', '8. معلومات التواصل', '8. Odeeffannoo Quunnamtii', '8. ሓበሬታ ርክብ')}
             </h2>
             <p>For any legal inquiries or questions regarding these Terms, contact us at:</p>
             <p className="font-medium">
@@ -619,14 +647,14 @@ export const AboutContactPage: React.FC<AboutContactPageProps> = ({
               <span>/about</span>
             </div>
             <h1 className="font-display font-bold text-2xl sm:text-3xl tracking-tight text-slate-900 dark:text-slate-50">
-              {pickLangText(lang, 'About Gerd Hub', 'ስለ Gerd Hub', 'حول Gerd Hub')}
+              {pickLangText(lang, 'About Gerd Hub', 'ስለ Gerd Hub', 'حول Gerd Hub', 'Waa’ee Gerd Hub', 'ብዛዕባ Gerd Hub')}
             </h1>
           </header>
 
           <div className="space-y-7 text-sm sm:text-base text-slate-700 dark:text-slate-300 leading-relaxed">
             <section className="space-y-2.5">
               <h2 className="font-display font-bold text-lg sm:text-xl text-slate-900 dark:text-slate-100">
-                {pickLangText(lang, 'Who We Are', 'እኛ ማን ነን', 'من نحن')}
+                {pickLangText(lang, 'Who We Are', 'እኛ ማን ነን', 'من نحن', 'Nuti Eenyu', 'ንሕና መን ኢና')}
               </h2>
               <p>
                 Gerd Hub is an all-in-one digital resource hub dedicated to empowering users with
@@ -639,7 +667,7 @@ export const AboutContactPage: React.FC<AboutContactPageProps> = ({
 
             <section className="space-y-2.5">
               <h2 className="font-display font-bold text-lg sm:text-xl text-slate-900 dark:text-slate-100">
-                {pickLangText(lang, 'What We Offer', 'የምናቀርበው', 'ما نقدمه')}
+                {pickLangText(lang, 'What We Offer', 'የምናቀርበው', 'ما نقدمه', 'Waan Nuti Dhiyeessinu', 'እንህቦም ኣገልግሎታት')}
               </h2>
               <ul className="list-disc ps-5 space-y-2 marker:text-emerald-500">
                 <li>
@@ -666,7 +694,7 @@ export const AboutContactPage: React.FC<AboutContactPageProps> = ({
 
             <section className="space-y-2.5 rounded-2xl bg-slate-50 dark:bg-[#0B0F19] border border-slate-200/85 dark:border-white/10 p-5">
               <h2 className="font-display font-bold text-lg sm:text-xl text-slate-900 dark:text-slate-100">
-                {pickLangText(lang, 'Contact Us', 'ያግኙን', 'اتصل بنا')}
+                {pickLangText(lang, 'Contact Us', 'ያግኙን', 'اتصل بنا', 'Nu Quunnamaa', 'ርኸቡና')}
               </h2>
               <p>
                 For general inquiries, feedback, partnership proposals, or copyright/DMCA requests,

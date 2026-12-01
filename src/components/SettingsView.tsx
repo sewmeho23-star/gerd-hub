@@ -238,7 +238,9 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                   lang,
                   "Can't find a textbook, APK, or manual? Ask our curators to upload it.",
                   'የሚፈልጉትን አፕ፣ ፒዲኤፍ መጽሐፍ ወይም የትምህርት መረጃ ይጠይቁን፤ አዘጋጅተን በነጻ እንጭነዋለን።',
-                  'لم تجد كتابًا أو تطبيق APK أو دليلًا؟ اطلب من فريقنا رفعه مجانًا.'
+                  'لم تجد كتابًا أو تطبيق APK أو دليلًا؟ اطلب من فريقنا رفعه مجانًا.',
+                  'Kitaaba barnootaa, APK ykn qajeelfama hin argannee? Bilisaan akka fe’amu gaafadhaa.',
+                  'መጽሓፍ ትምህርቲ፣ APK ወይ መምርሒ ስኢንኩምዶ? ብነጻ ክንጽዕኖ ሕተቱና።'
                 )}
               </p>
             </div>
@@ -424,7 +426,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                 <span>{t.dataSaverTitle}</span>
                 {dataSaverEnabled && (
                   <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">
-                    {pickLangText(lang, 'Active', 'ንቁ', 'مفعّل')}
+                    {pickLangText(lang, 'Active', 'ንቁ', 'مفعّل', 'Hojirra', 'ንጡፍ')}
                   </span>
                 )}
               </p>
@@ -443,13 +445,17 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                       lang,
                       'Data Saver enabled (~85% mobile data saved)',
                       'ዳታ ቆጣቢ ሞድ በርቷል (~85% ዳታ ይቆጥባል)',
-                      'تم تفعيل وضع توفير البيانات (توفير ~85% من البيانات)'
+                      'تم تفعيل وضع توفير البيانات (توفير ~85% من البيانات)',
+                      'Haalli qusannaa daataa banameera (daataa ~85% qusata)',
+                      'ዳታ ቆጣቢ ሞድ ተኸፊቱ (~85% ዳታ የድሕን)'
                     )
                   : pickLangText(
                       lang,
                       'Data Saver disabled',
                       'ዳታ ቆጣቢ ሞድ ጠፍቷል',
-                      'تم إيقاف وضع توفير البيانات'
+                      'تم إيقاف وضع توفير البيانات',
+                      'Haalli qusannaa daataa cufameera',
+                      'ዳታ ቆጣቢ ሞድ ተዓጽዩ'
                     ),
                 'success'
               );
@@ -461,8 +467,8 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             }`}
           >
             {dataSaverEnabled
-              ? pickLangText(lang, 'Active ✓', 'ንቁ ✓', 'مفعّل ✓')
-              : pickLangText(lang, 'Turn On', 'አብራ', 'تشغيل')}
+              ? pickLangText(lang, 'Active ✓', 'ንቁ ✓', 'مفعّل ✓', 'Hojirra ✓', 'ንጡፍ ✓')
+              : pickLangText(lang, 'Turn On', 'አብራ', 'تشغيل', 'Bani', 'ክፈት')}
           </button>
         </div>
 
@@ -576,6 +582,28 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
             >
               عربي · العربية
             </button>
+            <button
+              type="button"
+              onClick={() => onChangeLanguage('om')}
+              className={`min-h-[44px] px-3 rounded-lg text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+                lang === 'om'
+                  ? 'bg-emerald-600 text-white'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
+              }`}
+            >
+              OM · Afaan Oromoo
+            </button>
+            <button
+              type="button"
+              onClick={() => onChangeLanguage('ti')}
+              className={`min-h-[44px] px-3 rounded-lg text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
+                lang === 'ti'
+                  ? 'bg-emerald-600 text-white'
+                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-100'
+              }`}
+            >
+              TI · ትግርኛ
+            </button>
           </div>
         </div>
       </section>
@@ -605,7 +633,9 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
                     lang,
                     'resources ready without internet',
                     'ያለ ኢንተርኔት የሚነበቡ ይዘቶች',
-                    'موارد جاهزة للقراءة بدون إنترنت'
+                    'موارد جاهزة للقراءة بدون إنترنت',
+                    'qabeenyaalee intarneeta malee qophaa’an',
+                    'ብዘይ ኢንተርነት ዝንበቡ ትሕዝቶታት'
                   )}
                 </p>
               </div>
@@ -615,7 +645,9 @@ export const SettingsView: React.FC<SettingsViewProps> = ({
               onClick={onOpenOfflineLibrary}
               className="min-h-[44px] px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer shrink-0 whitespace-nowrap self-start sm:self-auto"
             >
-              <span>{pickLangText(lang, 'Open Library', 'ክፈት', 'فتح المكتبة')}</span>
+              <span>
+                {pickLangText(lang, 'Open Library', 'ክፈት', 'فتح المكتبة', 'Mana Kitaabaa Bani', 'ቤተ-መጻሕፍቲ ክፈት')}
+              </span>
               <ChevronRight className="w-4 h-4 rtl:rotate-180" />
             </button>
           </div>

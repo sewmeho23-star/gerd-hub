@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { X } from 'lucide-react';
 import { I18N } from '../i18n';
 import { AdConfig, AppLanguage } from '../types';
+import { isAndroidWebView } from '../utils/adCompliance';
 import { sanitizeUrl } from '../utils/sanitize';
 
 declare global {
@@ -19,11 +20,18 @@ declare global {
 /**
  * Isolates arbitrary third-party ad network HTML/scripts inside a sandboxed iframe
  * WITHOUT allow-same-origin so third-party scripts cannot access Gerd Hub DOM, cookies, or localStorage.
+ * Automatically suppressed in Android WebView to prevent AdSense policy violations with native AdMob ads.
  */
 const AdSnippetBox: React.FC<{ html: string; className?: string }> = ({
   html,
   className = '',
 }) => {
+  // If running inside Android APK / WebView, suppress third-party web ad scripts
+  // so they never conflict or violate Google policy alongside native Google AdMob ads.
+  if (isAndroidWebView()) {
+    return null;
+  }
+
   const srcDoc = useMemo(() => {
     const cleanHtml = html.trim();
     return `<!doctype html>
@@ -44,7 +52,7 @@ const AdSnippetBox: React.FC<{ html: string; className?: string }> = ({
   return (
     <div className={className}>
       <iframe
-        title="Sponsored placement"
+        title="Advertisement"
         sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox"
         referrerPolicy="no-referrer"
         srcDoc={srcDoc}
@@ -54,6 +62,15 @@ const AdSnippetBox: React.FC<{ html: string; className?: string }> = ({
     </div>
   );
 };
+
+const AdContainerLabel: React.FC<{ label?: string }> = ({ label = 'Advertisement' }) => (
+  <div className="w-full mb-1.5 flex items-center justify-between select-none">
+    <span className="text-[10px] font-mono uppercase tracking-widest text-slate-400 dark:text-slate-500 flex items-center gap-1.5">
+      <span className="w-1 h-1 rounded-full bg-emerald-500/70 inline-block" />
+      {label}
+    </span>
+  </div>
+);
 
 const ImageBannerInner: React.FC<{
   config: AdConfig;
@@ -114,27 +131,36 @@ export const AdTopBanner: React.FC<{ config?: AdConfig; lang?: AppLanguage }> = 
   lang = 'en',
 }) => {
   if (config && !config.enabled) return null;
-  const sponsoredText = I18N[lang].sponsoredLabel;
+  const inWebView = isAndroidWebView();
+  if (inWebView && config?.snippet_html?.trim()) {
+    return null;
+  }
+
+  const adLabel = I18N[lang]?.advertisementLabel || 'Advertisement';
 
   if (config?.snippet_html?.trim()) {
     return (
-      <div id="ad-top-banner" className="mb-5 flex justify-center">
-        <AdSnippetBox
-          html={config.snippet_html}
-          className="w-full max-w-[728px] min-h-[50px] flex items-center justify-center overflow-hidden rounded-xl"
-        />
+      <div id="ad-top-banner" className="my-6 flex flex-col items-center justify-center">
+        <div className="w-full max-w-[320px] md:max-w-[728px]">
+          <AdContainerLabel label={adLabel} />
+          <AdSnippetBox
+            html={config.snippet_html}
+            className="w-full min-h-[50px] flex items-center justify-center overflow-hidden rounded-xl"
+          />
+        </div>
       </div>
     );
   }
 
   if (config?.image_url?.trim()) {
     return (
-      <div id="ad-top-banner" className="mb-5 flex justify-center">
+      <div id="ad-top-banner" className="my-6 flex flex-col items-center justify-center">
         <div className="w-full max-w-[320px] md:max-w-[728px]">
+          <AdContainerLabel label={adLabel} />
           <ImageBannerInner
             config={config}
             heightClass="h-[54px] md:h-[90px]"
-            sponsoredText={sponsoredText}
+            sponsoredText={adLabel}
           />
         </div>
       </div>
@@ -142,19 +168,22 @@ export const AdTopBanner: React.FC<{ config?: AdConfig; lang?: AppLanguage }> = 
   }
 
   return (
-    <div id="ad-top-banner" className="mb-5 flex justify-center">
-      <div className="w-full max-w-[320px] md:max-w-[728px] h-[50px] md:h-[90px] rounded-xl bg-white/80 dark:bg-[#121826]/80 border border-dashed border-slate-300 dark:border-white/15 px-4 flex items-center justify-between gap-3">
-        <div className="min-w-0 flex items-center gap-2.5">
-          <span className="font-mono text-[11px] uppercase tracking-wider text-slate-400 dark:text-slate-500 shrink-0">
-            Ad
-          </span>
-          <span className="text-xs md:text-sm text-slate-600 dark:text-slate-300 truncate">
-            Responsive Banner Placement · 320×50 Mobile / 728×90 Desktop
+    <div id="ad-top-banner" className="my-6 flex flex-col items-center justify-center">
+      <div className="w-full max-w-[320px] md:max-w-[728px]">
+        <AdContainerLabel label={adLabel} />
+        <div className="w-full h-[50px] md:h-[90px] rounded-xl bg-white/80 dark:bg-[#121826]/80 border border-dashed border-slate-300 dark:border-white/15 px-4 flex items-center justify-between gap-3">
+          <div className="min-w-0 flex items-center gap-2.5">
+            <span className="font-mono text-[11px] uppercase tracking-wider text-slate-400 dark:text-slate-500 shrink-0">
+              Ad
+            </span>
+            <span className="text-xs md:text-sm text-slate-600 dark:text-slate-300 truncate">
+              Responsive Banner Placement · 320×50 Mobile / 728×90 Desktop
+            </span>
+          </div>
+          <span className="hidden sm:inline font-mono text-xs text-emerald-600 dark:text-emerald-400 shrink-0">
+            #ad-top-banner
           </span>
         </div>
-        <span className="hidden sm:inline font-mono text-xs text-emerald-600 dark:text-emerald-400 shrink-0">
-          #ad-top-banner
-        </span>
       </div>
     </div>
   );
@@ -165,11 +194,17 @@ export const AdFeedBanner: React.FC<{ config?: AdConfig; lang?: AppLanguage }> =
   lang = 'en',
 }) => {
   if (config && !config.enabled) return null;
-  const sponsoredText = I18N[lang].sponsoredLabel;
+  const inWebView = isAndroidWebView();
+  if (inWebView && config?.snippet_html?.trim()) {
+    return null;
+  }
+
+  const adLabel = I18N[lang]?.advertisementLabel || 'Advertisement';
 
   if (config?.snippet_html?.trim()) {
     return (
       <div id="ad-feed-banner" className="my-6">
+        <AdContainerLabel label={adLabel} />
         <AdSnippetBox
           html={config.snippet_html}
           className="w-full rounded-2xl overflow-hidden flex items-center justify-center"
@@ -181,31 +216,32 @@ export const AdFeedBanner: React.FC<{ config?: AdConfig; lang?: AppLanguage }> =
   if (config?.image_url?.trim()) {
     return (
       <div id="ad-feed-banner" className="my-6">
+        <AdContainerLabel label={adLabel} />
         <ImageBannerInner
           config={config}
           heightClass="h-28 sm:h-36"
-          sponsoredText={sponsoredText}
+          sponsoredText={adLabel}
         />
       </div>
     );
   }
 
   return (
-    <div
-      id="ad-feed-banner"
-      className="my-6 rounded-[20px] bg-white dark:bg-[#121826] border border-slate-200/85 dark:border-white/10 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
-    >
-      <div className="min-w-0">
-        <p className="font-mono text-[11px] uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-1">
-          {sponsoredText} · Native Feed Placement
-        </p>
-        <p className="font-display font-semibold text-sm text-slate-900 dark:text-slate-100 truncate">
-          Gerd Hub Publisher Cloud — Fast Edge Delivery for Mobile Tools & Docs
-        </p>
+    <div id="ad-feed-banner" className="my-6">
+      <AdContainerLabel label={adLabel} />
+      <div className="rounded-[20px] bg-white dark:bg-[#121826] border border-slate-200/85 dark:border-white/10 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="min-w-0">
+          <p className="font-mono text-[11px] uppercase tracking-wider text-slate-400 dark:text-slate-500 mb-1">
+            {adLabel} · Native Feed Placement
+          </p>
+          <p className="font-display font-semibold text-sm text-slate-900 dark:text-slate-100 truncate">
+            Gerd Hub Publisher Cloud — Fast Edge Delivery for Mobile Tools & Docs
+          </p>
+        </div>
+        <span className="font-mono text-xs text-slate-400 dark:text-slate-500 shrink-0">
+          #ad-feed-banner
+        </span>
       </div>
-      <span className="font-mono text-xs text-slate-400 dark:text-slate-500 shrink-0">
-        #ad-feed-banner
-      </span>
     </div>
   );
 };
@@ -217,36 +253,40 @@ export const AdNativeFeedCard: React.FC<{
   className?: string;
 }> = ({ config, lang = 'en', slotIndex = 0, className = '' }) => {
   if (config && !config.enabled) return null;
-  const sponsoredText = I18N[lang].sponsoredLabel;
+  const inWebView = isAndroidWebView();
+  if (inWebView && config?.snippet_html?.trim()) {
+    return null;
+  }
+
+  const adLabel = I18N[lang]?.advertisementLabel || 'Advertisement';
   const domId = slotIndex === 0 ? 'ad-native-feed' : `ad-native-feed-${slotIndex}`;
 
   if (config?.snippet_html?.trim()) {
     return (
-      <div
-        id={domId}
-        data-native-feed-ad="true"
-        className={`rounded-[20px] bg-white/95 dark:bg-[#121826]/95 border border-slate-200/85 dark:border-white/10 p-3.5 sm:p-4 ${className}`}
-      >
-        <div className="flex items-center justify-between gap-2 mb-2">
-          <span className="text-[11px] font-medium text-slate-400 dark:text-slate-500">
-            {sponsoredText}
-          </span>
+      <div className={`my-6 ${className}`}>
+        <div
+          id={domId}
+          data-native-feed-ad="true"
+          className="rounded-[20px] bg-white/95 dark:bg-[#121826]/95 border border-slate-200/85 dark:border-white/10 p-3.5 sm:p-4"
+        >
+          <AdContainerLabel label={adLabel} />
+          <AdSnippetBox
+            html={config.snippet_html}
+            className="w-full rounded-xl overflow-hidden flex items-center justify-center"
+          />
         </div>
-        <AdSnippetBox
-          html={config.snippet_html}
-          className="w-full rounded-xl overflow-hidden flex items-center justify-center"
-        />
       </div>
     );
   }
 
   if (config?.image_url?.trim()) {
     return (
-      <div id={domId} data-native-feed-ad="true" className={className}>
+      <div id={domId} data-native-feed-ad="true" className={`my-6 ${className}`}>
+        <AdContainerLabel label={adLabel} />
         <ImageBannerInner
           config={config}
           heightClass="h-28 sm:h-36"
-          sponsoredText={sponsoredText}
+          sponsoredText={adLabel}
         />
       </div>
     );
@@ -256,13 +296,13 @@ export const AdNativeFeedCard: React.FC<{
     <aside
       id={domId}
       data-native-feed-ad="true"
-      aria-label={sponsoredText}
-      className={`rounded-[20px] bg-gradient-to-br from-white via-slate-50/70 to-emerald-500/[0.04] dark:from-[#121826] dark:via-[#121826] dark:to-emerald-500/[0.07] border border-slate-200/85 dark:border-white/10 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm ${className}`}
+      aria-label={adLabel}
+      className={`my-6 rounded-[20px] bg-gradient-to-br from-white via-slate-50/70 to-emerald-500/[0.04] dark:from-[#121826] dark:via-[#121826] dark:to-emerald-500/[0.07] border border-slate-200/85 dark:border-white/10 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm ${className}`}
     >
       <div className="min-w-0 space-y-1">
         <div className="flex items-center gap-2 text-[11px] text-slate-400 dark:text-slate-500">
           <span className="font-semibold text-emerald-600/90 dark:text-emerald-400/90">
-            {sponsoredText}
+            {adLabel}
           </span>
           <span aria-hidden="true">·</span>
           <span>Partner Spotlight</span>
@@ -285,17 +325,20 @@ export const AdCountdownSlot: React.FC<{
   config?: AdConfig;
   lang?: AppLanguage;
 }> = ({ config, lang = 'en' }) => {
-  const sponsoredText = I18N[lang].sponsoredLabel;
+  const inWebView = isAndroidWebView();
+  if (inWebView && config?.snippet_html?.trim()) {
+    return null;
+  }
+
+  const adLabel = I18N[lang]?.advertisementLabel || 'Advertisement';
 
   if (config?.enabled && config.snippet_html?.trim()) {
     return (
       <div
         id="ad-countdown-slot"
-        className="w-full rounded-2xl bg-slate-50 dark:bg-[#0B0F19] border border-slate-200/85 dark:border-white/10 p-3"
+        className="my-6 w-full rounded-2xl bg-slate-50 dark:bg-[#0B0F19] border border-slate-200/85 dark:border-white/10 p-3"
       >
-        <p className="text-[11px] text-slate-400 dark:text-slate-500 mb-2">
-          {sponsoredText}
-        </p>
+        <AdContainerLabel label={adLabel} />
         <AdSnippetBox
           html={config.snippet_html}
           className="w-full min-h-[120px] flex items-center justify-center overflow-hidden rounded-xl"
@@ -306,11 +349,12 @@ export const AdCountdownSlot: React.FC<{
 
   if (config?.enabled && config.image_url?.trim()) {
     return (
-      <div id="ad-countdown-slot" className="w-full">
+      <div id="ad-countdown-slot" className="my-6 w-full">
+        <AdContainerLabel label={adLabel} />
         <ImageBannerInner
           config={config}
           heightClass="h-32 sm:h-40"
-          sponsoredText={sponsoredText}
+          sponsoredText={adLabel}
         />
       </div>
     );
@@ -319,11 +363,11 @@ export const AdCountdownSlot: React.FC<{
   return (
     <div
       id="ad-countdown-slot"
-      aria-label={sponsoredText}
-      className="w-full rounded-2xl bg-slate-50 dark:bg-[#0B0F19] border border-dashed border-slate-300 dark:border-white/15 p-4 sm:p-5 flex flex-col items-center justify-center text-center gap-1.5 min-h-[120px]"
+      aria-label={adLabel}
+      className="my-6 w-full rounded-2xl bg-slate-50 dark:bg-[#0B0F19] border border-dashed border-slate-300 dark:border-white/15 p-4 sm:p-5 flex flex-col items-center justify-center text-center gap-1.5 min-h-[120px]"
     >
       <span className="text-[11px] font-medium text-slate-400 dark:text-slate-500">
-        {sponsoredText}
+        {adLabel}
       </span>
       <p className="font-display font-semibold text-sm text-slate-800 dark:text-slate-200">
         Responsive Partner Display Unit
@@ -340,8 +384,13 @@ export const AdStickyBottomBanner: React.FC<{
   lang?: AppLanguage;
   dismissed: boolean;
   onDismiss: () => void;
-}> = ({ config, lang = 'en', dismissed, onDismiss }) => {
+  strictMode?: boolean;
+}> = ({ config, lang = 'en', dismissed, onDismiss, strictMode = true }) => {
+  // When strict policy mode is enabled or running inside Android WebView,
+  // suppress floating sticky bottom banner overlays to prevent accidental mobile touches.
   if (
+    strictMode ||
+    isAndroidWebView() ||
     dismissed ||
     !config ||
     !config.enabled ||
@@ -351,6 +400,7 @@ export const AdStickyBottomBanner: React.FC<{
   }
 
   const t = I18N[lang];
+  const adLabel = t.advertisementLabel || 'Advertisement';
 
   return (
     <div
@@ -368,7 +418,7 @@ export const AdStickyBottomBanner: React.FC<{
             <ImageBannerInner
               config={config}
               heightClass="h-[52px]"
-              sponsoredText={t.sponsoredLabel}
+              sponsoredText={adLabel}
             />
           </div>
         )}
@@ -390,7 +440,9 @@ interface InterstitialState {
   callback: () => void;
 }
 
-export const InterstitialAdController: React.FC = () => {
+export const InterstitialAdController: React.FC<{ strictMode?: boolean }> = ({
+  strictMode = true,
+}) => {
   const [pending, setPending] = useState<InterstitialState | null>(null);
   const [secondsLeft, setSecondsLeft] = useState(2);
 
@@ -398,6 +450,20 @@ export const InterstitialAdController: React.FC = () => {
     let lastShownAt = 0;
 
     window.triggerInterstitialAd = (callback: () => void) => {
+      // If Strict Mode is active (default), disable intrusive countdown popups / web interstitials
+      // as required by Google AdSense policies. If AndroidBridge is present, trigger native AdMob.
+      if (strictMode) {
+        if (window.AndroidBridge?.showInterstitialAd) {
+          try {
+            window.AndroidBridge.showInterstitialAd('gerd_hub');
+          } catch {
+            // Ignore bridge errors
+          }
+        }
+        callback();
+        return;
+      }
+
       const now = Date.now();
       if (now - lastShownAt < 30000) {
         callback();
@@ -423,7 +489,7 @@ export const InterstitialAdController: React.FC = () => {
       setSecondsLeft(2);
       setPending({ callback });
     };
-  }, []);
+  }, [strictMode]);
 
   useEffect(() => {
     if (!pending) return;
@@ -432,7 +498,7 @@ export const InterstitialAdController: React.FC = () => {
     return () => window.clearTimeout(timer);
   }, [pending, secondsLeft]);
 
-  if (!pending) return null;
+  if (!pending || strictMode) return null;
 
   const handleContinue = () => {
     const fn = pending.callback;
@@ -449,7 +515,7 @@ export const InterstitialAdController: React.FC = () => {
     >
       <div className="w-full max-w-md rounded-[20px] bg-white dark:bg-[#121826] border border-slate-200/85 dark:border-white/10 p-6 shadow-2xl">
         <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 mb-4">
-          <span className="font-mono uppercase tracking-wider">Sponsored Placement</span>
+          <span className="font-mono uppercase tracking-wider">Advertisement</span>
           <span className="font-mono font-medium text-emerald-600 dark:text-emerald-400">
             {secondsLeft > 0 ? `${secondsLeft}s` : 'Ready'}
           </span>
@@ -459,7 +525,7 @@ export const InterstitialAdController: React.FC = () => {
             Gerd Hub Partner Spotlight
           </p>
           <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
-            Preparing your requested download cleanly with verified edge routing.
+            Preparing your requested content cleanly with verified edge routing.
           </p>
         </div>
         <button

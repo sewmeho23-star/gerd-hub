@@ -556,6 +556,19 @@ export async function saveNewsPost(
     created_at: item.created_at || new Date().toISOString(),
   };
 
+  const titleAm = item.title_am ? sanitizePlainText(item.title_am, 200) : '';
+  const excerptAm = item.excerpt_am ? sanitizePlainText(item.excerpt_am, 600) : '';
+  const contentAm = item.content_am ? sanitizeRichText(item.content_am, 40000) : '';
+  const categoryAm = item.category_am ? sanitizePlainText(item.category_am, 60) : '';
+  if (titleAm) record.title_am = titleAm;
+  else delete record.title_am;
+  if (excerptAm) record.excerpt_am = excerptAm;
+  else delete record.excerpt_am;
+  if (contentAm) record.content_am = contentAm;
+  else delete record.content_am;
+  if (categoryAm) record.category_am = categoryAm;
+  else delete record.category_am;
+
   const titleAr = item.title_ar ? sanitizePlainText(item.title_ar, 200) : '';
   const excerptAr = item.excerpt_ar ? sanitizePlainText(item.excerpt_ar, 600) : '';
   const contentAr = item.content_ar ? sanitizeRichText(item.content_ar, 40000) : '';
@@ -568,6 +581,32 @@ export async function saveNewsPost(
   else delete record.content_ar;
   if (categoryAr) record.category_ar = categoryAr;
   else delete record.category_ar;
+
+  const titleOm = item.title_om ? sanitizePlainText(item.title_om, 200) : '';
+  const excerptOm = item.excerpt_om ? sanitizePlainText(item.excerpt_om, 600) : '';
+  const contentOm = item.content_om ? sanitizeRichText(item.content_om, 40000) : '';
+  const categoryOm = item.category_om ? sanitizePlainText(item.category_om, 60) : '';
+  if (titleOm) record.title_om = titleOm;
+  else delete record.title_om;
+  if (excerptOm) record.excerpt_om = excerptOm;
+  else delete record.excerpt_om;
+  if (contentOm) record.content_om = contentOm;
+  else delete record.content_om;
+  if (categoryOm) record.category_om = categoryOm;
+  else delete record.category_om;
+
+  const titleTi = item.title_ti ? sanitizePlainText(item.title_ti, 200) : '';
+  const excerptTi = item.excerpt_ti ? sanitizePlainText(item.excerpt_ti, 600) : '';
+  const contentTi = item.content_ti ? sanitizeRichText(item.content_ti, 40000) : '';
+  const categoryTi = item.category_ti ? sanitizePlainText(item.category_ti, 60) : '';
+  if (titleTi) record.title_ti = titleTi;
+  else delete record.title_ti;
+  if (excerptTi) record.excerpt_ti = excerptTi;
+  else delete record.excerpt_ti;
+  if (contentTi) record.content_ti = contentTi;
+  else delete record.content_ti;
+  if (categoryTi) record.category_ti = categoryTi;
+  else delete record.category_ti;
 
   if (isDemoMode || !supabase) {
     const list = readLocalList<NewsItem>(CACHE_KEYS.news, DEMO_NEWS);
@@ -609,6 +648,16 @@ export async function saveAppPost(
     created_at: item.created_at || new Date().toISOString(),
   };
 
+  const appTitleAm = item.title_am ? sanitizePlainText(item.title_am, 160) : '';
+  const appDescAm = item.description_am ? sanitizeRichText(item.description_am, 20000) : '';
+  const appCatAm = item.category_am ? sanitizePlainText(item.category_am, 60) : '';
+  if (appTitleAm) record.title_am = appTitleAm;
+  else delete record.title_am;
+  if (appDescAm) record.description_am = appDescAm;
+  else delete record.description_am;
+  if (appCatAm) record.category_am = appCatAm;
+  else delete record.category_am;
+
   const appTitleAr = item.title_ar ? sanitizePlainText(item.title_ar, 160) : '';
   const appDescAr = item.description_ar ? sanitizeRichText(item.description_ar, 20000) : '';
   const appCatAr = item.category_ar ? sanitizePlainText(item.category_ar, 60) : '';
@@ -618,6 +667,26 @@ export async function saveAppPost(
   else delete record.description_ar;
   if (appCatAr) record.category_ar = appCatAr;
   else delete record.category_ar;
+
+  const appTitleOm = item.title_om ? sanitizePlainText(item.title_om, 160) : '';
+  const appDescOm = item.description_om ? sanitizeRichText(item.description_om, 20000) : '';
+  const appCatOm = item.category_om ? sanitizePlainText(item.category_om, 60) : '';
+  if (appTitleOm) record.title_om = appTitleOm;
+  else delete record.title_om;
+  if (appDescOm) record.description_om = appDescOm;
+  else delete record.description_om;
+  if (appCatOm) record.category_om = appCatOm;
+  else delete record.category_om;
+
+  const appTitleTi = item.title_ti ? sanitizePlainText(item.title_ti, 160) : '';
+  const appDescTi = item.description_ti ? sanitizeRichText(item.description_ti, 20000) : '';
+  const appCatTi = item.category_ti ? sanitizePlainText(item.category_ti, 60) : '';
+  if (appTitleTi) record.title_ti = appTitleTi;
+  else delete record.title_ti;
+  if (appDescTi) record.description_ti = appDescTi;
+  else delete record.description_ti;
+  if (appCatTi) record.category_ti = appCatTi;
+  else delete record.category_ti;
 
   if (isDemoMode || !supabase) {
     const list = readLocalList<AppItem>(CACHE_KEYS.apps, DEMO_APPS);
@@ -653,6 +722,19 @@ export async function saveBookPost(
     created_at: item.created_at || new Date().toISOString(),
   };
 
+  const bookTitleAm = item.title_am ? sanitizePlainText(item.title_am, 200) : '';
+  const bookAuthorAm = item.author_am ? sanitizePlainText(item.author_am, 120) : '';
+  const bookDescAm = item.description_am ? sanitizeRichText(item.description_am, 20000) : '';
+  const bookCatAm = item.category_am ? sanitizePlainText(item.category_am, 60) : '';
+  if (bookTitleAm) record.title_am = bookTitleAm;
+  else delete record.title_am;
+  if (bookAuthorAm) record.author_am = bookAuthorAm;
+  else delete record.author_am;
+  if (bookDescAm) record.description_am = bookDescAm;
+  else delete record.description_am;
+  if (bookCatAm) record.category_am = bookCatAm;
+  else delete record.category_am;
+
   const bookTitleAr = item.title_ar ? sanitizePlainText(item.title_ar, 200) : '';
   const bookAuthorAr = item.author_ar ? sanitizePlainText(item.author_ar, 120) : '';
   const bookDescAr = item.description_ar ? sanitizeRichText(item.description_ar, 20000) : '';
@@ -665,6 +747,32 @@ export async function saveBookPost(
   else delete record.description_ar;
   if (bookCatAr) record.category_ar = bookCatAr;
   else delete record.category_ar;
+
+  const bookTitleOm = item.title_om ? sanitizePlainText(item.title_om, 200) : '';
+  const bookAuthorOm = item.author_om ? sanitizePlainText(item.author_om, 120) : '';
+  const bookDescOm = item.description_om ? sanitizeRichText(item.description_om, 20000) : '';
+  const bookCatOm = item.category_om ? sanitizePlainText(item.category_om, 60) : '';
+  if (bookTitleOm) record.title_om = bookTitleOm;
+  else delete record.title_om;
+  if (bookAuthorOm) record.author_om = bookAuthorOm;
+  else delete record.author_om;
+  if (bookDescOm) record.description_om = bookDescOm;
+  else delete record.description_om;
+  if (bookCatOm) record.category_om = bookCatOm;
+  else delete record.category_om;
+
+  const bookTitleTi = item.title_ti ? sanitizePlainText(item.title_ti, 200) : '';
+  const bookAuthorTi = item.author_ti ? sanitizePlainText(item.author_ti, 120) : '';
+  const bookDescTi = item.description_ti ? sanitizeRichText(item.description_ti, 20000) : '';
+  const bookCatTi = item.category_ti ? sanitizePlainText(item.category_ti, 60) : '';
+  if (bookTitleTi) record.title_ti = bookTitleTi;
+  else delete record.title_ti;
+  if (bookAuthorTi) record.author_ti = bookAuthorTi;
+  else delete record.author_ti;
+  if (bookDescTi) record.description_ti = bookDescTi;
+  else delete record.description_ti;
+  if (bookCatTi) record.category_ti = bookCatTi;
+  else delete record.category_ti;
 
   if (isDemoMode || !supabase) {
     const list = readLocalList<BookItem>(CACHE_KEYS.books, DEMO_BOOKS);

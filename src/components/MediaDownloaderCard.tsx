@@ -283,10 +283,10 @@ export const MediaDownloaderCard: React.FC<MediaDownloaderCardProps> = ({
   };
 
   return (
-    <div className="p-[1px] rounded-[20px] bg-gradient-to-br from-emerald-500/40 via-slate-200/80 to-teal-500/30 dark:from-emerald-500/45 dark:via-white/10 dark:to-sky-500/30 shadow-lg shadow-slate-900/5 dark:shadow-black/40">
+    <div className="h-full p-[1px] rounded-[20px] bg-gradient-to-br from-emerald-500/40 via-slate-200/80 to-teal-500/30 dark:from-emerald-500/45 dark:via-white/10 dark:to-sky-500/30 shadow-lg shadow-slate-900/5 dark:shadow-black/40">
       <section
         aria-label={t.mediaSaverTitle}
-        className="rounded-[19px] bg-white/95 dark:bg-[#121826]/95 backdrop-blur-xl p-4 sm:p-5 space-y-4"
+        className="h-full rounded-[19px] bg-white/95 dark:bg-[#121826]/95 backdrop-blur-xl p-4 sm:p-5 flex flex-col justify-between gap-4"
       >
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
           <div className="flex items-start gap-3 min-w-0">

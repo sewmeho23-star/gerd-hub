@@ -3,7 +3,9 @@ import {
   BarChart3,
   Briefcase,
   Copy,
+  ExternalLink,
   FileQuestion,
+  FileText,
   Heart,
   Loader2,
   Megaphone,
@@ -13,6 +15,7 @@ import {
   RefreshCw,
   Send,
   Share2,
+  ShieldCheck,
   Trash2,
   Trophy,
   X,
@@ -52,6 +55,7 @@ import {
 } from '../services/supabaseClient';
 import {
   AdConfig,
+  AdPolicySettings,
   AdSlotId,
   AdminStudioTab,
   AppItem,
@@ -69,6 +73,13 @@ import {
   SupportSettings,
   SupporterPledge,
 } from '../types';
+import {
+  isAndroidWebView,
+  normalizeAdsTxt,
+  getStoredAdPolicySettings,
+  saveAdPolicySettings,
+  DEFAULT_ADS_TXT_CONTENT,
+} from '../utils/adCompliance';
 import { formatPublishedDate } from '../utils/formatters';
 import { generatePromoPost, PromoResourceInput } from '../utils/promoPost';
 import { sanitizePlainText, sanitizeRichText, sanitizeUrl } from '../utils/sanitize';
@@ -92,6 +103,8 @@ interface AdminStudioModalProps {
   onRefresh: () => Promise<void>;
   onToast: (message: string, variant?: 'info' | 'success' | 'warning' | 'error') => void;
   lang?: AppLanguage;
+  adPolicySettings?: AdPolicySettings;
+  onUpdateAdPolicySettings?: (settings: AdPolicySettings) => Promise<void>;
 }
 
 export const AdminStudioModal: React.FC<AdminStudioModalProps> = ({
@@ -110,6 +123,8 @@ export const AdminStudioModal: React.FC<AdminStudioModalProps> = ({
   onRefresh,
   onToast,
   lang = 'en',
+  adPolicySettings,
+  onUpdateAdPolicySettings,
 }) => {
   const t = I18N[lang];
   const [checkingAuth, setCheckingAuth] = useState(true);
@@ -149,6 +164,72 @@ export const AdminStudioModal: React.FC<AdminStudioModalProps> = ({
       void loadRequests();
     }
   }, [isAdminAuthorized, loadRequests]);
+
+  // Google AdSense & AdMob Policy Compliance state
+  const [adPolicy, setAdPolicy] = useState<AdPolicySettings>(() => {
+    return adPolicySettings || getStoredAdPolicySettings();
+  });
+  const [savingPolicy, setSavingPolicy] = useState(false);
+  const [adsTxtDraft, setAdsTxtDraft] = useState(() => (adPolicySettings?.adsTxtContent || adPolicy.adsTxtContent || DEFAULT_ADS_TXT_CONTENT));
+  const [savingAdsTxt, setSavingAdsTxt] = useState(false);
+  const isWebView = useMemo(() => isAndroidWebView(), []);
+
+  useEffect(() => {
+    if (adPolicySettings) {
+      setAdPolicy(adPolicySettings);
+      setAdsTxtDraft(adPolicySettings.adsTxtContent || DEFAULT_ADS_TXT_CONTENT);
+    }
+  }, [adPolicySettings]);
+
+  const handleToggleStrictMode = async (newVal: boolean) => {
+    setSavingPolicy(true);
+    const updated: AdPolicySettings = {
+      ...adPolicy,
+      strictMode: newVal,
+      updated_at: new Date().toISOString(),
+    };
+    setAdPolicy(updated);
+    try {
+      if (onUpdateAdPolicySettings) {
+        await onUpdateAdPolicySettings(updated);
+      } else {
+        await saveAdPolicySettings(updated);
+      }
+      onToast(
+        newVal ? t.strictPolicyBadgeActive : t.strictPolicyBadgeDisabled,
+        'success'
+      );
+    } catch (err) {
+      onToast(err instanceof Error ? err.message : 'Failed to update policy settings', 'error');
+    } finally {
+      setSavingPolicy(false);
+    }
+  };
+
+  const handleSaveAdsTxt = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSavingAdsTxt(true);
+    const cleaned = normalizeAdsTxt(adsTxtDraft);
+    const updated: AdPolicySettings = {
+      ...adPolicy,
+      adsTxtContent: cleaned,
+      updated_at: new Date().toISOString(),
+    };
+    setAdPolicy(updated);
+    setAdsTxtDraft(cleaned);
+    try {
+      if (onUpdateAdPolicySettings) {
+        await onUpdateAdPolicySettings(updated);
+      } else {
+        await saveAdPolicySettings(updated);
+      }
+      onToast(t.adsTxtSavedToast, 'success');
+    } catch (err) {
+      onToast(err instanceof Error ? err.message : 'Failed to save ads.txt', 'error');
+    } finally {
+      setSavingAdsTxt(false);
+    }
+  };
 
   // Ad Manager drafts state
   const [adDrafts, setAdDrafts] = useState<Record<AdSlotId, AdConfig>>(() => {
@@ -228,12 +309,20 @@ export const AdminStudioModal: React.FC<AdminStudioModalProps> = ({
   // Education Blog Form State
   const [newsTitle, setNewsTitle] = useState('');
   const [newsTitleAr, setNewsTitleAr] = useState('');
+  const [newsTitleOm, setNewsTitleOm] = useState('');
+  const [newsTitleTi, setNewsTitleTi] = useState('');
   const [newsCategory, setNewsCategory] = useState('Engineering');
   const [newsCategoryAr, setNewsCategoryAr] = useState('');
+  const [newsCategoryOm, setNewsCategoryOm] = useState('');
+  const [newsCategoryTi, setNewsCategoryTi] = useState('');
   const [newsExcerpt, setNewsExcerpt] = useState('');
   const [newsExcerptAr, setNewsExcerptAr] = useState('');
+  const [newsExcerptOm, setNewsExcerptOm] = useState('');
+  const [newsExcerptTi, setNewsExcerptTi] = useState('');
   const [newsContent, setNewsContent] = useState('');
   const [newsContentAr, setNewsContentAr] = useState('');
+  const [newsContentOm, setNewsContentOm] = useState('');
+  const [newsContentTi, setNewsContentTi] = useState('');
   const [newsThumb, setNewsThumb] = useState('/assets/news-edge.svg');
   const [newsSlides, setNewsSlides] = useState<NewsMediaSlide[]>([
     { type: 'image', url: '/assets/news-edge.svg', caption: '' },
@@ -247,13 +336,19 @@ export const AdminStudioModal: React.FC<AdminStudioModalProps> = ({
   // App Form State
   const [appTitle, setAppTitle] = useState('');
   const [appTitleAr, setAppTitleAr] = useState('');
+  const [appTitleOm, setAppTitleOm] = useState('');
+  const [appTitleTi, setAppTitleTi] = useState('');
   const [appDev, setAppDev] = useState('Gerd Labs');
   const [appVer, setAppVer] = useState('1.0.0');
   const [appSize, setAppSize] = useState('12.4');
   const [appCategory, setAppCategory] = useState('Utilities');
   const [appCategoryAr, setAppCategoryAr] = useState('');
+  const [appCategoryOm, setAppCategoryOm] = useState('');
+  const [appCategoryTi, setAppCategoryTi] = useState('');
   const [appDesc, setAppDesc] = useState('');
   const [appDescAr, setAppDescAr] = useState('');
+  const [appDescOm, setAppDescOm] = useState('');
+  const [appDescTi, setAppDescTi] = useState('');
   const [appIcon, setAppIcon] = useState('/assets/app-pulse.svg');
   const [appApk, setAppApk] = useState('/assets/kinetix-demo.apk');
   const [appShots, setAppShots] = useState('/assets/shot-1.svg, /assets/shot-2.svg');
@@ -261,12 +356,20 @@ export const AdminStudioModal: React.FC<AdminStudioModalProps> = ({
   // Book Form State
   const [bookTitle, setBookTitle] = useState('');
   const [bookTitleAr, setBookTitleAr] = useState('');
+  const [bookTitleOm, setBookTitleOm] = useState('');
+  const [bookTitleTi, setBookTitleTi] = useState('');
   const [bookAuthor, setBookAuthor] = useState('');
   const [bookAuthorAr, setBookAuthorAr] = useState('');
+  const [bookAuthorOm, setBookAuthorOm] = useState('');
+  const [bookAuthorTi, setBookAuthorTi] = useState('');
   const [bookCategoryAr, setBookCategoryAr] = useState('');
+  const [bookCategoryOm, setBookCategoryOm] = useState('');
+  const [bookCategoryTi, setBookCategoryTi] = useState('');
   const [bookPages, setBookPages] = useState('4');
   const [bookDesc, setBookDesc] = useState('');
   const [bookDescAr, setBookDescAr] = useState('');
+  const [bookDescOm, setBookDescOm] = useState('');
+  const [bookDescTi, setBookDescTi] = useState('');
   const [bookCover, setBookCover] = useState('/assets/cover-systems.svg');
   const [bookPdf, setBookPdf] = useState('/books/distributed-systems.pdf');
 
@@ -546,12 +649,20 @@ export const AdminStudioModal: React.FC<AdminStudioModalProps> = ({
     setEditingNews(null);
     setNewsTitle('');
     setNewsTitleAr('');
+    setNewsTitleOm('');
+    setNewsTitleTi('');
     setNewsCategory('Engineering');
     setNewsCategoryAr('');
+    setNewsCategoryOm('');
+    setNewsCategoryTi('');
     setNewsExcerpt('');
     setNewsExcerptAr('');
+    setNewsExcerptOm('');
+    setNewsExcerptTi('');
     setNewsContent('');
     setNewsContentAr('');
+    setNewsContentOm('');
+    setNewsContentTi('');
     setNewsThumb('/assets/news-edge.svg');
     setNewsSlides([{ type: 'image', url: '/assets/news-edge.svg', caption: '' }]);
   };
@@ -560,12 +671,20 @@ export const AdminStudioModal: React.FC<AdminStudioModalProps> = ({
     setEditingNews(item);
     setNewsTitle(item.title);
     setNewsTitleAr(item.title_ar || '');
+    setNewsTitleOm(item.title_om || '');
+    setNewsTitleTi(item.title_ti || '');
     setNewsCategory(item.category);
     setNewsCategoryAr(item.category_ar || '');
+    setNewsCategoryOm(item.category_om || '');
+    setNewsCategoryTi(item.category_ti || '');
     setNewsExcerpt(item.excerpt);
     setNewsExcerptAr(item.excerpt_ar || '');
+    setNewsExcerptOm(item.excerpt_om || '');
+    setNewsExcerptTi(item.excerpt_ti || '');
     setNewsContent(item.content);
     setNewsContentAr(item.content_ar || '');
+    setNewsContentOm(item.content_om || '');
+    setNewsContentTi(item.content_ti || '');
     setNewsThumb(item.thumbnail_url);
     setNewsSlides(
       item.media_gallery?.length
@@ -579,13 +698,19 @@ export const AdminStudioModal: React.FC<AdminStudioModalProps> = ({
     setEditingApp(item);
     setAppTitle(item.title);
     setAppTitleAr(item.title_ar || '');
+    setAppTitleOm(item.title_om || '');
+    setAppTitleTi(item.title_ti || '');
     setAppDev(item.developer);
     setAppVer(item.version);
     setAppSize(String(item.size_mb));
     setAppCategory(item.category);
     setAppCategoryAr(item.category_ar || '');
+    setAppCategoryOm(item.category_om || '');
+    setAppCategoryTi(item.category_ti || '');
     setAppDesc(item.description);
     setAppDescAr(item.description_ar || '');
+    setAppDescOm(item.description_om || '');
+    setAppDescTi(item.description_ti || '');
     setAppIcon(item.icon_url);
     setAppApk(item.apk_url);
     setAppShots((item.screenshots || []).join(', '));
@@ -596,12 +721,20 @@ export const AdminStudioModal: React.FC<AdminStudioModalProps> = ({
     setEditingBook(item);
     setBookTitle(item.title);
     setBookTitleAr(item.title_ar || '');
+    setBookTitleOm(item.title_om || '');
+    setBookTitleTi(item.title_ti || '');
     setBookAuthor(item.author);
     setBookAuthorAr(item.author_ar || '');
+    setBookAuthorOm(item.author_om || '');
+    setBookAuthorTi(item.author_ti || '');
     setBookCategoryAr(item.category_ar || '');
+    setBookCategoryOm(item.category_om || '');
+    setBookCategoryTi(item.category_ti || '');
     setBookPages(String(item.page_count));
     setBookDesc(item.description);
     setBookDescAr(item.description_ar || '');
+    setBookDescOm(item.description_om || '');
+    setBookDescTi(item.description_ti || '');
     setBookCover(item.cover_url);
     setBookPdf(item.pdf_url);
     setTab(AdminStudioTab.Books);
@@ -636,12 +769,20 @@ export const AdminStudioModal: React.FC<AdminStudioModalProps> = ({
           id: editingNews?.id || `news-${Date.now()}`,
           title: sanitizePlainText(newsTitle, 220),
           title_ar: newsTitleAr.trim() ? sanitizePlainText(newsTitleAr, 220) : undefined,
+          title_om: newsTitleOm.trim() ? sanitizePlainText(newsTitleOm, 220) : undefined,
+          title_ti: newsTitleTi.trim() ? sanitizePlainText(newsTitleTi, 220) : undefined,
           category: sanitizePlainText(newsCategory, 60) || 'General',
           category_ar: newsCategoryAr.trim() ? sanitizePlainText(newsCategoryAr, 60) : undefined,
+          category_om: newsCategoryOm.trim() ? sanitizePlainText(newsCategoryOm, 60) : undefined,
+          category_ti: newsCategoryTi.trim() ? sanitizePlainText(newsCategoryTi, 60) : undefined,
           excerpt: sanitizePlainText(newsExcerpt, 500),
           excerpt_ar: newsExcerptAr.trim() ? sanitizePlainText(newsExcerptAr, 500) : undefined,
+          excerpt_om: newsExcerptOm.trim() ? sanitizePlainText(newsExcerptOm, 500) : undefined,
+          excerpt_ti: newsExcerptTi.trim() ? sanitizePlainText(newsExcerptTi, 500) : undefined,
           content: sanitizeRichText(newsContent, 50_000),
           content_ar: newsContentAr.trim() ? sanitizeRichText(newsContentAr, 50_000) : undefined,
+          content_om: newsContentOm.trim() ? sanitizeRichText(newsContentOm, 50_000) : undefined,
+          content_ti: newsContentTi.trim() ? sanitizeRichText(newsContentTi, 50_000) : undefined,
           thumbnail_url: cleanThumb,
           media_gallery: cleanSlides,
           created_at: editingNews?.created_at,
@@ -679,14 +820,20 @@ export const AdminStudioModal: React.FC<AdminStudioModalProps> = ({
           id: editingApp?.id || `app-${Date.now()}`,
           title: sanitizePlainText(appTitle, 180),
           title_ar: appTitleAr.trim() ? sanitizePlainText(appTitleAr, 180) : undefined,
+          title_om: appTitleOm.trim() ? sanitizePlainText(appTitleOm, 180) : undefined,
+          title_ti: appTitleTi.trim() ? sanitizePlainText(appTitleTi, 180) : undefined,
           developer: sanitizePlainText(appDev, 120) || 'Gerd Labs',
           version: sanitizePlainText(appVer, 40) || '1.0.0',
           size_mb: Number(appSize) || 10,
           downloads: editingApp?.downloads ?? 0,
           category: sanitizePlainText(appCategory, 60) || 'Utilities',
           category_ar: appCategoryAr.trim() ? sanitizePlainText(appCategoryAr, 60) : undefined,
+          category_om: appCategoryOm.trim() ? sanitizePlainText(appCategoryOm, 60) : undefined,
+          category_ti: appCategoryTi.trim() ? sanitizePlainText(appCategoryTi, 60) : undefined,
           description: sanitizeRichText(appDesc, 20_000),
           description_ar: appDescAr.trim() ? sanitizeRichText(appDescAr, 20_000) : undefined,
+          description_om: appDescOm.trim() ? sanitizeRichText(appDescOm, 20_000) : undefined,
+          description_ti: appDescTi.trim() ? sanitizeRichText(appDescTi, 20_000) : undefined,
           icon_url: cleanIcon,
           thumbnail_url: cleanIcon,
           screenshots: appShots
@@ -702,9 +849,15 @@ export const AdminStudioModal: React.FC<AdminStudioModalProps> = ({
       setEditingApp(null);
       setAppTitle('');
       setAppTitleAr('');
+      setAppTitleOm('');
+      setAppTitleTi('');
       setAppCategoryAr('');
+      setAppCategoryOm('');
+      setAppCategoryTi('');
       setAppDesc('');
       setAppDescAr('');
+      setAppDescOm('');
+      setAppDescTi('');
       setTab(AdminStudioTab.Manage);
     } catch (err) {
       handleAuthRevokedIfNeeded(err);
@@ -728,12 +881,20 @@ export const AdminStudioModal: React.FC<AdminStudioModalProps> = ({
           id: editingBook?.id || `book-${Date.now()}`,
           title: sanitizePlainText(bookTitle, 200),
           title_ar: bookTitleAr.trim() ? sanitizePlainText(bookTitleAr, 200) : undefined,
+          title_om: bookTitleOm.trim() ? sanitizePlainText(bookTitleOm, 200) : undefined,
+          title_ti: bookTitleTi.trim() ? sanitizePlainText(bookTitleTi, 200) : undefined,
           author: sanitizePlainText(bookAuthor, 120) || 'Gerd Hub',
           author_ar: bookAuthorAr.trim() ? sanitizePlainText(bookAuthorAr, 120) : undefined,
+          author_om: bookAuthorOm.trim() ? sanitizePlainText(bookAuthorOm, 120) : undefined,
+          author_ti: bookAuthorTi.trim() ? sanitizePlainText(bookAuthorTi, 120) : undefined,
           category_ar: bookCategoryAr.trim() ? sanitizePlainText(bookCategoryAr, 60) : undefined,
+          category_om: bookCategoryOm.trim() ? sanitizePlainText(bookCategoryOm, 60) : undefined,
+          category_ti: bookCategoryTi.trim() ? sanitizePlainText(bookCategoryTi, 60) : undefined,
           page_count: Number(bookPages) || 1,
           description: sanitizeRichText(bookDesc, 20_000),
           description_ar: bookDescAr.trim() ? sanitizeRichText(bookDescAr, 20_000) : undefined,
+          description_om: bookDescOm.trim() ? sanitizeRichText(bookDescOm, 20_000) : undefined,
+          description_ti: bookDescTi.trim() ? sanitizeRichText(bookDescTi, 20_000) : undefined,
           cover_url: cleanCover,
           pdf_url: cleanPdf,
           reads_count: editingBook?.reads_count ?? 0,
@@ -745,11 +906,19 @@ export const AdminStudioModal: React.FC<AdminStudioModalProps> = ({
       setEditingBook(null);
       setBookTitle('');
       setBookTitleAr('');
+      setBookTitleOm('');
+      setBookTitleTi('');
       setBookAuthor('');
       setBookAuthorAr('');
+      setBookAuthorOm('');
+      setBookAuthorTi('');
       setBookCategoryAr('');
+      setBookCategoryOm('');
+      setBookCategoryTi('');
       setBookDesc('');
       setBookDescAr('');
+      setBookDescOm('');
+      setBookDescTi('');
       setTab(AdminStudioTab.Manage);
     } catch (err) {
       handleAuthRevokedIfNeeded(err);
@@ -1158,53 +1327,151 @@ export const AdminStudioModal: React.FC<AdminStudioModalProps> = ({
                 />
               </div>
 
-              <div className="rounded-xl bg-slate-50 dark:bg-[#0B0F19] border border-slate-200/85 dark:border-white/10 p-4 space-y-3">
-                <p className="text-xs font-semibold text-emerald-600 dark:text-emerald-400">
-                  Optional Arabic Translation (العربية - اختياري)
-                </p>
-                <div className="grid sm:grid-cols-2 gap-3">
-                  <div>
-                    <label className="block text-[11px] font-medium mb-1">Title (Arabic)</label>
-                    <input
-                      dir="rtl"
-                      value={newsTitleAr}
-                      onChange={(e) => setNewsTitleAr(e.target.value)}
-                      placeholder="عنوان المقال بالعربية..."
-                      className="w-full h-11 px-3.5 rounded-xl bg-white dark:bg-[#121826] border border-slate-200/85 dark:border-white/10 text-sm"
-                    />
+              <div className="space-y-2.5">
+                <details className="rounded-xl bg-slate-50 dark:bg-[#0B0F19] border border-slate-200/85 dark:border-white/10 p-4">
+                  <summary className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 cursor-pointer select-none">
+                    Optional Arabic Translation (العربية - اختياري)
+                  </summary>
+                  <div className="mt-3 space-y-3">
+                    <div className="grid sm:grid-cols-2 gap-3">
+                      <div>
+                        <label className="block text-[11px] font-medium mb-1">Title (Arabic)</label>
+                        <input
+                          dir="rtl"
+                          value={newsTitleAr}
+                          onChange={(e) => setNewsTitleAr(e.target.value)}
+                          placeholder="عنوان المقال بالعربية..."
+                          className="w-full h-11 px-3.5 rounded-xl bg-white dark:bg-[#121826] border border-slate-200/85 dark:border-white/10 text-sm"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-[11px] font-medium mb-1">Category (Arabic)</label>
+                        <input
+                          dir="rtl"
+                          value={newsCategoryAr}
+                          onChange={(e) => setNewsCategoryAr(e.target.value)}
+                          placeholder="التقنية، التعليم..."
+                          className="w-full h-11 px-3.5 rounded-xl bg-white dark:bg-[#121826] border border-slate-200/85 dark:border-white/10 text-sm"
+                        />
+                      </div>
+                    </div>
+                    <div>
+                      <label className="block text-[11px] font-medium mb-1">Excerpt (Arabic)</label>
+                      <input
+                        dir="rtl"
+                        value={newsExcerptAr}
+                        onChange={(e) => setNewsExcerptAr(e.target.value)}
+                        placeholder="ملخص قصير للمقال بالعربية..."
+                        className="w-full h-11 px-3.5 rounded-xl bg-white dark:bg-[#121826] border border-slate-200/85 dark:border-white/10 text-sm"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[11px] font-medium mb-1">Article Content (Arabic)</label>
+                      <textarea
+                        dir="rtl"
+                        rows={3}
+                        value={newsContentAr}
+                        onChange={(e) => setNewsContentAr(e.target.value)}
+                        placeholder="محتوى المقال الكامل بالعربية..."
+                        className="w-full p-3 rounded-xl bg-white dark:bg-[#121826] border border-slate-200/85 dark:border-white/10 text-sm"
+                      />
+                    </div>
                   </div>
-                  <div>
-                    <label className="block text-[11px] font-medium mb-1">Category (Arabic)</label>
-                    <input
-                      dir="rtl"
-                      value={newsCategoryAr}
-                      onChange={(e) => setNewsCategoryAr(e.target.value)}
-                      placeholder="التقنية، التعليم..."
-                      className="w-full h-11 px-3.5 rounded-xl bg-white dark:bg-[#121826] border border-slate-200/85 dark:border-white/10 text-sm"
-                    />
+                </details>
+
+                <details className="rounded-xl bg-slate-50 dark:bg-[#0B0F19] border border-slate-200/85 dark:border-white/10 p-4">
+                  <summary className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 cursor-pointer select-none">
+                    Optional Afaan Oromoo Translation (Dirqama miti)
+                  </summary>
+                  <div className="mt-3 space-y-3">
+                    <div className="grid sm:grid-cols-2 gap-3">
+                      <div>
+                        <label className="block text-[11px] font-medium mb-1">Title (Afaan Oromoo · title_om)</label>
+                        <input
+                          value={newsTitleOm}
+                          onChange={(e) => setNewsTitleOm(e.target.value)}
+                          placeholder="Mata duree barreeffamaa..."
+                          className="w-full h-11 px-3.5 rounded-xl bg-white dark:bg-[#121826] border border-slate-200/85 dark:border-white/10 text-sm"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-[11px] font-medium mb-1">Category (Afaan Oromoo)</label>
+                        <input
+                          value={newsCategoryOm}
+                          onChange={(e) => setNewsCategoryOm(e.target.value)}
+                          placeholder="Barnoota, Teeknooloojii..."
+                          className="w-full h-11 px-3.5 rounded-xl bg-white dark:bg-[#121826] border border-slate-200/85 dark:border-white/10 text-sm"
+                        />
+                      </div>
+                    </div>
+                    <div>
+                      <label className="block text-[11px] font-medium mb-1">Excerpt (Afaan Oromoo)</label>
+                      <input
+                        value={newsExcerptOm}
+                        onChange={(e) => setNewsExcerptOm(e.target.value)}
+                        placeholder="Cuunfaa gabaabaa Afaan Oromootiin..."
+                        className="w-full h-11 px-3.5 rounded-xl bg-white dark:bg-[#121826] border border-slate-200/85 dark:border-white/10 text-sm"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[11px] font-medium mb-1">Article Content (Afaan Oromoo · description/content_om)</label>
+                      <textarea
+                        rows={3}
+                        value={newsContentOm}
+                        onChange={(e) => setNewsContentOm(e.target.value)}
+                        placeholder="Qabiyyee barreeffamaa guutuu..."
+                        className="w-full p-3 rounded-xl bg-white dark:bg-[#121826] border border-slate-200/85 dark:border-white/10 text-sm"
+                      />
+                    </div>
                   </div>
-                </div>
-                <div>
-                  <label className="block text-[11px] font-medium mb-1">Excerpt (Arabic)</label>
-                  <input
-                    dir="rtl"
-                    value={newsExcerptAr}
-                    onChange={(e) => setNewsExcerptAr(e.target.value)}
-                    placeholder="ملخص قصير للمقال بالعربية..."
-                    className="w-full h-11 px-3.5 rounded-xl bg-white dark:bg-[#121826] border border-slate-200/85 dark:border-white/10 text-sm"
-                  />
-                </div>
-                <div>
-                  <label className="block text-[11px] font-medium mb-1">Article Content (Arabic)</label>
-                  <textarea
-                    dir="rtl"
-                    rows={3}
-                    value={newsContentAr}
-                    onChange={(e) => setNewsContentAr(e.target.value)}
-                    placeholder="محتوى المقال الكامل بالعربية..."
-                    className="w-full p-3 rounded-xl bg-white dark:bg-[#121826] border border-slate-200/85 dark:border-white/10 text-sm"
-                  />
-                </div>
+                </details>
+
+                <details className="rounded-xl bg-slate-50 dark:bg-[#0B0F19] border border-slate-200/85 dark:border-white/10 p-4">
+                  <summary className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 cursor-pointer select-none">
+                    Optional Tigrinya Translation (ትግርኛ - ኣማራጺ)
+                  </summary>
+                  <div className="mt-3 space-y-3">
+                    <div className="grid sm:grid-cols-2 gap-3">
+                      <div>
+                        <label className="block text-[11px] font-medium mb-1">Title (Tigrinya · title_ti)</label>
+                        <input
+                          value={newsTitleTi}
+                          onChange={(e) => setNewsTitleTi(e.target.value)}
+                          placeholder="ኣርእስቲ ጽሑፍ ብትግርኛ..."
+                          className="w-full h-11 px-3.5 rounded-xl bg-white dark:bg-[#121826] border border-slate-200/85 dark:border-white/10 text-sm"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-[11px] font-medium mb-1">Category (Tigrinya)</label>
+                        <input
+                          value={newsCategoryTi}
+                          onChange={(e) => setNewsCategoryTi(e.target.value)}
+                          placeholder="ትምህርቲ፣ ቴክኖሎጂ..."
+                          className="w-full h-11 px-3.5 rounded-xl bg-white dark:bg-[#121826] border border-slate-200/85 dark:border-white/10 text-sm"
+                        />
+                      </div>
+                    </div>
+                    <div>
+                      <label className="block text-[11px] font-medium mb-1">Excerpt (Tigrinya)</label>
+                      <input
+                        value={newsExcerptTi}
+                        onChange={(e) => setNewsExcerptTi(e.target.value)}
+                        placeholder="ሓጺር መግለጺ ብትግርኛ..."
+                        className="w-full h-11 px-3.5 rounded-xl bg-white dark:bg-[#121826] border border-slate-200/85 dark:border-white/10 text-sm"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-[11px] font-medium mb-1">Article Content (Tigrinya · content_ti)</label>
+                      <textarea
+                        rows={3}
+                        value={newsContentTi}
+                        onChange={(e) => setNewsContentTi(e.target.value)}
+                        placeholder="ምሉእ ትሕዝቶ ጽሑፍ ብትግርኛ..."
+                        className="w-full p-3 rounded-xl bg-white dark:bg-[#121826] border border-slate-200/85 dark:border-white/10 text-sm"
+                      />
+                    </div>
+                  </div>
+                </details>
               </div>
 
               <div>
@@ -1426,43 +1693,123 @@ export const AdminStudioModal: React.FC<AdminStudioModalProps> = ({
                   className="w-full p-3.5 rounded-xl bg-slate-50 dark:bg-[#0B0F19] border border-slate-200/85 dark:border-white/10 text-sm"
                 />
               </div>
-              <div className="rounded-xl bg-slate-50 dark:bg-[#0B0F19] border border-slate-200/85 dark:border-white/10 p-4 space-y-3">
-                <p className="text-xs font-semibold text-emerald-600 dark:text-emerald-400">
-                  Optional Arabic Translation (العربية - اختياري)
-                </p>
-                <div className="grid sm:grid-cols-2 gap-3">
-                  <div>
-                    <label className="block text-[11px] font-medium mb-1">App Title (Arabic)</label>
-                    <input
-                      dir="rtl"
-                      value={appTitleAr}
-                      onChange={(e) => setAppTitleAr(e.target.value)}
-                      placeholder="اسم التطبيق بالعربية..."
-                      className="w-full h-11 px-3.5 rounded-xl bg-white dark:bg-[#121826] border border-slate-200/85 dark:border-white/10 text-sm"
-                    />
+              <div className="space-y-2.5">
+                <details className="rounded-xl bg-slate-50 dark:bg-[#0B0F19] border border-slate-200/85 dark:border-white/10 p-4">
+                  <summary className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 cursor-pointer select-none">
+                    Optional Arabic Translation (العربية - اختياري)
+                  </summary>
+                  <div className="mt-3 space-y-3">
+                    <div className="grid sm:grid-cols-2 gap-3">
+                      <div>
+                        <label className="block text-[11px] font-medium mb-1">App Title (Arabic)</label>
+                        <input
+                          dir="rtl"
+                          value={appTitleAr}
+                          onChange={(e) => setAppTitleAr(e.target.value)}
+                          placeholder="اسم التطبيق بالعربية..."
+                          className="w-full h-11 px-3.5 rounded-xl bg-white dark:bg-[#121826] border border-slate-200/85 dark:border-white/10 text-sm"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-[11px] font-medium mb-1">Category (Arabic)</label>
+                        <input
+                          dir="rtl"
+                          value={appCategoryAr}
+                          onChange={(e) => setAppCategoryAr(e.target.value)}
+                          placeholder="الأدوات، الإنتاجية..."
+                          className="w-full h-11 px-3.5 rounded-xl bg-white dark:bg-[#121826] border border-slate-200/85 dark:border-white/10 text-sm"
+                        />
+                      </div>
+                    </div>
+                    <div>
+                      <label className="block text-[11px] font-medium mb-1">Description (Arabic)</label>
+                      <textarea
+                        dir="rtl"
+                        rows={2}
+                        value={appDescAr}
+                        onChange={(e) => setAppDescAr(e.target.value)}
+                        placeholder="وصف التطبيق بالعربية..."
+                        className="w-full p-3 rounded-xl bg-white dark:bg-[#121826] border border-slate-200/85 dark:border-white/10 text-sm"
+                      />
+                    </div>
                   </div>
-                  <div>
-                    <label className="block text-[11px] font-medium mb-1">Category (Arabic)</label>
-                    <input
-                      dir="rtl"
-                      value={appCategoryAr}
-                      onChange={(e) => setAppCategoryAr(e.target.value)}
-                      placeholder="الأدوات، الإنتاجية..."
-                      className="w-full h-11 px-3.5 rounded-xl bg-white dark:bg-[#121826] border border-slate-200/85 dark:border-white/10 text-sm"
-                    />
+                </details>
+
+                <details className="rounded-xl bg-slate-50 dark:bg-[#0B0F19] border border-slate-200/85 dark:border-white/10 p-4">
+                  <summary className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 cursor-pointer select-none">
+                    Optional Afaan Oromoo Translation (Dirqama miti)
+                  </summary>
+                  <div className="mt-3 space-y-3">
+                    <div className="grid sm:grid-cols-2 gap-3">
+                      <div>
+                        <label className="block text-[11px] font-medium mb-1">App Title (title_om)</label>
+                        <input
+                          value={appTitleOm}
+                          onChange={(e) => setAppTitleOm(e.target.value)}
+                          placeholder="Maqaa appii..."
+                          className="w-full h-11 px-3.5 rounded-xl bg-white dark:bg-[#121826] border border-slate-200/85 dark:border-white/10 text-sm"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-[11px] font-medium mb-1">Category (Afaan Oromoo)</label>
+                        <input
+                          value={appCategoryOm}
+                          onChange={(e) => setAppCategoryOm(e.target.value)}
+                          placeholder="Meeshaalee, Barnoota..."
+                          className="w-full h-11 px-3.5 rounded-xl bg-white dark:bg-[#121826] border border-slate-200/85 dark:border-white/10 text-sm"
+                        />
+                      </div>
+                    </div>
+                    <div>
+                      <label className="block text-[11px] font-medium mb-1">Description (description_om)</label>
+                      <textarea
+                        rows={2}
+                        value={appDescOm}
+                        onChange={(e) => setAppDescOm(e.target.value)}
+                        placeholder="Ibsa appii Afaan Oromootiin..."
+                        className="w-full p-3 rounded-xl bg-white dark:bg-[#121826] border border-slate-200/85 dark:border-white/10 text-sm"
+                      />
+                    </div>
                   </div>
-                </div>
-                <div>
-                  <label className="block text-[11px] font-medium mb-1">Description (Arabic)</label>
-                  <textarea
-                    dir="rtl"
-                    rows={2}
-                    value={appDescAr}
-                    onChange={(e) => setAppDescAr(e.target.value)}
-                    placeholder="وصف التطبيق بالعربية..."
-                    className="w-full p-3 rounded-xl bg-white dark:bg-[#121826] border border-slate-200/85 dark:border-white/10 text-sm"
-                  />
-                </div>
+                </details>
+
+                <details className="rounded-xl bg-slate-50 dark:bg-[#0B0F19] border border-slate-200/85 dark:border-white/10 p-4">
+                  <summary className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 cursor-pointer select-none">
+                    Optional Tigrinya Translation (ትግርኛ - ኣማራጺ)
+                  </summary>
+                  <div className="mt-3 space-y-3">
+                    <div className="grid sm:grid-cols-2 gap-3">
+                      <div>
+                        <label className="block text-[11px] font-medium mb-1">App Title (title_ti)</label>
+                        <input
+                          value={appTitleTi}
+                          onChange={(e) => setAppTitleTi(e.target.value)}
+                          placeholder="ስም ኣፕ ብትግርኛ..."
+                          className="w-full h-11 px-3.5 rounded-xl bg-white dark:bg-[#121826] border border-slate-200/85 dark:border-white/10 text-sm"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-[11px] font-medium mb-1">Category (Tigrinya)</label>
+                        <input
+                          value={appCategoryTi}
+                          onChange={(e) => setAppCategoryTi(e.target.value)}
+                          placeholder="መሳርሒታት፣ ትምህርቲ..."
+                          className="w-full h-11 px-3.5 rounded-xl bg-white dark:bg-[#121826] border border-slate-200/85 dark:border-white/10 text-sm"
+                        />
+                      </div>
+                    </div>
+                    <div>
+                      <label className="block text-[11px] font-medium mb-1">Description (description_ti)</label>
+                      <textarea
+                        rows={2}
+                        value={appDescTi}
+                        onChange={(e) => setAppDescTi(e.target.value)}
+                        placeholder="መግለጺ ኣፕ ብትግርኛ..."
+                        className="w-full p-3 rounded-xl bg-white dark:bg-[#121826] border border-slate-200/85 dark:border-white/10 text-sm"
+                      />
+                    </div>
+                  </div>
+                </details>
               </div>
               <div className="grid sm:grid-cols-2 gap-4">
                 <div>
@@ -1589,53 +1936,151 @@ export const AdminStudioModal: React.FC<AdminStudioModalProps> = ({
                   className="w-full p-3.5 rounded-xl bg-slate-50 dark:bg-[#0B0F19] border border-slate-200/85 dark:border-white/10 text-sm"
                 />
               </div>
-              <div className="rounded-xl bg-slate-50 dark:bg-[#0B0F19] border border-slate-200/85 dark:border-white/10 p-4 space-y-3">
-                <p className="text-xs font-semibold text-emerald-600 dark:text-emerald-400">
-                  Optional Arabic Translation (العربية - اختياري)
-                </p>
-                <div className="grid sm:grid-cols-3 gap-3">
-                  <div>
-                    <label className="block text-[11px] font-medium mb-1">Book Title (Arabic)</label>
-                    <input
-                      dir="rtl"
-                      value={bookTitleAr}
-                      onChange={(e) => setBookTitleAr(e.target.value)}
-                      placeholder="عنوان الكتاب بالعربية..."
-                      className="w-full h-11 px-3.5 rounded-xl bg-white dark:bg-[#121826] border border-slate-200/85 dark:border-white/10 text-sm"
-                    />
+              <div className="space-y-2.5">
+                <details className="rounded-xl bg-slate-50 dark:bg-[#0B0F19] border border-slate-200/85 dark:border-white/10 p-4">
+                  <summary className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 cursor-pointer select-none">
+                    Optional Arabic Translation (العربية - اختياري)
+                  </summary>
+                  <div className="mt-3 space-y-3">
+                    <div className="grid sm:grid-cols-3 gap-3">
+                      <div>
+                        <label className="block text-[11px] font-medium mb-1">Book Title (Arabic)</label>
+                        <input
+                          dir="rtl"
+                          value={bookTitleAr}
+                          onChange={(e) => setBookTitleAr(e.target.value)}
+                          placeholder="عنوان الكتاب بالعربية..."
+                          className="w-full h-11 px-3.5 rounded-xl bg-white dark:bg-[#121826] border border-slate-200/85 dark:border-white/10 text-sm"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-[11px] font-medium mb-1">Author (Arabic)</label>
+                        <input
+                          dir="rtl"
+                          value={bookAuthorAr}
+                          onChange={(e) => setBookAuthorAr(e.target.value)}
+                          placeholder="اسم المؤلف بالعربية..."
+                          className="w-full h-11 px-3.5 rounded-xl bg-white dark:bg-[#121826] border border-slate-200/85 dark:border-white/10 text-sm"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-[11px] font-medium mb-1">Category (Arabic)</label>
+                        <input
+                          dir="rtl"
+                          value={bookCategoryAr}
+                          onChange={(e) => setBookCategoryAr(e.target.value)}
+                          placeholder="التعليم، البرمجة..."
+                          className="w-full h-11 px-3.5 rounded-xl bg-white dark:bg-[#121826] border border-slate-200/85 dark:border-white/10 text-sm"
+                        />
+                      </div>
+                    </div>
+                    <div>
+                      <label className="block text-[11px] font-medium mb-1">Description (Arabic)</label>
+                      <textarea
+                        dir="rtl"
+                        rows={2}
+                        value={bookDescAr}
+                        onChange={(e) => setBookDescAr(e.target.value)}
+                        placeholder="وصف الكتاب بالعربية..."
+                        className="w-full p-3 rounded-xl bg-white dark:bg-[#121826] border border-slate-200/85 dark:border-white/10 text-sm"
+                      />
+                    </div>
                   </div>
-                  <div>
-                    <label className="block text-[11px] font-medium mb-1">Author (Arabic)</label>
-                    <input
-                      dir="rtl"
-                      value={bookAuthorAr}
-                      onChange={(e) => setBookAuthorAr(e.target.value)}
-                      placeholder="اسم المؤلف بالعربية..."
-                      className="w-full h-11 px-3.5 rounded-xl bg-white dark:bg-[#121826] border border-slate-200/85 dark:border-white/10 text-sm"
-                    />
+                </details>
+
+                <details className="rounded-xl bg-slate-50 dark:bg-[#0B0F19] border border-slate-200/85 dark:border-white/10 p-4">
+                  <summary className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 cursor-pointer select-none">
+                    Optional Afaan Oromoo Translation (Dirqama miti)
+                  </summary>
+                  <div className="mt-3 space-y-3">
+                    <div className="grid sm:grid-cols-3 gap-3">
+                      <div>
+                        <label className="block text-[11px] font-medium mb-1">Book Title (title_om)</label>
+                        <input
+                          value={bookTitleOm}
+                          onChange={(e) => setBookTitleOm(e.target.value)}
+                          placeholder="Mata duree kitaabaa..."
+                          className="w-full h-11 px-3.5 rounded-xl bg-white dark:bg-[#121826] border border-slate-200/85 dark:border-white/10 text-sm"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-[11px] font-medium mb-1">Author (Afaan Oromoo)</label>
+                        <input
+                          value={bookAuthorOm}
+                          onChange={(e) => setBookAuthorOm(e.target.value)}
+                          placeholder="Barreessaa..."
+                          className="w-full h-11 px-3.5 rounded-xl bg-white dark:bg-[#121826] border border-slate-200/85 dark:border-white/10 text-sm"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-[11px] font-medium mb-1">Category (Afaan Oromoo)</label>
+                        <input
+                          value={bookCategoryOm}
+                          onChange={(e) => setBookCategoryOm(e.target.value)}
+                          placeholder="Barnoota, Saayinsii..."
+                          className="w-full h-11 px-3.5 rounded-xl bg-white dark:bg-[#121826] border border-slate-200/85 dark:border-white/10 text-sm"
+                        />
+                      </div>
+                    </div>
+                    <div>
+                      <label className="block text-[11px] font-medium mb-1">Description (description_om)</label>
+                      <textarea
+                        rows={2}
+                        value={bookDescOm}
+                        onChange={(e) => setBookDescOm(e.target.value)}
+                        placeholder="Ibsa kitaabaa Afaan Oromootiin..."
+                        className="w-full p-3 rounded-xl bg-white dark:bg-[#121826] border border-slate-200/85 dark:border-white/10 text-sm"
+                      />
+                    </div>
                   </div>
-                  <div>
-                    <label className="block text-[11px] font-medium mb-1">Category (Arabic)</label>
-                    <input
-                      dir="rtl"
-                      value={bookCategoryAr}
-                      onChange={(e) => setBookCategoryAr(e.target.value)}
-                      placeholder="التعليم، البرمجة..."
-                      className="w-full h-11 px-3.5 rounded-xl bg-white dark:bg-[#121826] border border-slate-200/85 dark:border-white/10 text-sm"
-                    />
+                </details>
+
+                <details className="rounded-xl bg-slate-50 dark:bg-[#0B0F19] border border-slate-200/85 dark:border-white/10 p-4">
+                  <summary className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 cursor-pointer select-none">
+                    Optional Tigrinya Translation (ትግርኛ - ኣማራጺ)
+                  </summary>
+                  <div className="mt-3 space-y-3">
+                    <div className="grid sm:grid-cols-3 gap-3">
+                      <div>
+                        <label className="block text-[11px] font-medium mb-1">Book Title (title_ti)</label>
+                        <input
+                          value={bookTitleTi}
+                          onChange={(e) => setBookTitleTi(e.target.value)}
+                          placeholder="ኣርእስቲ መጽሓፍ ብትግርኛ..."
+                          className="w-full h-11 px-3.5 rounded-xl bg-white dark:bg-[#121826] border border-slate-200/85 dark:border-white/10 text-sm"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-[11px] font-medium mb-1">Author (Tigrinya)</label>
+                        <input
+                          value={bookAuthorTi}
+                          onChange={(e) => setBookAuthorTi(e.target.value)}
+                          placeholder="ደራሲ..."
+                          className="w-full h-11 px-3.5 rounded-xl bg-white dark:bg-[#121826] border border-slate-200/85 dark:border-white/10 text-sm"
+                        />
+                      </div>
+                      <div>
+                        <label className="block text-[11px] font-medium mb-1">Category (Tigrinya)</label>
+                        <input
+                          value={bookCategoryTi}
+                          onChange={(e) => setBookCategoryTi(e.target.value)}
+                          placeholder="ትምህርቲ፣ ፕሮግራሚንግ..."
+                          className="w-full h-11 px-3.5 rounded-xl bg-white dark:bg-[#121826] border border-slate-200/85 dark:border-white/10 text-sm"
+                        />
+                      </div>
+                    </div>
+                    <div>
+                      <label className="block text-[11px] font-medium mb-1">Description (description_ti)</label>
+                      <textarea
+                        rows={2}
+                        value={bookDescTi}
+                        onChange={(e) => setBookDescTi(e.target.value)}
+                        placeholder="መግለጺ መጽሓፍ ብትግርኛ..."
+                        className="w-full p-3 rounded-xl bg-white dark:bg-[#121826] border border-slate-200/85 dark:border-white/10 text-sm"
+                      />
+                    </div>
                   </div>
-                </div>
-                <div>
-                  <label className="block text-[11px] font-medium mb-1">Description (Arabic)</label>
-                  <textarea
-                    dir="rtl"
-                    rows={2}
-                    value={bookDescAr}
-                    onChange={(e) => setBookDescAr(e.target.value)}
-                    placeholder="وصف الكتاب بالعربية..."
-                    className="w-full p-3 rounded-xl bg-white dark:bg-[#121826] border border-slate-200/85 dark:border-white/10 text-sm"
-                  />
-                </div>
+                </details>
               </div>
               <div className="grid sm:grid-cols-2 gap-4">
                 <div>
@@ -2218,13 +2663,143 @@ export const AdminStudioModal: React.FC<AdminStudioModalProps> = ({
           {tab === AdminStudioTab.Ads && (
             <div className="space-y-6">
               <div className="rounded-2xl bg-white dark:bg-[#121826] border border-slate-200/85 dark:border-white/10 p-5">
-                <h3 className="font-display font-bold text-base sm:text-lg text-slate-900 dark:text-slate-100">
-                  {t.adManagerTitle}
-                </h3>
-                <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">
-                  {t.adManagerSubtitle}
-                </p>
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div>
+                    <h3 className="font-display font-bold text-base sm:text-lg text-slate-900 dark:text-slate-100">
+                      {t.adManagerTitle}
+                    </h3>
+                    <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">
+                      {t.adManagerSubtitle}
+                    </p>
+                  </div>
+                  {isWebView && (
+                    <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-700 dark:text-amber-400 text-xs font-medium">
+                      {t.webViewDetectedBadge}
+                    </span>
+                  )}
+                </div>
               </div>
+
+              {/* Master Google AdSense / AdMob Strict Policy Mode Toggle */}
+              <div className="rounded-2xl bg-white dark:bg-[#121826] border border-emerald-500/30 dark:border-emerald-500/30 p-5 sm:p-6 space-y-4 shadow-sm">
+                <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+                  <div className="flex items-start gap-3.5">
+                    <span className="w-10 h-10 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 flex items-center justify-center shrink-0">
+                      <ShieldCheck className="w-5 h-5" />
+                    </span>
+                    <div className="space-y-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <h4 className="font-display font-bold text-base text-slate-900 dark:text-slate-100">
+                          {t.strictPolicyModeTitle}
+                        </h4>
+                        <span
+                          className={`inline-flex items-center text-[11px] font-semibold px-2.5 py-0.5 rounded-full ${
+                            adPolicy.strictMode
+                              ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30'
+                              : 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30'
+                          }`}
+                        >
+                          {adPolicy.strictMode
+                            ? t.strictPolicyBadgeActive
+                            : t.strictPolicyBadgeDisabled}
+                        </span>
+                      </div>
+                      <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed max-w-2xl">
+                        {t.strictPolicyModeSubtitle}
+                      </p>
+                    </div>
+                  </div>
+
+                  <label className="inline-flex items-center gap-2.5 min-h-[44px] px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-white/[0.04] border border-slate-200/85 dark:border-white/10 cursor-pointer select-none shrink-0 self-start">
+                    <input
+                      type="checkbox"
+                      checked={adPolicy.strictMode}
+                      disabled={savingPolicy}
+                      onChange={(e) => handleToggleStrictMode(e.target.checked)}
+                      className="w-4 h-4 accent-emerald-600 rounded cursor-pointer"
+                    />
+                    <span className="text-xs font-semibold text-slate-800 dark:text-slate-200">
+                      {adPolicy.strictMode ? 'Enabled' : 'Disabled'}
+                    </span>
+                  </label>
+                </div>
+
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5 pt-2 border-t border-slate-100 dark:border-white/5 text-[11px] text-slate-500 dark:text-slate-400">
+                  <div className="flex items-center gap-1.5">
+                    <span className="w-2 h-2 rounded-full bg-emerald-500" />
+                    <span>Video downloader suppressed</span>
+                  </div>
+                  <div className="flex items-center gap-1.5">
+                    <span className="w-2 h-2 rounded-full bg-emerald-500" />
+                    <span>Countdown timers bypassed</span>
+                  </div>
+                  <div className="flex items-center gap-1.5">
+                    <span className="w-2 h-2 rounded-full bg-emerald-500" />
+                    <span>24px margin + label enforced</span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Google AdSense Authorized Digital Sellers (ads.txt) Configuration */}
+              <form
+                onSubmit={handleSaveAdsTxt}
+                className="rounded-2xl bg-white dark:bg-[#121826] border border-slate-200/85 dark:border-white/10 p-5 sm:p-6 space-y-4"
+              >
+                <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                  <div className="flex items-start gap-3.5">
+                    <span className="w-10 h-10 rounded-xl bg-sky-500/10 text-sky-600 dark:text-sky-400 border border-sky-500/20 flex items-center justify-center shrink-0">
+                      <FileText className="w-5 h-5" />
+                    </span>
+                    <div className="space-y-0.5">
+                      <h4 className="font-display font-semibold text-base text-slate-900 dark:text-slate-100">
+                        {t.adsTxtTitle}
+                      </h4>
+                      <p className="text-xs text-slate-500 dark:text-slate-400 max-w-xl">
+                        {t.adsTxtSubtitle}
+                      </p>
+                    </div>
+                  </div>
+
+                  <a
+                    href="/ads.txt"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 min-h-[36px] px-3 rounded-lg text-xs font-mono font-medium text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/10 transition-colors shrink-0"
+                  >
+                    <ExternalLink className="w-3.5 h-3.5" />
+                    /ads.txt
+                  </a>
+                </div>
+
+                <div>
+                  <textarea
+                    rows={4}
+                    value={adsTxtDraft}
+                    onChange={(e) => setAdsTxtDraft(e.target.value)}
+                    placeholder={t.adsTxtPlaceholder}
+                    className="w-full p-3.5 rounded-xl bg-slate-50 dark:bg-[#0B0F19] border border-slate-200/85 dark:border-white/10 text-xs font-mono text-slate-800 dark:text-slate-200 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/30"
+                  />
+                </div>
+
+                <div className="flex items-center justify-between gap-3 pt-1">
+                  <button
+                    type="button"
+                    onClick={() => setAdsTxtDraft(DEFAULT_ADS_TXT_CONTENT)}
+                    className="text-xs text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 underline cursor-pointer"
+                  >
+                    Reset to default template
+                  </button>
+
+                  <button
+                    type="submit"
+                    disabled={savingAdsTxt}
+                    className="min-h-[44px] px-5 rounded-xl bg-emerald-600 hover:bg-emerald-500 disabled:opacity-60 text-white text-xs sm:text-sm font-semibold cursor-pointer whitespace-nowrap inline-flex items-center gap-2"
+                  >
+                    {savingAdsTxt && <Loader2 className="w-4 h-4 animate-spin" />}
+                    <span>{t.adsTxtSaveBtn}</span>
+                  </button>
+                </div>
+              </form>
 
               {(
                 [

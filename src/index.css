@@ -30,7 +30,9 @@
     font-family: 'Plus Jakarta Sans', 'Noto Sans Ethiopic', -apple-system, BlinkMacSystemFont, sans-serif;
   }
 
-  html[lang="am"] body {
+  html[lang="am"] body,
+  html[lang="ti"] body {
+    font-family: 'Noto Sans Ethiopic', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
     line-height: 1.65;
   }
 
@@ -38,12 +40,20 @@
   html[lang="am"] h2,
   html[lang="am"] h3,
   html[lang="am"] h4,
-  html[lang="am"] .font-display {
+  html[lang="am"] .font-display,
+  html[lang="ti"] h1,
+  html[lang="ti"] h2,
+  html[lang="ti"] h3,
+  html[lang="ti"] h4,
+  html[lang="ti"] .font-display {
+    font-family: 'Noto Sans Ethiopic', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
     line-height: 1.38;
   }
 
   html[lang="am"] button,
-  html[lang="am"] nav span {
+  html[lang="am"] nav span,
+  html[lang="ti"] button,
+  html[lang="ti"] nav span {
     line-height: 1.35;
   }
 

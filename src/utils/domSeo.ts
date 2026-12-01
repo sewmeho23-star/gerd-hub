@@ -1,4 +1,5 @@
 import { SeoPayload } from '../types';
+import { formatJsonLdGraph, TARGETED_HREFLANG_CODES } from './seo';
 
 function upsertMeta(attr: 'name' | 'property', key: string, content: string): void {
   let el = document.head.querySelector(`meta[${attr}="${key}"]`) as HTMLMetaElement | null;
@@ -41,10 +42,9 @@ function upsertJsonLd(schemas: Array<Record<string, unknown>>): void {
     script.type = 'application/ld+json';
     document.head.appendChild(script);
   }
-  script.textContent = JSON.stringify(schemas).replace(/</g, '\\u003c');
+  const graph = formatJsonLdGraph(schemas);
+  script.textContent = JSON.stringify(graph).replace(/</g, '\\u003c');
 }
-
-const SEO_HREFLANG_LANGUAGES = ['en', 'am', 'ar', 'om', 'ti'] as const;
 
 const OG_LOCALE_BY_LANG: Record<string, string> = {
   en: 'en_US',
@@ -96,10 +96,9 @@ export function applyDocumentSeo(seo: SeoPayload): void {
   upsertMeta('property', 'og:locale', ogLocale);
   syncOgLocaleAlternates(ogLocale);
 
-  for (const langCode of SEO_HREFLANG_LANGUAGES) {
+  for (const langCode of TARGETED_HREFLANG_CODES) {
     upsertHreflang(langCode, seo.canonicalUrl);
   }
-  upsertHreflang('x-default', seo.canonicalUrl);
 
   upsertMeta('name', 'twitter:card', 'summary_large_image');
   upsertMeta('name', 'twitter:title', seo.title);

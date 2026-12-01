@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <url>
+    <loc>https://gerdhub.app/</loc>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://gerdhub.app/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://gerdhub.app/" />
+    <xhtml:link rel="alternate" hreflang="am-ET" href="https://gerdhub.app/" />
+    <xhtml:link rel="alternate" hreflang="am" href="https://gerdhub.app/" />
+    <xhtml:link rel="alternate" hreflang="om-ET" href="https://gerdhub.app/" />
+    <xhtml:link rel="alternate" hreflang="om" href="https://gerdhub.app/" />
+    <xhtml:link rel="alternate" hreflang="ti-ET" href="https://gerdhub.app/" />
+    <xhtml:link rel="alternate" hreflang="ti" href="https://gerdhub.app/" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://gerdhub.app/" />
+    <lastmod>2026-11-29</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>1.0</priority>
+  </url>
+  <url>
+    <loc>https://gerdhub.app/blog</loc>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://gerdhub.app/blog" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://gerdhub.app/blog" />
+    <xhtml:link rel="alternate" hreflang="am-ET" href="https://gerdhub.app/blog" />
+    <xhtml:link rel="alternate" hreflang="am" href="https://gerdhub.app/blog" />
+    <xhtml:link rel="alternate" hreflang="om-ET" href="https://gerdhub.app/blog" />
+    <xhtml:link rel="alternate" hreflang="om" href="https://gerdhub.app/blog" />
+    <xhtml:link rel="alternate" hreflang="ti-ET" href="https://gerdhub.app/blog" />
+    <xhtml:link rel="alternate" hreflang="ti" href="https://gerdhub.app/blog" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://gerdhub.app/blog" />
+    <lastmod>2026-11-29</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://gerdhub.app/apps</loc>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://gerdhub.app/apps" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://gerdhub.app/apps" />
+    <xhtml:link rel="alternate" hreflang="am-ET" href="https://gerdhub.app/apps" />
+    <xhtml:link rel="alternate" hreflang="am" href="https://gerdhub.app/apps" />
+    <xhtml:link rel="alternate" hreflang="om-ET" href="https://gerdhub.app/apps" />
+    <xhtml:link rel="alternate" hreflang="om" href="https://gerdhub.app/apps" />
+    <xhtml:link rel="alternate" hreflang="ti-ET" href="https://gerdhub.app/apps" />
+    <xhtml:link rel="alternate" hreflang="ti" href="https://gerdhub.app/apps" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://gerdhub.app/apps" />
+    <lastmod>2026-11-29</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://gerdhub.app/books</loc>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://gerdhub.app/books" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://gerdhub.app/books" />
+    <xhtml:link rel="alternate" hreflang="am-ET" href="https://gerdhub.app/books" />
+    <xhtml:link rel="alternate" hreflang="am" href="https://gerdhub.app/books" />
+    <xhtml:link rel="alternate" hreflang="om-ET" href="https://gerdhub.app/books" />
+    <xhtml:link rel="alternate" hreflang="om" href="https://gerdhub.app/books" />
+    <xhtml:link rel="alternate" hreflang="ti-ET" href="https://gerdhub.app/books" />
+    <xhtml:link rel="alternate" hreflang="ti" href="https://gerdhub.app/books" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://gerdhub.app/books" />
+    <lastmod>2026-11-29</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://gerdhub.app/consulting</loc>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://gerdhub.app/consulting" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://gerdhub.app/consulting" />
+    <xhtml:link rel="alternate" hreflang="am-ET" href="https://gerdhub.app/consulting" />
+    <xhtml:link rel="alternate" hreflang="am" href="https://gerdhub.app/consulting" />
+    <xhtml:link rel="alternate" hreflang="om-ET" href="https://gerdhub.app/consulting" />
+    <xhtml:link rel="alternate" hreflang="om" href="https://gerdhub.app/consulting" />
+    <xhtml:link rel="alternate" hreflang="ti-ET" href="https://gerdhub.app/consulting" />
+    <xhtml:link rel="alternate" hreflang="ti" href="https://gerdhub.app/consulting" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://gerdhub.app/consulting" />
+    <lastmod>2026-11-29</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://gerdhub.app/about</loc>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://gerdhub.app/about" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://gerdhub.app/about" />
+    <xhtml:link rel="alternate" hreflang="am-ET" href="https://gerdhub.app/about" />
+    <xhtml:link rel="alternate" hreflang="am" href="https://gerdhub.app/about" />
+    <xhtml:link rel="alternate" hreflang="om-ET" href="https://gerdhub.app/about" />
+    <xhtml:link rel="alternate" hreflang="om" href="https://gerdhub.app/about" />
+    <xhtml:link rel="alternate" hreflang="ti-ET" href="https://gerdhub.app/about" />
+    <xhtml:link rel="alternate" hreflang="ti" href="https://gerdhub.app/about" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://gerdhub.app/about" />
+    <lastmod>2026-11-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://gerdhub.app/privacy-policy</loc>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://gerdhub.app/privacy-policy" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://gerdhub.app/privacy-policy" />
+    <xhtml:link rel="alternate" hreflang="am-ET" href="https://gerdhub.app/privacy-policy" />
+    <xhtml:link rel="alternate" hreflang="am" href="https://gerdhub.app/privacy-policy" />
+    <xhtml:link rel="alternate" hreflang="om-ET" href="https://gerdhub.app/privacy-policy" />
+    <xhtml:link rel="alternate" hreflang="om" href="https://gerdhub.app/privacy-policy" />
+    <xhtml:link rel="alternate" hreflang="ti-ET" href="https://gerdhub.app/privacy-policy" />
+    <xhtml:link rel="alternate" hreflang="ti" href="https://gerdhub.app/privacy-policy" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://gerdhub.app/privacy-policy" />
+    <lastmod>2026-11-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.4</priority>
+  </url>
+  <url>
+    <loc>https://gerdhub.app/terms-of-service</loc>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://gerdhub.app/terms-of-service" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://gerdhub.app/terms-of-service" />
+    <xhtml:link rel="alternate" hreflang="am-ET" href="https://gerdhub.app/terms-of-service" />
+    <xhtml:link rel="alternate" hreflang="am" href="https://gerdhub.app/terms-of-service" />
+    <xhtml:link rel="alternate" hreflang="om-ET" href="https://gerdhub.app/terms-of-service" />
+    <xhtml:link rel="alternate" hreflang="om" href="https://gerdhub.app/terms-of-service" />
+    <xhtml:link rel="alternate" hreflang="ti-ET" href="https://gerdhub.app/terms-of-service" />
+    <xhtml:link rel="alternate" hreflang="ti" href="https://gerdhub.app/terms-of-service" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://gerdhub.app/terms-of-service" />
+    <lastmod>2026-11-23</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.4</priority>
+  </url>
+</urlset>

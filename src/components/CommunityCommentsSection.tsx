@@ -82,7 +82,9 @@ export const CommunityCommentsSection: React.FC<CommunityCommentsSectionProps> =
           lang,
           'Comment posted successfully!',
           'አስተያየትዎ ተልኳል! እናመሰግናለን።',
-          'تم نشر تعليقك بنجاح! شكراً لك.'
+          'تم نشر تعليقك بنجاح! شكراً لك.',
+          'Yaadni keessan milkaa’inaan maxxanfameera! Galatoomaa.',
+          'ርኢቶኹም ብዓወት ተለጢፉ! የቐንየልና።'
         ),
         'success'
       );
@@ -92,7 +94,9 @@ export const CommunityCommentsSection: React.FC<CommunityCommentsSectionProps> =
           lang,
           'Failed to post comment',
           'አስተያየቱን መላክ አልተቻለም',
-          'تعذر إرسال التعليق'
+          'تعذر إرسال التعليق',
+          'Yaada erguun hin milkoofne',
+          'ርኢቶ ምልኣኽ ኣይተኻእለን'
         ),
         'error'
       );
@@ -119,14 +123,21 @@ export const CommunityCommentsSection: React.FC<CommunityCommentsSectionProps> =
       await deleteResourceComment(cId);
       setComments((prev) => prev.filter((c) => c.id !== cId));
       onToast(
-        pickLangText(lang, 'Comment deleted', 'አስተያየቱ ተሰርዟል', 'تم حذف التعليق'),
+        pickLangText(lang, 'Comment deleted', 'አስተያየቱ ተሰርዟል', 'تم حذف التعليق', 'Yaadni haqameera', 'ርኢቶ ተሰሪዙ'),
         'info'
       );
     } catch (err) {
       onToast(
         err instanceof Error
           ? err.message
-          : pickLangText(lang, 'Unable to delete comment', 'አስተያየቱን መሰረዝ አልተቻለም', 'تعذر حذف التعليق'),
+          : pickLangText(
+              lang,
+              'Unable to delete comment',
+              'አስተያየቱን መሰረዝ አልተቻለም',
+              'تعذر حذف التعليق',
+              'Yaada haquun hin danda’amne',
+              'ርኢቶ ምስራዝ ኣይተኻእለን'
+            ),
         'error'
       );
     }
@@ -149,7 +160,9 @@ export const CommunityCommentsSection: React.FC<CommunityCommentsSectionProps> =
                 lang,
                 'Community Discussion & Q&A',
                 'የማህበረሰብ አስተያየት እና ጥያቄዎች',
-                'مناقشات المجتمع والأسئلة والأجوبة'
+                'مناقشات المجتمع والأسئلة والأجوبة',
+                'Marii Hawaasaa fi Gaaffii fi Deebii',
+                'ዘተ ማሕበረሰብን ሕቶን መልስን'
               )}
             </h3>
             <span className="font-mono text-xs font-semibold px-2 py-0.5 rounded-full bg-slate-100 dark:bg-white/[0.08] text-slate-700 dark:text-slate-300">
@@ -161,7 +174,9 @@ export const CommunityCommentsSection: React.FC<CommunityCommentsSectionProps> =
               lang,
               'Ask questions, share recommendations, or review this resource with the community',
               'ጥያቄዎን ይጠይቁ፣ አስተያየትዎን ያጋሩ ወይም ሌሎች ተጠቃሚዎችን ያግዙ',
-              'اطرح أسئلتك، شارك توصياتك، أو قيّم هذا المحتوى مع المجتمع'
+              'اطرح أسئلتك، شارك توصياتك، أو قيّم هذا المحتوى مع المجتمع',
+              'Gaaffii gaafadhaa, yaada qoodaa ykn qabeenya kana hawaasa waliin madaalaa',
+              'ሕቶታት ሕተቱ፣ ሓሳባትኩም ኣካፍሉ ወይ ነዚ ትሕዝቶ ምስ ማሕበረሰብ ገምግሙ'
             )}
           </p>
         </div>
@@ -174,12 +189,14 @@ export const CommunityCommentsSection: React.FC<CommunityCommentsSectionProps> =
           <MessageCircle className="w-3.5 h-3.5" />
           <span>
             {showForm
-              ? pickLangText(lang, 'Close', 'ዝጋ', 'إغلاق')
+              ? pickLangText(lang, 'Close', 'ዝጋ', 'إغلاق', 'Cufi', 'ዕጾ')
               : pickLangText(
                   lang,
                   'Leave Comment / Question',
                   'አስተያየት ይጻፉ',
-                  'أضف تعليقاً أو سؤالاً'
+                  'أضف تعليقاً أو سؤالاً',
+                  'Yaada / Gaaffii Barreessi',
+                  'ርኢቶ / ሕቶ ጽሓፍ'
                 )}
           </span>
         </button>
@@ -196,14 +213,16 @@ export const CommunityCommentsSection: React.FC<CommunityCommentsSectionProps> =
               lang,
               'Write a comment or question',
               'አዲስ አስተያየት ይጻፉ',
-              'اكتب تعليقاً أو سؤالاً'
+              'اكتب تعليقاً أو سؤالاً',
+              'Yaada ykn gaaffii barreessi',
+              'ርኢቶ ወይ ሕቶ ጽሓፍ'
             )}
           </h4>
 
           <div className="grid sm:grid-cols-2 gap-3">
             <div>
               <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
-                {pickLangText(lang, 'Your Name', 'ስምዎ', 'الاسم')}
+                {pickLangText(lang, 'Your Name', 'ስምዎ', 'الاسم', 'Maqaa Keessan', 'ስምኩም')}
               </label>
               <input
                 type="text"
@@ -214,7 +233,9 @@ export const CommunityCommentsSection: React.FC<CommunityCommentsSectionProps> =
                   lang,
                   'e.g. Yonas or Anonymous',
                   'ምሳሌ፦ ዮናስ',
-                  'مثال: يونس أو مجهول'
+                  'مثال: يونس أو مجهول',
+                  'Fakkeenya: Tolasaa ykn Maqaa Malee',
+                  'ንኣብነት፡ ዮናስ ወይ ስም ዘይብሉ'
                 )}
                 className="w-full h-10 px-3 rounded-xl bg-white dark:bg-[#121826] border border-slate-200/85 dark:border-white/10 text-xs text-slate-900 dark:text-slate-100 focus:outline-none focus:border-emerald-500"
               />
@@ -225,7 +246,9 @@ export const CommunityCommentsSection: React.FC<CommunityCommentsSectionProps> =
                   lang,
                   'Telegram Handle (Optional)',
                   'የቴሌግራም አድራሻ (አማራጭ)',
-                  'معرّف تيليجرام (اختياري)'
+                  'معرّف تيليجرام (اختياري)',
+                  'Teessoo Telegram (Dirqama miti)',
+                  'ኣድራሻ ቴሌግራም (ኣማራጺ)'
                 )}
               </label>
               <input
@@ -241,7 +264,15 @@ export const CommunityCommentsSection: React.FC<CommunityCommentsSectionProps> =
 
           <div>
             <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
-              {pickLangText(lang, 'Comment or Question', 'አስተያየት ወይም ጥያቄ', 'التعليق أو السؤال')} *
+              {pickLangText(
+                lang,
+                'Comment or Question',
+                'አስተያየት ወይም ጥያቄ',
+                'التعليق أو السؤال',
+                'Yaada ykn Gaaffii',
+                'ርኢቶ ወይ ሕቶ'
+              )}{' '}
+              *
             </label>
             <textarea
               required
@@ -253,7 +284,9 @@ export const CommunityCommentsSection: React.FC<CommunityCommentsSectionProps> =
                 lang,
                 'Share your feedback, report an issue, or ask a question about this resource...',
                 'ስለዚህ አፕ፣ መጽሐፍ ወይም ጽሁፍ ምን ሀሳብ አለዎት?...',
-                'شارك برأيك، أو أبلغ عن مشكلة، أو اطرح سؤالاً حول هذا المحتوى...'
+                'شارك برأيك، أو أبلغ عن مشكلة، أو اطرح سؤالاً حول هذا المحتوى...',
+                'Yaada keessan qoodaa, rakkoo gabaasaa ykn waa’ee qabeenya kanaa gaafadhaa...',
+                'ርኢቶኹም ኣካፍሉ፣ ጸገም ሓብሩ ወይ ብዛዕባ እዚ ትሕዝቶ ሕተቱ...'
               )}
               className="w-full p-3 rounded-xl bg-white dark:bg-[#121826] border border-slate-200/85 dark:border-white/10 text-xs text-slate-900 dark:text-slate-100 focus:outline-none focus:border-emerald-500 leading-relaxed"
             />
@@ -265,7 +298,7 @@ export const CommunityCommentsSection: React.FC<CommunityCommentsSectionProps> =
               onClick={() => setShowForm(false)}
               className="min-h-[40px] px-3.5 rounded-xl border border-slate-200/85 dark:border-white/10 text-xs font-medium hover:bg-slate-100 dark:hover:bg-white/[0.06] cursor-pointer"
             >
-              {pickLangText(lang, 'Cancel', 'ይቅር', 'إلغاء')}
+              {pickLangText(lang, 'Cancel', 'ይቅር', 'إلغاء', 'Haqi', 'ስረዝ')}
             </button>
             <button
               type="submit"
@@ -275,12 +308,16 @@ export const CommunityCommentsSection: React.FC<CommunityCommentsSectionProps> =
               {submitting ? (
                 <>
                   <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                  <span>{pickLangText(lang, 'Posting...', 'በመላክ ላይ...', 'جارٍ النشر...')}</span>
+                  <span>
+                    {pickLangText(lang, 'Posting...', 'በመላክ ላይ...', 'جارٍ النشر...', 'Maxxansamaa jira...', 'ይልጠፍ ኣሎ...')}
+                  </span>
                 </>
               ) : (
                 <>
                   <Send className="w-3.5 h-3.5" />
-                  <span>{pickLangText(lang, 'Post Comment', 'አስተያየት ላክ', 'إرسال التعليق')}</span>
+                  <span>
+                    {pickLangText(lang, 'Post Comment', 'አስተያየት ላክ', 'إرسال التعليق', 'Yaada Ergi', 'ርኢቶ ስደድ')}
+                  </span>
                 </>
               )}
             </button>
@@ -291,19 +328,28 @@ export const CommunityCommentsSection: React.FC<CommunityCommentsSectionProps> =
       {/* Comments List */}
       {loading ? (
         <div className="py-8 text-center text-xs text-slate-500">
-          {pickLangText(lang, 'Loading community comments...', 'አስተያየቶች በመጫን ላይ...', 'جارٍ تحميل التعليقات...')}
+          {pickLangText(
+            lang,
+            'Loading community comments...',
+            'አስተያየቶች በመጫን ላይ...',
+            'جارٍ تحميل التعليقات...',
+            'Yaadawwan hawaasaa fe’amaa jiru...',
+            'ርኢቶታት ማሕበረሰብ ይጽዓን ኣሎ...'
+          )}
         </div>
       ) : comments.length === 0 ? (
         <div className="rounded-2xl bg-slate-50 dark:bg-[#0B0F19] border border-slate-200/80 dark:border-white/10 p-6 text-center space-y-2">
           <p className="font-display font-semibold text-sm text-slate-800 dark:text-slate-200">
-            {pickLangText(lang, 'No comments yet', 'እስካሁን ምንም አስተያየት የለም', 'لا توجد تعليقات بعد')}
+            {pickLangText(lang, 'No comments yet', 'እስካሁን ምንም አስተያየት የለም', 'لا توجد تعليقات بعد', 'Ammatti yaadni hin jiru', 'ክሳብ ሕጂ ርኢቶ የለን')}
           </p>
           <p className="text-xs text-slate-500 dark:text-slate-400">
             {pickLangText(
               lang,
               'Be the first to share your thoughts or ask a question!',
               'ስለዚህ ይዘት የመጀመሪያውን ጥያቄ ወይም አስተያየት ያጋሩ!',
-              'كن أول من يشارك برأيه أو يطرح سؤالاً!'
+              'كن أول من يشارك برأيه أو يطرح سؤالاً!',
+              'Yaada keessan qooduuf ykn gaaffii gaafachuuf isa jalqabaa ta’aa!',
+              'ርኢቶኹም ኣብ ምክፋል ወይ ሕቶ ኣብ ምሕታት ቀዳማይ ኩኑ!'
             )}
           </p>
         </div>

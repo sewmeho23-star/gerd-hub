@@ -12,7 +12,7 @@ export enum FontSizePreference {
   Large = 'large',
 }
 
-export type AppLanguage = 'en' | 'am' | 'ar';
+export type AppLanguage = 'en' | 'am' | 'ar' | 'om' | 'ti';
 
 export enum AdminStudioTab {
   News = 'news',
@@ -80,6 +80,13 @@ export interface AdConfig {
   updated_at: string;
 }
 
+export interface AdPolicySettings {
+  strictMode: boolean;
+  adsTxtContent: string;
+  updated_at?: string;
+}
+
+
 export interface ResolvedMedia {
   originalUrl: string;
   title: string;
@@ -104,15 +111,27 @@ export interface NewsItem {
   id: string;
   slug?: string;
   title: string;
+  title_am?: string;
   title_ar?: string;
+  title_om?: string;
+  title_ti?: string;
   excerpt: string;
+  excerpt_am?: string;
   excerpt_ar?: string;
+  excerpt_om?: string;
+  excerpt_ti?: string;
   content: string;
+  content_am?: string;
   content_ar?: string;
+  content_om?: string;
+  content_ti?: string;
   thumbnail_url: string;
   media_gallery: NewsMediaSlide[];
   category: string;
+  category_am?: string;
   category_ar?: string;
+  category_om?: string;
+  category_ti?: string;
   tags?: string[];
   created_at: string;
 }
@@ -121,16 +140,25 @@ export interface AppItem {
   id: string;
   slug?: string;
   title: string;
+  title_am?: string;
   title_ar?: string;
+  title_om?: string;
+  title_ti?: string;
   developer: string;
   version: string;
   size_mb: number;
   downloads: number;
   category: string;
+  category_am?: string;
   category_ar?: string;
+  category_om?: string;
+  category_ti?: string;
   tags?: string[];
   description: string;
+  description_am?: string;
   description_ar?: string;
+  description_om?: string;
+  description_ti?: string;
   icon_url: string;
   thumbnail_url: string;
   screenshots: string[];
@@ -144,17 +172,29 @@ export interface BookItem {
   id: string;
   slug?: string;
   title: string;
+  title_am?: string;
   title_ar?: string;
+  title_om?: string;
+  title_ti?: string;
   author: string;
+  author_am?: string;
   author_ar?: string;
+  author_om?: string;
+  author_ti?: string;
   description: string;
+  description_am?: string;
   description_ar?: string;
+  description_om?: string;
+  description_ti?: string;
   page_count: number;
   cover_url: string;
   pdf_url: string;
   reads_count: number;
   category?: string;
+  category_am?: string;
   category_ar?: string;
+  category_om?: string;
+  category_ti?: string;
   tags?: string[];
   rating_avg?: number;
   rating_count?: number;
@@ -241,17 +281,25 @@ export interface ConsultingPackage {
   title: string;
   title_am?: string;
   title_ar?: string;
+  title_om?: string;
+  title_ti?: string;
   description: string;
   description_am?: string;
   description_ar?: string;
+  description_om?: string;
+  description_ti?: string;
   duration: string;
   duration_am?: string;
   duration_ar?: string;
+  duration_om?: string;
+  duration_ti?: string;
   price_etb: number;
   price_usd: number;
   benefits: string[];
   benefits_am?: string[];
   benefits_ar?: string[];
+  benefits_om?: string[];
+  benefits_ti?: string[];
   is_popular?: boolean;
   active: boolean;
   sort_order: number;
@@ -264,6 +312,8 @@ export interface ConsultingSettings {
   status_note?: string;
   status_note_am?: string;
   status_note_ar?: string;
+  status_note_om?: string;
+  status_note_ti?: string;
   consultant_name: string;
   consultant_role?: string;
   telebirr_number: string;
@@ -315,6 +365,8 @@ export interface ConsultingTestimonial {
   client_role: string;
   client_role_am?: string;
   client_role_ar?: string;
+  client_role_om?: string;
+  client_role_ti?: string;
   client_avatar?: string;
   company?: string;
   rating: number;
@@ -323,6 +375,8 @@ export interface ConsultingTestimonial {
   comment: string;
   comment_am?: string;
   comment_ar?: string;
+  comment_om?: string;
+  comment_ti?: string;
   verified: boolean;
   created_at: string;
 }
@@ -359,6 +413,8 @@ export interface SupportSettings {
   monthly_goal_title: string;
   monthly_goal_title_am?: string;
   monthly_goal_title_ar?: string;
+  monthly_goal_title_om?: string;
+  monthly_goal_title_ti?: string;
   monthly_goal_target_etb: number;
   monthly_goal_current_etb: number;
   monthly_goal_percent: number;

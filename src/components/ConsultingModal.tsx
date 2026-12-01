@@ -30,7 +30,7 @@ import {
   Zap,
 } from 'lucide-react';
 import { I18N } from '../i18n';
-import { pickLangText } from '../utils/localize';
+import { getLocalizedConsultingPackage, pickLangText } from '../utils/localize';
 import { CryptoPriceTicker } from './CryptoPriceTicker';
 import {
   fetchConsultingSettings,
@@ -200,17 +200,7 @@ export const ConsultingModal: React.FC<ConsultingModalProps> = ({
 
   if (!isOpen) return null;
 
-  const getLocalizedPkg = (pkg: ConsultingPackage) => ({
-    title: pickLangText(lang, pkg.title, pkg.title_am, pkg.title_ar),
-    description: pickLangText(lang, pkg.description, pkg.description_am, pkg.description_ar),
-    duration: pickLangText(lang, pkg.duration, pkg.duration_am, pkg.duration_ar),
-    benefits:
-      lang === 'ar' && pkg.benefits_ar && pkg.benefits_ar.length > 0
-        ? pkg.benefits_ar
-        : lang === 'am' && pkg.benefits_am && pkg.benefits_am.length > 0
-        ? pkg.benefits_am
-        : pkg.benefits,
-  });
+  const getLocalizedPkg = (pkg: ConsultingPackage) => getLocalizedConsultingPackage(pkg, lang);
 
   const handleSelectPackageForBooking = (pkg: ConsultingPackage) => {
     setSelectedPkgId(pkg.id);
@@ -1086,7 +1076,9 @@ export const ConsultingModal: React.FC<ConsultingModalProps> = ({
                     lang,
                     liveSettings.status_note || '',
                     liveSettings.status_note_am,
-                    liveSettings.status_note_ar
+                    liveSettings.status_note_ar,
+                    liveSettings.status_note_om,
+                    liveSettings.status_note_ti
                   ) && (
                     <p className="text-xs text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
                       <Clock className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
@@ -1095,7 +1087,9 @@ export const ConsultingModal: React.FC<ConsultingModalProps> = ({
                           lang,
                           liveSettings.status_note || '',
                           liveSettings.status_note_am,
-                          liveSettings.status_note_ar
+                          liveSettings.status_note_ar,
+                          liveSettings.status_note_om,
+                          liveSettings.status_note_ti
                         )}
                       </span>
                     </p>
@@ -1228,12 +1222,21 @@ export const ConsultingModal: React.FC<ConsultingModalProps> = ({
                   {/* Testimonial Active Slide */}
                   {(() => {
                     const item = testimonials[testimonialIdx] || testimonials[0];
-                    const comment = pickLangText(lang, item.comment, item.comment_am, item.comment_ar);
+                    const comment = pickLangText(
+                      lang,
+                      item.comment,
+                      item.comment_am,
+                      item.comment_ar,
+                      item.comment_om,
+                      item.comment_ti
+                    );
                     const role = pickLangText(
                       lang,
                       item.client_role,
                       item.client_role_am,
-                      item.client_role_ar
+                      item.client_role_ar,
+                      item.client_role_om,
+                      item.client_role_ti
                     );
 
                     return (

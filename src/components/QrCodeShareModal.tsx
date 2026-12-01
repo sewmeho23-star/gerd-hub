@@ -46,7 +46,9 @@ export const QrCodeShareModal: React.FC<QrCodeShareModalProps> = ({
           lang,
           'Link copied to clipboard!',
           'ሊንኩ ተገልብጧል!',
-          'تم نسخ الرابط إلى الحافظة!'
+          'تم نسخ الرابط إلى الحافظة!',
+          'Liinkiin garagalchameera!',
+          'ሊንክ ተቐዲሑ!'
         ),
         'success'
       );
@@ -60,7 +62,9 @@ export const QrCodeShareModal: React.FC<QrCodeShareModalProps> = ({
           lang,
           'Failed to copy link',
           'ሊንኩን መቅዳት አልተቻለም',
-          'تعذر نسخ الرابط'
+          'تعذر نسخ الرابط',
+          'Liinkii garagalchuun hin milkoofne',
+          'ሊንክ ምቕዳሕ ኣይተኻእለን'
         ),
         'error'
       );
@@ -86,7 +90,9 @@ export const QrCodeShareModal: React.FC<QrCodeShareModalProps> = ({
           lang,
           'QR code image downloaded successfully!',
           'የQR ኮድ ምስል በተሳካ ሁኔታ ወርዷል!',
-          'تم تنزيل صورة رمز QR بنجاح!'
+          'تم تنزيل صورة رمز QR بنجاح!',
+          'Suuraan QR koodii milkaa’inaan buufameera!',
+          'ስእሊ QR ኮድ ብዓወት ወሪዱ!'
         ),
         'success'
       );
@@ -96,7 +102,9 @@ export const QrCodeShareModal: React.FC<QrCodeShareModalProps> = ({
           lang,
           'Failed to download QR code',
           'የQR ኮድ ማውረድ አልተሳካም',
-          'فشل تنزيل رمز QR'
+          'فشل تنزيل رمز QR',
+          'QR koodii buusuun hin milkoofne',
+          'QR ኮድ ምውራድ ኣይተኻእለን'
         ),
         'error'
       );
@@ -126,14 +134,23 @@ export const QrCodeShareModal: React.FC<QrCodeShareModalProps> = ({
                 id="qr-modal-title"
                 className="font-display font-bold text-sm sm:text-base leading-tight"
               >
-                {pickLangText(lang, 'Share via QR Code', 'በQR ኮድ ያጋሩ', 'المشاركة عبر رمز QR')}
+                {pickLangText(
+                  lang,
+                  'Share via QR Code',
+                  'በQR ኮድ ያጋሩ',
+                  'المشاركة عبر رمز QR',
+                  'QR Koodiin Qoodi',
+                  'ብQR ኮድ ኣካፍል'
+                )}
               </h3>
               <p className="text-[11px] text-slate-500 dark:text-slate-400">
                 {pickLangText(
                   lang,
                   'Scan or download for instant sharing',
                   'ለማስቀመጥ ወይም ለመቃኘት',
-                  'امسح الرمز أو نزّله للمشاركة الفورية'
+                  'امسح الرمز أو نزّله للمشاركة الفورية',
+                  'Battalumatti qooduuf iskaan godhaa ykn buufadhaa',
+                  'ንቕልጡፍ ምክፋል ስካን ግበሩ ወይ ኣውርዱ'
                 )}
               </p>
             </div>
@@ -141,7 +158,7 @@ export const QrCodeShareModal: React.FC<QrCodeShareModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            aria-label={pickLangText(lang, 'Close', 'ዝጋ', 'إغلاق')}
+            aria-label={pickLangText(lang, 'Close', 'ዝጋ', 'إغلاق', 'Cufi', 'ዕጾ')}
             className="min-h-[40px] min-w-[40px] rounded-xl hover:bg-slate-100 dark:hover:bg-white/[0.06] flex items-center justify-center cursor-pointer text-slate-500"
           >
             <X className="w-5 h-5" />
@@ -190,8 +207,8 @@ export const QrCodeShareModal: React.FC<QrCodeShareModalProps> = ({
             {copied ? <Check className="w-4 h-4 text-emerald-500" /> : <Copy className="w-4 h-4" />}
             <span>
               {copied
-                ? pickLangText(lang, 'Copied!', 'ተገልብጧል', 'تم النسخ!')
-                : pickLangText(lang, 'Copy Link', 'ሊንክ ቅዳ', 'نسخ الرابط')}
+                ? pickLangText(lang, 'Copied!', 'ተገልብጧል', 'تم النسخ!', 'Garagalchame!', 'ተቐዲሑ!')
+                : pickLangText(lang, 'Copy Link', 'ሊንክ ቅዳ', 'نسخ الرابط', 'Liinkii Garagalchi', 'ሊንክ ቅዳሕ')}
             </span>
           </button>
 
@@ -201,7 +218,9 @@ export const QrCodeShareModal: React.FC<QrCodeShareModalProps> = ({
             className="min-h-[44px] px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs flex items-center justify-center gap-2 cursor-pointer transition-colors shadow-lg shadow-emerald-600/25"
           >
             <Download className="w-4 h-4" />
-            <span>{pickLangText(lang, 'Download QR', 'QR አውርድ', 'تنزيل QR')}</span>
+            <span>
+              {pickLangText(lang, 'Download QR', 'QR አውርድ', 'تنزيل QR', 'QR Buufadhu', 'QR ኣውርድ')}
+            </span>
           </button>
         </div>
       </div>
