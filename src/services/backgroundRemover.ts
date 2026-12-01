@@ -76,6 +76,58 @@ export function classifyBgRemoverError(err: unknown): BgRemoverErrorCode {
   return 'unknown';
 }
 
+const CDN_TRANSFORMERS_URL =
+  'https://cdn.jsdelivr.net/npm/@huggingface/transformers@4.3.2';
+
+export interface TransformersModule {
+  pipeline: typeof import('@huggingface/transformers').pipeline;
+  env: typeof import('@huggingface/transformers').env;
+  RawImage: typeof import('@huggingface/transformers').RawImage;
+}
+
+let loadedTransformers: TransformersModule | null = null;
+
+export async function loadTransformers(): Promise<TransformersModule> {
+  if (loadedTransformers) {
+    return loadedTransformers;
+  }
+
+  // Dynamically load via CDN ESM at runtime in browser.
+  // This avoids bundling onnxruntime-web's 26.8MB WASM file into static site outputs,
+  // which causes Cloudflare Pages' 25 MiB asset limit build error.
+  if (typeof window !== 'undefined') {
+    try {
+      const dynamicImport = new Function('specifier', 'return import(specifier)');
+      const cdnModule = (await dynamicImport(CDN_TRANSFORMERS_URL)) as Record<string, unknown>;
+      const mod = (cdnModule && 'pipeline' in cdnModule ? cdnModule : (cdnModule as { default?: Record<string, unknown> })?.default) as
+        | TransformersModule
+        | undefined;
+      if (mod && typeof mod.pipeline === 'function' && mod.RawImage) {
+        loadedTransformers = mod;
+        return loadedTransformers;
+      }
+    } catch (cdnErr) {
+      console.warn('CDN dynamic import of @huggingface/transformers failed; attempting fallback', cdnErr);
+    }
+
+    try {
+      const dynamicImport = new Function('specifier', 'return import(specifier)');
+      const localModule = (await dynamicImport('@huggingface/transformers')) as Record<string, unknown>;
+      const mod = (localModule && 'pipeline' in localModule ? localModule : (localModule as { default?: Record<string, unknown> })?.default) as
+        | TransformersModule
+        | undefined;
+      if (mod && typeof mod.pipeline === 'function' && mod.RawImage) {
+        loadedTransformers = mod;
+        return loadedTransformers;
+      }
+    } catch (localErr) {
+      console.warn('Fallback dynamic import of @huggingface/transformers failed', localErr);
+    }
+  }
+
+  throw new Error('Unable to initialize client-side AI Transformers engine.');
+}
+
 async function getOrInitSegmenter(
   onProgress: (progress: BgRemoverProgress) => void
 ): Promise<SegmenterFn> {
@@ -86,8 +138,7 @@ async function getOrInitSegmenter(
 
   if (!cachedSegmenterPromise) {
     cachedSegmenterPromise = (async () => {
-      const transformers = await import('@huggingface/transformers');
-      const { pipeline, env } = transformers;
+      const { pipeline, env } = await loadTransformers();
 
       env.allowLocalModels = false;
       env.allowRemoteModels = true;
@@ -210,7 +261,7 @@ export async function removeBackgroundClientSide(
   // Yield a frame so UI renders processing state smoothly on mobile
   await new Promise<void>((resolve) => window.setTimeout(resolve, 16));
 
-  const { RawImage } = await import('@huggingface/transformers');
+  const { RawImage } = await loadTransformers();
   const rawInput = RawImage.fromCanvas(sourceCanvas);
   const output = await segmenter(rawInput);
 
