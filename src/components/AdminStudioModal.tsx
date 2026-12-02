@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   BarChart3,
   Briefcase,
+  CheckCircle2,
   Copy,
   ExternalLink,
   FileQuestion,
@@ -16,6 +17,8 @@ import {
   Send,
   Share2,
   ShieldCheck,
+  SlidersHorizontal,
+  Sparkles,
   Trash2,
   Trophy,
   X,
@@ -72,7 +75,13 @@ import {
   SocialShareRecord,
   SupportSettings,
   SupporterPledge,
+  SiteFeatures,
+  DEFAULT_SITE_FEATURES,
 } from '../types';
+import {
+  getCachedSiteFeatures,
+  saveSiteFeatures,
+} from '../services/siteFeaturesService';
 import {
   isAndroidWebView,
   normalizeAdsTxt,
@@ -83,6 +92,7 @@ import {
 import { formatPublishedDate } from '../utils/formatters';
 import { generatePromoPost, PromoResourceInput } from '../utils/promoPost';
 import { sanitizePlainText, sanitizeRichText, sanitizeUrl } from '../utils/sanitize';
+import { optimizeImageToWebpSub130KB } from '../utils/imageCompressor';
 import { AdminConsultingTab } from './AdminConsultingTab';
 import { AdminSupportTab } from './AdminSupportTab';
 import { SocialShareTab } from './SocialShareTab';
@@ -105,6 +115,8 @@ interface AdminStudioModalProps {
   lang?: AppLanguage;
   adPolicySettings?: AdPolicySettings;
   onUpdateAdPolicySettings?: (settings: AdPolicySettings) => Promise<void>;
+  siteFeatures?: SiteFeatures;
+  onUpdateSiteFeatures?: (features: Partial<SiteFeatures>) => Promise<void>;
 }
 
 export const AdminStudioModal: React.FC<AdminStudioModalProps> = ({
@@ -125,6 +137,8 @@ export const AdminStudioModal: React.FC<AdminStudioModalProps> = ({
   lang = 'en',
   adPolicySettings,
   onUpdateAdPolicySettings,
+  siteFeatures,
+  onUpdateSiteFeatures,
 }) => {
   const t = I18N[lang];
   const [checkingAuth, setCheckingAuth] = useState(true);
@@ -228,6 +242,36 @@ export const AdminStudioModal: React.FC<AdminStudioModalProps> = ({
       onToast(err instanceof Error ? err.message : 'Failed to save ads.txt', 'error');
     } finally {
       setSavingAdsTxt(false);
+    }
+  };
+
+  // Site Feature Visibility Toggles state
+  const [siteFeaturesState, setSiteFeaturesState] = useState<SiteFeatures>(() => {
+    return siteFeatures || getCachedSiteFeatures();
+  });
+
+  useEffect(() => {
+    if (siteFeatures) {
+      setSiteFeaturesState(siteFeatures);
+    }
+  }, [siteFeatures]);
+
+  const handleToggleFeature = async (key: keyof SiteFeatures, newVal: boolean) => {
+    const updated: SiteFeatures = {
+      ...siteFeaturesState,
+      [key]: newVal,
+      updated_at: new Date().toISOString(),
+    };
+    setSiteFeaturesState(updated);
+    try {
+      if (onUpdateSiteFeatures) {
+        await onUpdateSiteFeatures(updated);
+      } else {
+        await saveSiteFeatures(updated);
+      }
+      onToast(`Feature "${String(key).replace(/_/g, ' ')}" set to ${newVal ? 'ON' : 'OFF'}`, 'success');
+    } catch (err) {
+      onToast(err instanceof Error ? err.message : 'Failed to update feature', 'error');
     }
   };
 
@@ -380,6 +424,27 @@ export const AdminStudioModal: React.FC<AdminStudioModalProps> = ({
   const [mediaCaption, setMediaCaption] = useState('');
   const [mediaFileUrl, setMediaFileUrl] = useState('/assets/media-desk.svg');
   const [mediaThumbUrl, setMediaThumbUrl] = useState('/assets/media-desk.svg');
+
+  // Auto-Image Compressor & WebP Optimizer badge states
+  const [newsImgBadge, setNewsImgBadge] = useState<string | null>(null);
+  const [appImgBadge, setAppImgBadge] = useState<string | null>(null);
+  const [bookImgBadge, setBookImgBadge] = useState<string | null>(null);
+  const [mediaImgBadge, setMediaImgBadge] = useState<string | null>(null);
+  const [mediaThumbBadge, setMediaThumbBadge] = useState<string | null>(null);
+  const [adImgBadge, setAdImgBadge] = useState<Record<string, string | null>>({});
+
+  // Auto-sync blog thumbnail with article slider:
+  // When the admin uploads or enters a Thumbnail URL, automatically populate/update
+  // the first Article Slider entry with that exact image URL (replacing the default placeholder).
+  const handleUpdateNewsThumb = (url: string) => {
+    setNewsThumb(url);
+    setNewsSlides((prev) => {
+      if (!prev || prev.length === 0) {
+        return [{ type: 'image', url, caption: '' }];
+      }
+      return [{ ...prev[0], type: 'image', url }, ...prev.slice(1)];
+    });
+  };
 
   const loadReferrals = useCallback(
     async (showOverlay = false) => {
@@ -665,6 +730,7 @@ export const AdminStudioModal: React.FC<AdminStudioModalProps> = ({
     setNewsContentTi('');
     setNewsThumb('/assets/news-edge.svg');
     setNewsSlides([{ type: 'image', url: '/assets/news-edge.svg', caption: '' }]);
+    setNewsImgBadge(null);
   };
 
   const loadNewsForEdit = (item: NewsItem) => {
@@ -756,13 +822,20 @@ export const AdminStudioModal: React.FC<AdminStudioModalProps> = ({
     setSubmitting(true);
     try {
       const cleanThumb = sanitizeUrl(newsThumb) || '/assets/news-edge.svg';
-      const cleanSlides = newsSlides
+      let cleanSlides = newsSlides
         .map((s) => ({
           type: s.type,
           url: sanitizeUrl(s.url),
           caption: sanitizePlainText(s.caption || '', 240),
         }))
         .filter((s) => s.url.length > 0);
+
+      // Guarantee the Education Blog thumbnail automatically populates the first slide of the carousel
+      if (cleanSlides.length === 0) {
+        cleanSlides = [{ type: 'image', url: cleanThumb, caption: '' }];
+      } else if (cleanThumb && cleanThumb !== '/assets/news-edge.svg') {
+        cleanSlides[0] = { ...cleanSlides[0], type: 'image', url: cleanThumb };
+      }
 
       const savedArticle = await runApiOperation(t.savingLabel, async () => {
         const saved = await saveNewsPost({
@@ -1177,6 +1250,10 @@ export const AdminStudioModal: React.FC<AdminStudioModalProps> = ({
       id: AdminStudioTab.Ads,
       label: t.adminTabAds,
     },
+    {
+      id: AdminStudioTab.Features,
+      label: 'Site Features',
+    },
   ];
 
   const telegramShareHref = `https://t.me/share/url?url=${encodeURIComponent(
@@ -1253,6 +1330,9 @@ export const AdminStudioModal: React.FC<AdminStudioModalProps> = ({
               )}
               {tabItem.id === AdminStudioTab.Ads && (
                 <Megaphone className="w-3.5 h-3.5" />
+              )}
+              {tabItem.id === AdminStudioTab.Features && (
+                <SlidersHorizontal className="w-3.5 h-3.5 text-emerald-500" />
               )}
               <span>{tabItem.label}</span>
             </button>
@@ -1478,28 +1558,40 @@ export const AdminStudioModal: React.FC<AdminStudioModalProps> = ({
                 <label className="block text-xs font-medium mb-1.5">Thumbnail URL / Upload</label>
                 <input
                   value={newsThumb}
-                  onChange={(e) => setNewsThumb(e.target.value)}
+                  onChange={(e) => handleUpdateNewsThumb(e.target.value)}
                   className="w-full h-11 px-3.5 rounded-xl bg-slate-50 dark:bg-[#0B0F19] border border-slate-200/85 dark:border-white/10 text-sm"
                 />
-                <input
-                  type="file"
-                  accept="image/*"
-                  onChange={async (e) => {
-                    const file = e.target.files?.[0];
-                    if (file) {
-                      try {
-                        const url = await runApiOperation(t.adminUploadingAsset, () =>
-                          uploadAssetFile('media-assets', file)
-                        );
-                        setNewsThumb(url);
-                      } catch (err) {
-                        handleAuthRevokedIfNeeded(err);
-                        onToast(err instanceof Error ? err.message : 'Upload failed', 'error');
+                <div className="flex flex-wrap items-center gap-2 mt-2">
+                  <input
+                    type="file"
+                    accept="image/*"
+                    onChange={async (e) => {
+                      const file = e.target.files?.[0];
+                      if (file) {
+                        setNewsImgBadge('Optimizing to WebP < 130 KB...');
+                        try {
+                          const result = await optimizeImageToWebpSub130KB(file);
+                          setNewsImgBadge(result.badgeText);
+                          const url = await runApiOperation(t.adminUploadingAsset, () =>
+                            uploadAssetFile('media-assets', result.file)
+                          );
+                          handleUpdateNewsThumb(url);
+                        } catch (err) {
+                          setNewsImgBadge(null);
+                          handleAuthRevokedIfNeeded(err);
+                          onToast(err instanceof Error ? err.message : 'Upload failed', 'error');
+                        }
                       }
-                    }
-                  }}
-                  className="mt-2 block w-full text-xs text-slate-500 file:me-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-slate-200 dark:file:bg-white/[0.08] file:text-xs file:font-medium cursor-pointer"
-                />
+                    }}
+                    className="block flex-1 min-w-[200px] text-xs text-slate-500 file:me-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-slate-200 dark:file:bg-white/[0.08] file:text-xs file:font-medium cursor-pointer"
+                  />
+                  {newsImgBadge && (
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 text-xs font-medium shrink-0 animate-in fade-in">
+                      <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+                      <span>{newsImgBadge}</span>
+                    </span>
+                  )}
+                </div>
               </div>
 
               {/* Carousel Media Gallery Builder */}
@@ -1819,25 +1911,37 @@ export const AdminStudioModal: React.FC<AdminStudioModalProps> = ({
                     onChange={(e) => setAppIcon(e.target.value)}
                     className="w-full h-11 px-3.5 rounded-xl bg-slate-50 dark:bg-[#0B0F19] border border-slate-200/85 dark:border-white/10 text-sm"
                   />
-                  <input
-                    type="file"
-                    accept="image/*"
-                    onChange={async (e) => {
-                      const f = e.target.files?.[0];
-                      if (f) {
-                        try {
-                          const url = await runApiOperation(t.adminUploadingAsset, () =>
-                            uploadAssetFile('media-assets', f)
-                          );
-                          setAppIcon(url);
-                        } catch (err) {
-                          handleAuthRevokedIfNeeded(err);
-                          onToast(err instanceof Error ? err.message : 'Upload failed', 'error');
+                  <div className="flex flex-wrap items-center gap-2 mt-2">
+                    <input
+                      type="file"
+                      accept="image/*"
+                      onChange={async (e) => {
+                        const f = e.target.files?.[0];
+                        if (f) {
+                          setAppImgBadge('Optimizing to WebP < 130 KB...');
+                          try {
+                            const result = await optimizeImageToWebpSub130KB(f);
+                            setAppImgBadge(result.badgeText);
+                            const url = await runApiOperation(t.adminUploadingAsset, () =>
+                              uploadAssetFile('media-assets', result.file)
+                            );
+                            setAppIcon(url);
+                          } catch (err) {
+                            setAppImgBadge(null);
+                            handleAuthRevokedIfNeeded(err);
+                            onToast(err instanceof Error ? err.message : 'Upload failed', 'error');
+                          }
                         }
-                      }
-                    }}
-                    className="mt-2 block w-full text-xs text-slate-500 file:me-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-slate-200 dark:file:bg-white/[0.08] file:text-xs cursor-pointer"
-                  />
+                      }}
+                      className="block flex-1 min-w-[200px] text-xs text-slate-500 file:me-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-slate-200 dark:file:bg-white/[0.08] file:text-xs cursor-pointer"
+                    />
+                    {appImgBadge && (
+                      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 text-xs font-medium shrink-0 animate-in fade-in">
+                        <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+                        <span>{appImgBadge}</span>
+                      </span>
+                    )}
+                  </div>
                 </div>
                 <div>
                   <label className="block text-xs font-medium mb-1.5">APK / Package URL</label>
@@ -2090,25 +2194,37 @@ export const AdminStudioModal: React.FC<AdminStudioModalProps> = ({
                     onChange={(e) => setBookCover(e.target.value)}
                     className="w-full h-11 px-3.5 rounded-xl bg-slate-50 dark:bg-[#0B0F19] border border-slate-200/85 dark:border-white/10 text-sm"
                   />
-                  <input
-                    type="file"
-                    accept="image/*"
-                    onChange={async (e) => {
-                      const f = e.target.files?.[0];
-                      if (f) {
-                        try {
-                          const url = await runApiOperation(t.adminUploadingAsset, () =>
-                            uploadAssetFile('media-assets', f)
-                          );
-                          setBookCover(url);
-                        } catch (err) {
-                          handleAuthRevokedIfNeeded(err);
-                          onToast(err instanceof Error ? err.message : 'Upload failed', 'error');
+                  <div className="flex flex-wrap items-center gap-2 mt-2">
+                    <input
+                      type="file"
+                      accept="image/*"
+                      onChange={async (e) => {
+                        const f = e.target.files?.[0];
+                        if (f) {
+                          setBookImgBadge('Optimizing to WebP < 130 KB...');
+                          try {
+                            const result = await optimizeImageToWebpSub130KB(f);
+                            setBookImgBadge(result.badgeText);
+                            const url = await runApiOperation(t.adminUploadingAsset, () =>
+                              uploadAssetFile('media-assets', result.file)
+                            );
+                            setBookCover(url);
+                          } catch (err) {
+                            setBookImgBadge(null);
+                            handleAuthRevokedIfNeeded(err);
+                            onToast(err instanceof Error ? err.message : 'Upload failed', 'error');
+                          }
                         }
-                      }
-                    }}
-                    className="mt-2 block w-full text-xs text-slate-500 file:me-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-slate-200 dark:file:bg-white/[0.08] file:text-xs cursor-pointer"
-                  />
+                      }}
+                      className="block flex-1 min-w-[200px] text-xs text-slate-500 file:me-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-slate-200 dark:file:bg-white/[0.08] file:text-xs cursor-pointer"
+                    />
+                    {bookImgBadge && (
+                      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 text-xs font-medium shrink-0 animate-in fade-in">
+                        <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+                        <span>{bookImgBadge}</span>
+                      </span>
+                    )}
+                  </div>
                 </div>
                 <div>
                   <label className="block text-xs font-medium mb-1.5">PDF Document URL</label>
@@ -2210,25 +2326,46 @@ export const AdminStudioModal: React.FC<AdminStudioModalProps> = ({
                     onChange={(e) => setMediaFileUrl(e.target.value)}
                     className="w-full h-11 px-3.5 rounded-xl bg-slate-50 dark:bg-[#0B0F19] border border-slate-200/85 dark:border-white/10 text-sm"
                   />
-                  <input
-                    type="file"
-                    accept="image/*,video/*,audio/*"
-                    onChange={async (e) => {
-                      const f = e.target.files?.[0];
-                      if (f) {
-                        try {
-                          const url = await runApiOperation(t.adminUploadingAsset, () =>
-                            uploadAssetFile('media-assets', f)
-                          );
-                          setMediaFileUrl(url);
-                        } catch (err) {
-                          handleAuthRevokedIfNeeded(err);
-                          onToast(err instanceof Error ? err.message : 'Upload failed', 'error');
+                  <div className="flex flex-wrap items-center gap-2 mt-2">
+                    <input
+                      type="file"
+                      accept="image/*,video/*,audio/*"
+                      onChange={async (e) => {
+                        const f = e.target.files?.[0];
+                        if (f) {
+                          try {
+                            let fileToUpload = f;
+                            if (f.type.startsWith('image/')) {
+                              setMediaImgBadge('Optimizing to WebP < 130 KB...');
+                              const result = await optimizeImageToWebpSub130KB(f);
+                              setMediaImgBadge(result.badgeText);
+                              fileToUpload = result.file;
+                            } else {
+                              setMediaImgBadge(null);
+                            }
+                            const url = await runApiOperation(t.adminUploadingAsset, () =>
+                              uploadAssetFile('media-assets', fileToUpload)
+                            );
+                            setMediaFileUrl(url);
+                            if (f.type.startsWith('image/') && (!mediaThumbUrl || mediaThumbUrl.includes('media-desk.svg'))) {
+                              setMediaThumbUrl(url);
+                            }
+                          } catch (err) {
+                            setMediaImgBadge(null);
+                            handleAuthRevokedIfNeeded(err);
+                            onToast(err instanceof Error ? err.message : 'Upload failed', 'error');
+                          }
                         }
-                      }
-                    }}
-                    className="mt-2 block w-full text-xs text-slate-500 file:me-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-slate-200 dark:file:bg-white/[0.08] file:text-xs cursor-pointer"
-                  />
+                      }}
+                      className="block flex-1 min-w-[200px] text-xs text-slate-500 file:me-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-slate-200 dark:file:bg-white/[0.08] file:text-xs cursor-pointer"
+                    />
+                    {mediaImgBadge && (
+                      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 text-xs font-medium shrink-0 animate-in fade-in">
+                        <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+                        <span>{mediaImgBadge}</span>
+                      </span>
+                    )}
+                  </div>
                 </div>
                 <div>
                   <label className="block text-xs font-medium mb-1.5">Thumbnail URL</label>
@@ -2237,6 +2374,37 @@ export const AdminStudioModal: React.FC<AdminStudioModalProps> = ({
                     onChange={(e) => setMediaThumbUrl(e.target.value)}
                     className="w-full h-11 px-3.5 rounded-xl bg-slate-50 dark:bg-[#0B0F19] border border-slate-200/85 dark:border-white/10 text-sm"
                   />
+                  <div className="flex flex-wrap items-center gap-2 mt-2">
+                    <input
+                      type="file"
+                      accept="image/*"
+                      onChange={async (e) => {
+                        const f = e.target.files?.[0];
+                        if (f) {
+                          setMediaThumbBadge('Optimizing to WebP < 130 KB...');
+                          try {
+                            const result = await optimizeImageToWebpSub130KB(f);
+                            setMediaThumbBadge(result.badgeText);
+                            const url = await runApiOperation(t.adminUploadingAsset, () =>
+                              uploadAssetFile('media-assets', result.file)
+                            );
+                            setMediaThumbUrl(url);
+                          } catch (err) {
+                            setMediaThumbBadge(null);
+                            handleAuthRevokedIfNeeded(err);
+                            onToast(err instanceof Error ? err.message : 'Upload failed', 'error');
+                          }
+                        }
+                      }}
+                      className="block flex-1 min-w-[200px] text-xs text-slate-500 file:me-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-slate-200 dark:file:bg-white/[0.08] file:text-xs cursor-pointer"
+                    />
+                    {mediaThumbBadge && (
+                      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 text-xs font-medium shrink-0 animate-in fade-in">
+                        <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+                        <span>{mediaThumbBadge}</span>
+                      </span>
+                    )}
+                  </div>
                 </div>
               </div>
               <button
@@ -2873,26 +3041,36 @@ export const AdminStudioModal: React.FC<AdminStudioModalProps> = ({
                           placeholder="https://.../banner.png or /assets/..."
                           className="w-full h-11 px-3.5 rounded-xl bg-slate-50 dark:bg-[#0B0F19] border border-slate-200/85 dark:border-white/10 text-sm"
                         />
-                        <input
-                          type="file"
-                          accept="image/*"
-                          onChange={async (e) => {
-                            const f = e.target.files?.[0];
-                            if (f) {
-                              try {
-                                const url = await runApiOperation(t.adminUploadingAsset, () =>
-                                  uploadAssetFile('media-assets', f)
-                                );
-                                setAdPreviewFailed((prev) => ({ ...prev, [slot]: false }));
-                                updateDraft({ image_url: url, enabled: true });
-                              } catch (err) {
-                                handleAuthRevokedIfNeeded(err);
-                                onToast(err instanceof Error ? err.message : 'Upload failed', 'error');
+                        <div className="flex flex-wrap items-center gap-2 mt-2">
+                          <input
+                            type="file"
+                            accept="image/*"
+                            onChange={async (e) => {
+                              const f = e.target.files?.[0];
+                              if (f) {
+                                try {
+                                  const result = await optimizeImageToWebpSub130KB(f);
+                                  setAdImgBadge((prev) => ({ ...prev, [slot]: result.badgeText }));
+                                  const url = await runApiOperation(t.adminUploadingAsset, () =>
+                                    uploadAssetFile('media-assets', result.file)
+                                  );
+                                  setAdPreviewFailed((prev) => ({ ...prev, [slot]: false }));
+                                  updateDraft({ image_url: url, enabled: true });
+                                } catch (err) {
+                                  handleAuthRevokedIfNeeded(err);
+                                  onToast(err instanceof Error ? err.message : 'Upload failed', 'error');
+                                }
                               }
-                            }
-                          }}
-                          className="mt-2 block w-full text-xs text-slate-500 file:me-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-slate-200 dark:file:bg-white/[0.08] file:text-xs cursor-pointer"
-                        />
+                            }}
+                            className="block flex-1 min-w-[200px] text-xs text-slate-500 file:me-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-slate-200 dark:file:bg-white/[0.08] file:text-xs cursor-pointer"
+                          />
+                          {adImgBadge[slot] && (
+                            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 text-xs font-medium shrink-0 animate-in fade-in">
+                              <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+                              <span>{adImgBadge[slot]}</span>
+                            </span>
+                          )}
+                        </div>
                       </div>
 
                       <div className="space-y-4">
@@ -3116,6 +3294,225 @@ export const AdminStudioModal: React.FC<AdminStudioModalProps> = ({
                   ))}
                 </div>
               )}
+            </div>
+          )}
+
+          {tab === AdminStudioTab.Features && (
+            <div className="space-y-6">
+              <div className="rounded-2xl bg-white dark:bg-[#121826] border border-slate-200/85 dark:border-white/10 p-5 sm:p-6 shadow-xs">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div className="flex items-center gap-3">
+                    <span className="w-10 h-10 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+                      <SlidersHorizontal className="w-5 h-5" />
+                    </span>
+                    <div>
+                      <h3 className="font-display font-bold text-base sm:text-lg text-slate-900 dark:text-slate-100">
+                        Site Feature Visibility Toggles
+                      </h3>
+                      <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">
+                        Turn major sections ON or OFF with a single switch. Changes persist in database and apply instantly across all visitor devices.
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div className="space-y-4">
+                {/* 1. Donations / Support Section */}
+                <div className="rounded-2xl bg-white dark:bg-[#121826] border border-slate-200/85 dark:border-white/10 p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-xs">
+                  <div className="flex items-start gap-3.5">
+                    <span className="w-10 h-10 rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20 flex items-center justify-center shrink-0">
+                      <Heart className="w-5 h-5 fill-amber-500/20" />
+                    </span>
+                    <div className="space-y-1">
+                      <div className="flex items-center gap-2">
+                        <h4 className="font-display font-semibold text-base text-slate-900 dark:text-slate-100">
+                          Donations / Support Section
+                        </h4>
+                        <span
+                          className={`text-[10px] font-mono font-semibold px-2.5 py-0.5 rounded-full ${
+                            siteFeaturesState.support_donations
+                              ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30'
+                              : 'bg-slate-200 dark:bg-white/10 text-slate-600 dark:text-slate-400'
+                          }`}
+                        >
+                          {siteFeaturesState.support_donations ? 'VISIBLE' : 'HIDDEN'}
+                        </span>
+                      </div>
+                      <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed max-w-xl">
+                        When OFF, completely hides the Top Header "Donate" button and the Support/Donate banner on the main site.
+                      </p>
+                    </div>
+                  </div>
+                  <label className="inline-flex items-center gap-2.5 min-h-[44px] px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-white/[0.04] border border-slate-200/85 dark:border-white/10 cursor-pointer select-none shrink-0 self-start sm:self-center">
+                    <input
+                      type="checkbox"
+                      checked={siteFeaturesState.support_donations}
+                      onChange={(e) => handleToggleFeature('support_donations', e.target.checked)}
+                      className="w-4 h-4 accent-emerald-600 rounded cursor-pointer"
+                    />
+                    <span className="text-xs font-semibold text-slate-800 dark:text-slate-200">
+                      {siteFeaturesState.support_donations ? 'Enabled' : 'Disabled'}
+                    </span>
+                  </label>
+                </div>
+
+                {/* 2. Premium Consulting Section */}
+                <div className="rounded-2xl bg-white dark:bg-[#121826] border border-slate-200/85 dark:border-white/10 p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-xs">
+                  <div className="flex items-start gap-3.5">
+                    <span className="w-10 h-10 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 flex items-center justify-center shrink-0">
+                      <Briefcase className="w-5 h-5" />
+                    </span>
+                    <div className="space-y-1">
+                      <div className="flex items-center gap-2">
+                        <h4 className="font-display font-semibold text-base text-slate-900 dark:text-slate-100">
+                          Premium Consulting Section
+                        </h4>
+                        <span
+                          className={`text-[10px] font-mono font-semibold px-2.5 py-0.5 rounded-full ${
+                            siteFeaturesState.premium_consulting
+                              ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30'
+                              : 'bg-slate-200 dark:bg-white/10 text-slate-600 dark:text-slate-400'
+                          }`}
+                        >
+                          {siteFeaturesState.premium_consulting ? 'VISIBLE' : 'HIDDEN'}
+                        </span>
+                      </div>
+                      <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed max-w-xl">
+                        When OFF, completely hides the "Premium Consulting" section and booking buttons on the main site.
+                      </p>
+                    </div>
+                  </div>
+                  <label className="inline-flex items-center gap-2.5 min-h-[44px] px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-white/[0.04] border border-slate-200/85 dark:border-white/10 cursor-pointer select-none shrink-0 self-start sm:self-center">
+                    <input
+                      type="checkbox"
+                      checked={siteFeaturesState.premium_consulting}
+                      onChange={(e) => handleToggleFeature('premium_consulting', e.target.checked)}
+                      className="w-4 h-4 accent-emerald-600 rounded cursor-pointer"
+                    />
+                    <span className="text-xs font-semibold text-slate-800 dark:text-slate-200">
+                      {siteFeaturesState.premium_consulting ? 'Enabled' : 'Disabled'}
+                    </span>
+                  </label>
+                </div>
+
+                {/* 3. AI Background Remover Tool */}
+                <div className="rounded-2xl bg-white dark:bg-[#121826] border border-slate-200/85 dark:border-white/10 p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-xs">
+                  <div className="flex items-start gap-3.5">
+                    <span className="w-10 h-10 rounded-xl bg-purple-500/10 text-purple-600 dark:text-purple-400 border border-purple-500/20 flex items-center justify-center shrink-0">
+                      <Sparkles className="w-5 h-5" />
+                    </span>
+                    <div className="space-y-1">
+                      <div className="flex items-center gap-2">
+                        <h4 className="font-display font-semibold text-base text-slate-900 dark:text-slate-100">
+                          AI Background Remover Tool
+                        </h4>
+                        <span
+                          className={`text-[10px] font-mono font-semibold px-2.5 py-0.5 rounded-full ${
+                            siteFeaturesState.ai_background_remover
+                              ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30'
+                              : 'bg-slate-200 dark:bg-white/10 text-slate-600 dark:text-slate-400'
+                          }`}
+                        >
+                          {siteFeaturesState.ai_background_remover ? 'VISIBLE' : 'HIDDEN'}
+                        </span>
+                      </div>
+                      <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed max-w-xl">
+                        When OFF, hides the client-side AI Background Remover tool card from the Home screen.
+                      </p>
+                    </div>
+                  </div>
+                  <label className="inline-flex items-center gap-2.5 min-h-[44px] px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-white/[0.04] border border-slate-200/85 dark:border-white/10 cursor-pointer select-none shrink-0 self-start sm:self-center">
+                    <input
+                      type="checkbox"
+                      checked={siteFeaturesState.ai_background_remover}
+                      onChange={(e) => handleToggleFeature('ai_background_remover', e.target.checked)}
+                      className="w-4 h-4 accent-emerald-600 rounded cursor-pointer"
+                    />
+                    <span className="text-xs font-semibold text-slate-800 dark:text-slate-200">
+                      {siteFeaturesState.ai_background_remover ? 'Enabled' : 'Disabled'}
+                    </span>
+                  </label>
+                </div>
+
+                {/* 4. Community Resource Requests */}
+                <div className="rounded-2xl bg-white dark:bg-[#121826] border border-slate-200/85 dark:border-white/10 p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-xs">
+                  <div className="flex items-start gap-3.5">
+                    <span className="w-10 h-10 rounded-xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20 flex items-center justify-center shrink-0">
+                      <FileQuestion className="w-5 h-5" />
+                    </span>
+                    <div className="space-y-1">
+                      <div className="flex items-center gap-2">
+                        <h4 className="font-display font-semibold text-base text-slate-900 dark:text-slate-100">
+                          Community Resource Requests
+                        </h4>
+                        <span
+                          className={`text-[10px] font-mono font-semibold px-2.5 py-0.5 rounded-full ${
+                            siteFeaturesState.community_requests
+                              ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30'
+                              : 'bg-slate-200 dark:bg-white/10 text-slate-600 dark:text-slate-400'
+                          }`}
+                        >
+                          {siteFeaturesState.community_requests ? 'VISIBLE' : 'HIDDEN'}
+                        </span>
+                      </div>
+                      <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed max-w-xl">
+                        When OFF, hides the "Request an App or Book" section from the main site.
+                      </p>
+                    </div>
+                  </div>
+                  <label className="inline-flex items-center gap-2.5 min-h-[44px] px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-white/[0.04] border border-slate-200/85 dark:border-white/10 cursor-pointer select-none shrink-0 self-start sm:self-center">
+                    <input
+                      type="checkbox"
+                      checked={siteFeaturesState.community_requests}
+                      onChange={(e) => handleToggleFeature('community_requests', e.target.checked)}
+                      className="w-4 h-4 accent-emerald-600 rounded cursor-pointer"
+                    />
+                    <span className="text-xs font-semibold text-slate-800 dark:text-slate-200">
+                      {siteFeaturesState.community_requests ? 'Enabled' : 'Disabled'}
+                    </span>
+                  </label>
+                </div>
+
+                {/* 5. User Comments & Ratings */}
+                <div className="rounded-2xl bg-white dark:bg-[#121826] border border-slate-200/85 dark:border-white/10 p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-xs">
+                  <div className="flex items-start gap-3.5">
+                    <span className="w-10 h-10 rounded-xl bg-sky-500/10 text-sky-600 dark:text-sky-400 border border-sky-500/20 flex items-center justify-center shrink-0">
+                      <MessageCircle className="w-5 h-5" />
+                    </span>
+                    <div className="space-y-1">
+                      <div className="flex items-center gap-2">
+                        <h4 className="font-display font-semibold text-base text-slate-900 dark:text-slate-100">
+                          User Comments & Ratings
+                        </h4>
+                        <span
+                          className={`text-[10px] font-mono font-semibold px-2.5 py-0.5 rounded-full ${
+                            siteFeaturesState.user_comments
+                              ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30'
+                              : 'bg-slate-200 dark:bg-white/10 text-slate-600 dark:text-slate-400'
+                          }`}
+                        >
+                          {siteFeaturesState.user_comments ? 'VISIBLE' : 'HIDDEN'}
+                        </span>
+                      </div>
+                      <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed max-w-xl">
+                        When OFF, hides the comment submission box inside App, Book, and Blog detail modals.
+                      </p>
+                    </div>
+                  </div>
+                  <label className="inline-flex items-center gap-2.5 min-h-[44px] px-3.5 py-2 rounded-xl bg-slate-50 dark:bg-white/[0.04] border border-slate-200/85 dark:border-white/10 cursor-pointer select-none shrink-0 self-start sm:self-center">
+                    <input
+                      type="checkbox"
+                      checked={siteFeaturesState.user_comments}
+                      onChange={(e) => handleToggleFeature('user_comments', e.target.checked)}
+                      className="w-4 h-4 accent-emerald-600 rounded cursor-pointer"
+                    />
+                    <span className="text-xs font-semibold text-slate-800 dark:text-slate-200">
+                      {siteFeaturesState.user_comments ? 'Enabled' : 'Disabled'}
+                    </span>
+                  </label>
+                </div>
+              </div>
             </div>
           )}
         </div>

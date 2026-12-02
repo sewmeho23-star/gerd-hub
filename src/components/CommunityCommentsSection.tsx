@@ -25,6 +25,7 @@ interface CommunityCommentsSectionProps {
   resourceType: 'news' | 'app' | 'book';
   lang: AppLanguage;
   isAdmin?: boolean;
+  allowComments?: boolean;
   onToast: (message: string, variant?: 'info' | 'success' | 'warning' | 'error') => void;
 }
 
@@ -33,6 +34,7 @@ export const CommunityCommentsSection: React.FC<CommunityCommentsSectionProps> =
   resourceType,
   lang,
   isAdmin = false,
+  allowComments = true,
   onToast,
 }) => {
   const [comments, setComments] = useState<ResourceComment[]>([]);
@@ -181,29 +183,31 @@ export const CommunityCommentsSection: React.FC<CommunityCommentsSectionProps> =
           </p>
         </div>
 
-        <button
-          type="button"
-          onClick={() => setShowForm((p) => !p)}
-          className="min-h-[42px] px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer self-start sm:self-auto shrink-0 shadow-xs"
-        >
-          <MessageCircle className="w-3.5 h-3.5" />
-          <span>
-            {showForm
-              ? pickLangText(lang, 'Close', 'ዝጋ', 'إغلاق', 'Cufi', 'ዕጾ')
-              : pickLangText(
-                  lang,
-                  'Leave Comment / Question',
-                  'አስተያየት ይጻፉ',
-                  'أضف تعليقاً أو سؤالاً',
-                  'Yaada / Gaaffii Barreessi',
-                  'ርኢቶ / ሕቶ ጽሓፍ'
-                )}
-          </span>
-        </button>
+        {allowComments && (
+          <button
+            type="button"
+            onClick={() => setShowForm((p) => !p)}
+            className="min-h-[42px] px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer self-start sm:self-auto shrink-0 shadow-xs"
+          >
+            <MessageCircle className="w-3.5 h-3.5" />
+            <span>
+              {showForm
+                ? pickLangText(lang, 'Close', 'ዝጋ', 'إغلاق', 'Cufi', 'ዕጾ')
+                : pickLangText(
+                    lang,
+                    'Leave Comment / Question',
+                    'አስተያየት ይጻፉ',
+                    'أضف تعليقاً أو سؤالاً',
+                    'Yaada / Gaaffii Barreessi',
+                    'ርኢቶ / ሕቶ ጽሓፍ'
+                  )}
+            </span>
+          </button>
+        )}
       </div>
 
       {/* Comment Form */}
-      {showForm && (
+      {allowComments && showForm && (
         <form
           onSubmit={handleSubmit}
           className="rounded-2xl bg-slate-50 dark:bg-[#0B0F19] border border-emerald-500/35 p-4 sm:p-5 space-y-3.5 gerd-page-enter"

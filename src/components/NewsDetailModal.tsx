@@ -56,6 +56,7 @@ interface NewsDetailModalProps {
   isBookmarked?: boolean;
   onToggleBookmark?: (article: NewsItem) => void;
   lang?: AppLanguage;
+  allowComments?: boolean;
 }
 
 type SpeechPlaybackState = 'idle' | 'speaking' | 'paused';
@@ -105,6 +106,7 @@ export const NewsDetailModal: React.FC<NewsDetailModalProps> = ({
   isBookmarked = false,
   onToggleBookmark,
   lang = 'en',
+  allowComments = true,
 }) => {
   const t = I18N[lang];
   const isRtl = lang === 'ar';
@@ -820,14 +822,16 @@ export const NewsDetailModal: React.FC<NewsDetailModalProps> = ({
 
           {/* Retention Blocks: Star Rating, Social Share Bar & 4 Related Resources */}
           <div className="mt-6 space-y-5">
-            <StarRatingWidget
-              kind="news"
-              itemId={effectiveArticle.id}
-              itemTitle={locArticle.title}
-              lang={lang}
-              onRated={() => onRatingUpdated?.()}
-              onToast={onToast}
-            />
+            {allowComments && (
+              <StarRatingWidget
+                kind="news"
+                itemId={effectiveArticle.id}
+                itemTitle={locArticle.title}
+                lang={lang}
+                onRated={() => onRatingUpdated?.()}
+                onToast={onToast}
+              />
+            )}
 
             <SocialShareBar
               title={locArticle.title}
@@ -859,6 +863,7 @@ export const NewsDetailModal: React.FC<NewsDetailModalProps> = ({
               resourceTitle={locArticle.title}
               resourceType="news"
               lang={lang}
+              allowComments={allowComments}
               onToast={onToast}
             />
           </div>

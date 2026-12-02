@@ -89,6 +89,11 @@ import {
   getCachedSupporterPledges,
 } from './services/supportService';
 import {
+  fetchSiteFeatures,
+  getCachedSiteFeatures,
+  saveSiteFeatures,
+} from './services/siteFeaturesService';
+import {
   clearContinueReading,
   ContinueReadingEntry,
   getContinueReadingList,
@@ -126,6 +131,7 @@ import {
   MediaItem,
   NavTab,
   NewsItem,
+  SiteFeatures,
   SupportSettings,
   SupporterPledge,
   ToastNotice,
@@ -180,6 +186,9 @@ export default function App() {
   const [supporterPledges, setSupporterPledges] = useState<SupporterPledge[]>(() =>
     getCachedSupporterPledges()
   );
+  const [siteFeatures, setSiteFeatures] = useState<SiteFeatures>(() =>
+    getCachedSiteFeatures()
+  );
   const [toasts, setToasts] = useState<ToastNotice[]>([]);
 
   const pushToast = useCallback(
@@ -211,8 +220,22 @@ export default function App() {
     setSupporterPledges(plgs);
   }, []);
 
+  const handleUpdateSiteFeatures = useCallback(
+    async (patch: Partial<SiteFeatures>) => {
+      const updated = await saveSiteFeatures(patch);
+      setSiteFeatures(updated);
+      if (patch.support_donations !== undefined) {
+        setSupportSettings((prev) => ({ ...prev, is_active: patch.support_donations! }));
+      }
+      if (patch.premium_consulting !== undefined) {
+        setConsultingSettings((prev) => ({ ...prev, is_open: patch.premium_consulting! }));
+      }
+    },
+    []
+  );
+
   const loadCatalog = useCallback(async () => {
-    const [catalog, ads, pkgs, cSettings, sSettings, sPledges] = await Promise.all([
+    const [catalog, ads, pkgs, cSettings, sSettings, sPledges, features] = await Promise.all([
       fetchHubCatalog((msg) => {
         if (typeof navigator === 'undefined' || navigator.onLine) {
           pushToast(msg, 'warning');
@@ -223,6 +246,7 @@ export default function App() {
       fetchConsultingSettings(),
       fetchSupportSettings(),
       fetchSupporterPledges(true),
+      fetchSiteFeatures(),
     ]);
     setNews(catalog.news);
     setApps(catalog.apps);
@@ -233,6 +257,7 @@ export default function App() {
     setConsultingSettings(cSettings);
     setSupportSettings(sSettings);
     setSupporterPledges(sPledges);
+    setSiteFeatures(features);
     setLoading(false);
   }, [pushToast]);
 
@@ -252,6 +277,8 @@ export default function App() {
         supportSettings={supportSettings}
         supporterPledges={supporterPledges}
         loadSupportData={loadSupportData}
+        siteFeatures={siteFeatures}
+        onUpdateSiteFeatures={handleUpdateSiteFeatures}
         toasts={toasts}
         pushToast={pushToast}
         loadCatalog={loadCatalog}
@@ -274,6 +301,8 @@ interface GerdHubShellProps {
   supportSettings: SupportSettings;
   supporterPledges: SupporterPledge[];
   loadSupportData: () => Promise<void>;
+  siteFeatures: SiteFeatures;
+  onUpdateSiteFeatures: (patch: Partial<SiteFeatures>) => Promise<void>;
   toasts: ToastNotice[];
   pushToast: (message: string, variant?: ToastNotice['variant']) => void;
   loadCatalog: () => Promise<void>;
@@ -321,6 +350,8 @@ function GerdHubShell({
   supportSettings,
   supporterPledges,
   loadSupportData,
+  siteFeatures,
+  onUpdateSiteFeatures,
   toasts,
   pushToast,
   loadCatalog,
@@ -1384,28 +1415,32 @@ function GerdHubShell({
 
           {/* Right Action Controls: Consulting (Desktop), Support/Donate, Offline (Desktop), Install (Desktop), 5-Language Dropdown, Theme Toggle */}
           <div className="flex items-center gap-1.5 shrink-0">
-            <button
-              type="button"
-              onClick={() => handleOpenConsulting()}
-              aria-label={t.consultingTitle}
-              className="hidden sm:inline-flex min-h-[44px] px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold items-center gap-1.5 shadow-sm active:scale-95 transition-all duration-150 cursor-pointer shrink-0 whitespace-nowrap"
-            >
-              <Briefcase className="w-3.5 h-3.5 shrink-0" />
-              <span>{t.consultingHeaderBtn}</span>
-            </button>
+            {siteFeatures.premium_consulting && consultingSettings.is_open && (
+              <button
+                type="button"
+                onClick={() => handleOpenConsulting()}
+                aria-label={t.consultingTitle}
+                className="hidden sm:inline-flex min-h-[44px] px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold items-center gap-1.5 shadow-sm active:scale-95 transition-all duration-150 cursor-pointer shrink-0 whitespace-nowrap"
+              >
+                <Briefcase className="w-3.5 h-3.5 shrink-0" />
+                <span>{t.consultingHeaderBtn}</span>
+              </button>
+            )}
 
-            <button
-              type="button"
-              onClick={() => handleOpenSupport()}
-              aria-label={t.supportModalTitle}
-              className="min-h-[40px] sm:min-h-[44px] px-2.5 sm:px-3 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 text-[11px] sm:text-xs font-bold inline-flex items-center gap-1 sm:gap-1.5 shadow-sm shadow-amber-500/25 active:scale-95 transition-all duration-150 cursor-pointer shrink-0 whitespace-nowrap"
-            >
-              <Heart className="w-3.5 h-3.5 fill-slate-950 shrink-0" />
-              <span className="sm:hidden">
-                {pickLangText(lang, 'Donate', 'ለግሱ', 'تبرع', 'Deeggari', 'ደግፉ')}
-              </span>
-              <span className="hidden sm:inline">{t.headerSupportBtn}</span>
-            </button>
+            {siteFeatures.support_donations && supportSettings.is_active && (
+              <button
+                type="button"
+                onClick={() => handleOpenSupport()}
+                aria-label={t.supportModalTitle}
+                className="min-h-[40px] sm:min-h-[44px] px-2.5 sm:px-3 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 text-[11px] sm:text-xs font-bold inline-flex items-center gap-1 sm:gap-1.5 shadow-sm shadow-amber-500/25 active:scale-95 transition-all duration-150 cursor-pointer shrink-0 whitespace-nowrap"
+              >
+                <Heart className="w-3.5 h-3.5 fill-slate-950 shrink-0" />
+                <span className="sm:hidden">
+                  {pickLangText(lang, 'Donate', 'ለግሱ', 'تبرع', 'Deeggari', 'ደግፉ')}
+                </span>
+                <span className="hidden sm:inline">{t.headerSupportBtn}</span>
+              </button>
+            )}
 
             {/* Offline Saved Library Quick Link (md+) */}
             <button
@@ -1817,80 +1852,90 @@ function GerdHubShell({
               />
 
               {/* Premium Consulting Floating Action Card */}
-              <ConsultingSpotlightCard
-                lang={lang}
-                packages={consultingPackages}
-                settings={consultingSettings}
-                onOpenConsulting={handleOpenConsulting}
-              />
+              {siteFeatures.premium_consulting && consultingSettings.is_open && (
+                <ConsultingSpotlightCard
+                  lang={lang}
+                  packages={consultingPackages}
+                  settings={consultingSettings}
+                  onOpenConsulting={handleOpenConsulting}
+                />
+              )}
 
               {/* Community Support & Donation Showcase Card */}
-              <SupportSpotlightCard
-                lang={lang}
-                settings={supportSettings}
-                onOpenSupport={handleOpenSupport}
-              />
+              {siteFeatures.support_donations && supportSettings.is_active && (
+                <SupportSpotlightCard
+                  lang={lang}
+                  settings={supportSettings}
+                  onOpenSupport={handleOpenSupport}
+                />
+              )}
 
               {/* Public Media Link Resolver (Hidden in Strict Policy Mode) & AI Background Remover Studio */}
-              <div
-                className={
-                  adPolicySettings.strictMode
-                    ? 'w-full'
-                    : 'grid grid-cols-1 lg:grid-cols-2 gap-4 items-stretch'
-                }
-              >
-                {!adPolicySettings.strictMode && (
-                  <MediaDownloaderCard lang={lang} onToast={pushToast} />
-                )}
-                <BackgroundRemoverCard
-                  lang={lang}
-                  onOpenStudio={() => setShowBgRemoverModal(true)}
-                />
-              </div>
+              {(!adPolicySettings.strictMode || siteFeatures.ai_background_remover) && (
+                <div
+                  className={
+                    !adPolicySettings.strictMode && siteFeatures.ai_background_remover
+                      ? 'grid grid-cols-1 lg:grid-cols-2 gap-4 items-stretch'
+                      : 'w-full'
+                  }
+                >
+                  {!adPolicySettings.strictMode && (
+                    <MediaDownloaderCard lang={lang} onToast={pushToast} />
+                  )}
+                  {siteFeatures.ai_background_remover && (
+                    <BackgroundRemoverCard
+                      lang={lang}
+                      onOpenStudio={() => setShowBgRemoverModal(true)}
+                    />
+                  )}
+                </div>
+              )}
 
               {/* Request an App or Book Showcase Card */}
-              <section className="rounded-[22px] bg-gradient-to-br from-indigo-500/10 via-emerald-500/5 to-transparent dark:from-indigo-500/15 dark:to-[#121826] border border-indigo-500/30 p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm">
-                <div className="flex items-start gap-3.5 min-w-0">
-                  <span className="w-11 h-11 rounded-2xl bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 border border-indigo-500/30 flex items-center justify-center shrink-0">
-                    <FileQuestion className="w-6 h-6" />
-                  </span>
-                  <div className="space-y-0.5 min-w-0">
-                    <div className="flex items-center gap-2">
-                      <span className="text-[10px] font-mono font-bold uppercase px-2 py-0.5 rounded-full bg-indigo-500/15 text-indigo-700 dark:text-indigo-300">
+              {siteFeatures.community_requests && (
+                <section className="rounded-[22px] bg-gradient-to-br from-indigo-500/10 via-emerald-500/5 to-transparent dark:from-indigo-500/15 dark:to-[#121826] border border-indigo-500/30 p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm">
+                  <div className="flex items-start gap-3.5 min-w-0">
+                    <span className="w-11 h-11 rounded-2xl bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 border border-indigo-500/30 flex items-center justify-center shrink-0">
+                      <FileQuestion className="w-6 h-6" />
+                    </span>
+                    <div className="space-y-0.5 min-w-0">
+                      <div className="flex items-center gap-2">
+                        <span className="text-[10px] font-mono font-bold uppercase px-2 py-0.5 rounded-full bg-indigo-500/15 text-indigo-700 dark:text-indigo-300">
+                          {pickLangText(
+                            lang,
+                            'Community Request',
+                            'የማህበረሰብ ጥያቄ',
+                            'طلب المجتمع',
+                            'Gaaffii Hawaasaa',
+                            'ሕቶ ማሕበረሰብ'
+                          )}
+                        </span>
+                      </div>
+                      <h2 className="font-display font-bold text-base sm:text-lg text-slate-900 dark:text-slate-50">
+                        {t.requestResourceTitle}
+                      </h2>
+                      <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
                         {pickLangText(
                           lang,
-                          'Community Request',
-                          'የማህበረሰብ ጥያቄ',
-                          'طلب المجتمع',
-                          'Gaaffii Hawaasaa',
-                          'ሕቶ ማሕበረሰብ'
+                          "Can't find an educational book, syllabus, or Android tool? Submit a request and our curators will upload it free.",
+                          'በGerd Hub ላይ ያላገኙትን ማንኛውንም የትምህርት መጽሐፍ፣ አንድሮይድ አፕ ወይም መመሪያ ይጠይቁን፤ አዘጋጅተን በነጻ እንጭነዋለን።',
+                          'لم تجد كتابًا تعليميًا أو منهجًا أو تطبيق أندرويد؟ أرسل طلبًا وسيقوم فريقنا برفعه مجانًا.',
+                          'Kitaaba barnootaa, silabasii ykn appii Android hin argannee? Gaaffii ergaa, gareen keenya bilisaan isiniif fe’a.',
+                          'ናይ ትምህርቲ መጽሓፍ፣ ስርዓተ-ትምህርቲ ወይ ናይ ኣንድሮይድ ኣፕ ስኢንኩምዶ? ሕቶ ስደዱልና እሞ ብነጻ ክንጽዕኖ ኢና።'
                         )}
-                      </span>
+                      </p>
                     </div>
-                    <h2 className="font-display font-bold text-base sm:text-lg text-slate-900 dark:text-slate-50">
-                      {t.requestResourceTitle}
-                    </h2>
-                    <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-                      {pickLangText(
-                        lang,
-                        "Can't find an educational book, syllabus, or Android tool? Submit a request and our curators will upload it free.",
-                        'በGerd Hub ላይ ያላገኙትን ማንኛውንም የትምህርት መጽሐፍ፣ አንድሮይድ አፕ ወይም መመሪያ ይጠይቁን፤ አዘጋጅተን በነጻ እንጭነዋለን።',
-                        'لم تجد كتابًا تعليميًا أو منهجًا أو تطبيق أندرويد؟ أرسل طلبًا وسيقوم فريقنا برفعه مجانًا.',
-                        'Kitaaba barnootaa, silabasii ykn appii Android hin argannee? Gaaffii ergaa, gareen keenya bilisaan isiniif fe’a.',
-                        'ናይ ትምህርቲ መጽሓፍ፣ ስርዓተ-ትምህርቲ ወይ ናይ ኣንድሮይድ ኣፕ ስኢንኩምዶ? ሕቶ ስደዱልና እሞ ብነጻ ክንጽዕኖ ኢና።'
-                      )}
-                    </p>
                   </div>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setShowResourceRequestModal(true)}
-                  className="min-h-[44px] px-5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 transition-colors cursor-pointer shrink-0 whitespace-nowrap shadow-sm active:scale-95"
-                >
-                  <span>{t.requestResourceBtn}</span>
-                  <ChevronRight className="w-4 h-4 shrink-0 rtl:rotate-180" />
-                </button>
-              </section>
+                  <button
+                    type="button"
+                    onClick={() => setShowResourceRequestModal(true)}
+                    className="min-h-[44px] px-5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs sm:text-sm font-semibold flex items-center justify-center gap-2 transition-colors cursor-pointer shrink-0 whitespace-nowrap shadow-sm active:scale-95"
+                  >
+                    <span>{t.requestResourceBtn}</span>
+                    <ChevronRight className="w-4 h-4 shrink-0 rtl:rotate-180" />
+                  </button>
+                </section>
+              )}
 
               {/* Latest Education Blog Section */}
               <section>
@@ -2215,13 +2260,15 @@ function GerdHubShell({
                   {apps.length} {t.appsUnit}
                 </span>
               </div>
-              <div className="mb-5">
-                <BackgroundRemoverCard
-                  lang={lang}
-                  onOpenStudio={() => setShowBgRemoverModal(true)}
-                  compact
-                />
-              </div>
+              {siteFeatures.ai_background_remover && (
+                <div className="mb-5">
+                  <BackgroundRemoverCard
+                    lang={lang}
+                    onOpenStudio={() => setShowBgRemoverModal(true)}
+                    compact
+                  />
+                </div>
+              )}
 
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                 {apps.map((item, idx) => (
@@ -2302,11 +2349,23 @@ function GerdHubShell({
                   void loadCatalog();
                 }}
                 onNavigatePath={navigateToPath}
-                onOpenConsulting={() => handleOpenConsulting()}
-                onOpenSupport={() => handleOpenSupport()}
+                onOpenConsulting={
+                  siteFeatures.premium_consulting && consultingSettings.is_open
+                    ? () => handleOpenConsulting()
+                    : undefined
+                }
+                onOpenSupport={
+                  siteFeatures.support_donations && supportSettings.is_active
+                    ? () => handleOpenSupport()
+                    : undefined
+                }
                 onOpenInstallModal={() => setShowInstallModal(true)}
                 onOpenOfflineLibrary={() => setShowOfflineLibraryModal(true)}
-                onOpenResourceRequest={() => setShowResourceRequestModal(true)}
+                onOpenResourceRequest={
+                  siteFeatures.community_requests
+                    ? () => setShowResourceRequestModal(true)
+                    : undefined
+                }
                 onToast={pushToast}
               />
             </div>
@@ -2379,28 +2438,32 @@ function GerdHubShell({
                 >
                   {t.termsOfServiceNav}
                 </a>
-                <a
-                  href="/consulting"
-                  onClick={(e) => {
-                    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
-                    e.preventDefault();
-                    handleOpenConsulting();
-                  }}
-                  className="min-h-[44px] inline-flex items-center transition-colors text-emerald-600 dark:text-emerald-400 hover:underline"
-                >
-                  {t.consultingTitle}
-                </a>
-                <a
-                  href="/support"
-                  onClick={(e) => {
-                    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
-                    e.preventDefault();
-                    handleOpenSupport();
-                  }}
-                  className="min-h-[44px] inline-flex items-center transition-colors text-amber-600 dark:text-amber-400 hover:underline"
-                >
-                  {t.supportModalTitle}
-                </a>
+                {siteFeatures.premium_consulting && consultingSettings.is_open && (
+                  <a
+                    href="/consulting"
+                    onClick={(e) => {
+                      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+                      e.preventDefault();
+                      handleOpenConsulting();
+                    }}
+                    className="min-h-[44px] inline-flex items-center transition-colors text-emerald-600 dark:text-emerald-400 hover:underline"
+                  >
+                    {t.consultingTitle}
+                  </a>
+                )}
+                {siteFeatures.support_donations && supportSettings.is_active && (
+                  <a
+                    href="/support"
+                    onClick={(e) => {
+                      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+                      e.preventDefault();
+                      handleOpenSupport();
+                    }}
+                    className="min-h-[44px] inline-flex items-center transition-colors text-amber-600 dark:text-amber-400 hover:underline"
+                  >
+                    {t.supportModalTitle}
+                  </a>
+                )}
                 <a
                   href="/about"
                   onClick={(e) => {
@@ -2528,6 +2591,7 @@ function GerdHubShell({
               return next;
             });
           }}
+          allowComments={siteFeatures.user_comments}
           lang={lang}
         />
       )}
@@ -2557,6 +2621,7 @@ function GerdHubShell({
             });
           }}
           onToast={pushToast}
+          allowComments={siteFeatures.user_comments}
           lang={lang}
         />
       )}
@@ -2578,6 +2643,7 @@ function GerdHubShell({
           onSelectTag={handleSelectTag}
           onRatingUpdated={() => setRatingRevision((r) => r + 1)}
           onToast={pushToast}
+          allowComments={siteFeatures.user_comments}
           lang={lang}
         />
       )}
@@ -2627,6 +2693,8 @@ function GerdHubShell({
           supportSettings={supportSettings}
           supporterPledges={supporterPledges}
           onSupportDataChanged={loadSupportData}
+          siteFeatures={siteFeatures}
+          onUpdateSiteFeatures={onUpdateSiteFeatures}
           onClose={() => {
             setShowAdminStudio(false);
             if (window.location.hash === '#admin') {
@@ -2640,7 +2708,7 @@ function GerdHubShell({
       )}
 
       <ConsultingModal
-        isOpen={showConsultingModal}
+        isOpen={showConsultingModal && siteFeatures.premium_consulting && consultingSettings.is_open}
         onClose={handleCloseConsulting}
         packages={consultingPackages}
         settings={consultingSettings}
@@ -2650,7 +2718,7 @@ function GerdHubShell({
       />
 
       <SupportModal
-        isOpen={showSupportModal}
+        isOpen={showSupportModal && siteFeatures.support_donations && supportSettings.is_active}
         onClose={handleCloseSupport}
         settings={supportSettings}
         lang={lang}
@@ -2680,14 +2748,14 @@ function GerdHubShell({
       />
 
       <ResourceRequestModal
-        isOpen={showResourceRequestModal}
+        isOpen={showResourceRequestModal && siteFeatures.community_requests}
         onClose={() => setShowResourceRequestModal(false)}
         lang={lang}
         onToast={pushToast}
       />
 
       <BackgroundRemoverModal
-        isOpen={showBgRemoverModal}
+        isOpen={showBgRemoverModal && siteFeatures.ai_background_remover}
         onClose={() => setShowBgRemoverModal(false)}
         lang={lang}
         onToast={pushToast}

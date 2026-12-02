@@ -26,6 +26,7 @@ export enum AdminStudioTab {
   Consulting = 'consulting',
   Support = 'support',
   Requests = 'requests',
+  Features = 'features',
 }
 
 export type SocialPlatformId = 'x' | 'linkedin' | 'facebook';
@@ -435,5 +436,19 @@ export interface SupporterPledge {
   created_at: string;
 }
 
+export interface SiteFeatures {
+  support_donations: boolean; // When OFF: hide Top Header "Donate" button and Support/Donate banner
+  premium_consulting: boolean; // When OFF: hide "Premium Consulting" section and booking buttons
+  ai_background_remover: boolean; // When OFF: hide AI Background Remover tool card from Home screen
+  community_requests: boolean; // When OFF: hide "Request an App or Book" section from main site
+  user_comments: boolean; // When OFF: hide comment submission box inside App, Book, and Blog detail modals
+  updated_at?: string;
+}
 
-
+export const DEFAULT_SITE_FEATURES: SiteFeatures = {
+  support_donations: true,
+  premium_consulting: true,
+  ai_background_remover: true,
+  community_requests: true,
+  user_comments: true,
+};

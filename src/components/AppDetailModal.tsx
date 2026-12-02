@@ -48,6 +48,7 @@ interface AppDetailModalProps {
   onToast: (message: string, variant?: 'info' | 'success' | 'warning' | 'error') => void;
   lang?: AppLanguage;
   strictMode?: boolean;
+  allowComments?: boolean;
 }
 
 export const AppDetailModal: React.FC<AppDetailModalProps> = ({
@@ -66,6 +67,7 @@ export const AppDetailModal: React.FC<AppDetailModalProps> = ({
   onToast,
   lang = 'en',
   strictMode = true,
+  allowComments = true,
 }) => {
   const t = I18N[lang];
   const locApp = getLocalizedApp(app, lang);
@@ -383,17 +385,19 @@ export const AppDetailModal: React.FC<AppDetailModalProps> = ({
             )}
           </div>
 
-          <StarRatingWidget
-            kind="app"
-            itemId={app.id}
-            itemTitle={locApp.title}
-            lang={lang}
-            onRated={(next) => {
-              setRatingSummary(next);
-              onRatingUpdated?.();
-            }}
-            onToast={onToast}
-          />
+          {allowComments && (
+            <StarRatingWidget
+              kind="app"
+              itemId={app.id}
+              itemTitle={locApp.title}
+              lang={lang}
+              onRated={(next) => {
+                setRatingSummary(next);
+                onRatingUpdated?.();
+              }}
+              onToast={onToast}
+            />
+          )}
 
           <SocialShareBar
             title={locApp.title}
@@ -425,6 +429,7 @@ export const AppDetailModal: React.FC<AppDetailModalProps> = ({
             resourceTitle={locApp.title}
             resourceType="app"
             lang={lang}
+            allowComments={allowComments}
             onToast={onToast}
           />
         </div>

@@ -38,6 +38,7 @@ interface BookDetailModalProps {
   onToast: (message: string, variant?: 'info' | 'success' | 'warning' | 'error') => void;
   lang?: AppLanguage;
   strictMode?: boolean;
+  allowComments?: boolean;
 }
 
 export const BookDetailModal: React.FC<BookDetailModalProps> = ({
@@ -56,6 +57,7 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({
   onToast,
   lang = 'en',
   strictMode = true,
+  allowComments = true,
 }) => {
   const t = I18N[lang];
   const locBook = getLocalizedBook(book, lang);
@@ -320,17 +322,19 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({
             )}
           </div>
 
-          <StarRatingWidget
-            kind="book"
-            itemId={book.id}
-            itemTitle={locBook.title}
-            lang={lang}
-            onRated={(next) => {
-              setRatingSummary(next);
-              onRatingUpdated?.();
-            }}
-            onToast={onToast}
-          />
+          {allowComments && (
+            <StarRatingWidget
+              kind="book"
+              itemId={book.id}
+              itemTitle={locBook.title}
+              lang={lang}
+              onRated={(next) => {
+                setRatingSummary(next);
+                onRatingUpdated?.();
+              }}
+              onToast={onToast}
+            />
+          )}
 
           <SocialShareBar
             title={locBook.title}
@@ -365,6 +369,7 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({
             resourceTitle={locBook.title}
             resourceType="book"
             lang={lang}
+            allowComments={allowComments}
             onToast={onToast}
           />
         </div>

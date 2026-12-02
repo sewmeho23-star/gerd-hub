@@ -755,6 +755,54 @@ export function getWebSiteSchema(baseUrl: string, homeDesc?: string): Record<str
   };
 }
 
+const GOOGLE_VALID_ARTICLE_KEYS = new Set([
+  '@type',
+  '@id',
+  'headline',
+  'description',
+  'image',
+  'datePublished',
+  'dateModified',
+  'author',
+  'publisher',
+  'mainEntityOfPage',
+  'inLanguage',
+]);
+
+function cleanJsonLdItemForGoogle(item: Record<string, unknown>): Record<string, unknown> {
+  const rawType = item['@type'];
+  const typeStr = typeof rawType === 'string' ? rawType : '';
+  const isArticle =
+    typeStr === 'Article' ||
+    typeStr === 'NewsArticle' ||
+    typeStr === 'BlogPosting';
+
+  if (isArticle) {
+    const cleanArticle: Record<string, unknown> = {};
+    for (const [key, val] of Object.entries(item)) {
+      if (GOOGLE_VALID_ARTICLE_KEYS.has(key) && val !== undefined) {
+        cleanArticle[key] = val;
+      }
+    }
+    delete cleanArticle['aggregateRating'];
+    return cleanArticle;
+  }
+
+  const allowsRating =
+    typeStr === 'SoftwareApplication' ||
+    typeStr === 'Book' ||
+    (Array.isArray(rawType) &&
+      (rawType.includes('SoftwareApplication') || rawType.includes('Book')));
+
+  if (!allowsRating && 'aggregateRating' in item) {
+    const copy = { ...item };
+    delete copy['aggregateRating'];
+    return copy;
+  }
+
+  return item;
+}
+
 export function formatJsonLdGraph(
   schemas: Array<Record<string, unknown>>
 ): Record<string, unknown> {
@@ -766,7 +814,7 @@ export function formatJsonLdGraph(
     if (Array.isArray(s['@graph'])) {
       for (const item of s['@graph']) {
         if (item && typeof item === 'object') {
-          const c = { ...(item as Record<string, unknown>) };
+          const c = cleanJsonLdItemForGoogle({ ...(item as Record<string, unknown>) });
           delete c['@context'];
           const key = `${c['@type'] || ''}::${c['@id'] || c['name'] || c['headline'] || ''}`;
           if (key.length > 2 && seenTypesAndIds.has(key)) continue;
@@ -775,7 +823,7 @@ export function formatJsonLdGraph(
         }
       }
     } else {
-      const copy = { ...s };
+      const copy = cleanJsonLdItemForGoogle({ ...s });
       delete copy['@context'];
       const key = `${copy['@type'] || ''}::${copy['@id'] || copy['name'] || copy['headline'] || ''}`;
       if (key.length > 2 && seenTypesAndIds.has(key)) continue;
@@ -857,22 +905,21 @@ export function buildSeoMetadata(input: RouteSeoInput): SeoPayload {
     const canonicalUrl = `${cleanBase}/post/${slug}`;
     const ogImage = resolveAbsoluteUrl(cleanBase, selectedNews.thumbnail_url);
     const tags = getNewsTags(selectedNews);
-    const rating = ratingResolver('news', selectedNews.id);
     const localizedTitle = getLocalizedField(selectedNews, 'title', lang);
     const localizedExcerpt = getLocalizedField(selectedNews, 'excerpt', lang);
     const localizedContent = getLocalizedField(selectedNews, 'content', lang);
     const localizedDesc = truncateDescription(localizedExcerpt || localizedContent);
 
+    // Google Search Rich Results strictly allows AggregateRating on SoftwareApplication and Book schemas,
+    // NOT on Article schemas. Article schema must strictly use valid Google Rich Result properties:
+    // headline, description, image, datePublished, dateModified, author, publisher, mainEntityOfPage, inLanguage.
     const articleSchema: Record<string, unknown> = {
       '@type': 'Article',
       headline: localizedTitle,
       description: localizedDesc,
-      inLanguage: [...SEO_SUPPORTED_LANGUAGES],
       image: [ogImage],
       datePublished: selectedNews.created_at,
       dateModified: selectedNews.created_at,
-      articleSection: selectedNews.category,
-      keywords: tags.join(', '),
       author: {
         '@type': 'Organization',
         name: 'Gerd Hub',
@@ -883,14 +930,7 @@ export function buildSeoMetadata(input: RouteSeoInput): SeoPayload {
         '@type': 'WebPage',
         '@id': canonicalUrl,
       },
-      isAccessibleForFree: true,
-      aggregateRating: {
-        '@type': 'AggregateRating',
-        ratingValue: rating.average.toFixed(1),
-        ratingCount: rating.count,
-        bestRating: '5',
-        worstRating: '1',
-      },
+      inLanguage: [...SEO_SUPPORTED_LANGUAGES],
     };
 
     const breadcrumbs = buildBreadcrumbSchema([
@@ -1015,7 +1055,7 @@ export function buildSeoMetadata(input: RouteSeoInput): SeoPayload {
     ];
 
     const bookSchema: Record<string, unknown> = {
-      '@type': 'DigitalDocument',
+      '@type': 'Book',
       name: localizedTitle,
       headline: localizedTitle,
       description: truncateDescription(rawLocalizedDesc, 220),

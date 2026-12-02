@@ -1053,6 +1053,39 @@ async function startServer() {
     res.json({ ok: true, ...currentAdsPolicy });
   });
 
+  // 7.5. Dynamic Site Feature Visibility Toggles
+  const currentSiteFeatures = {
+    support_donations: true,
+    premium_consulting: true,
+    ai_background_remover: true,
+    community_requests: true,
+    user_comments: true,
+    updated_at: new Date().toISOString(),
+  };
+
+  app.get('/api/site-features', (_req, res) => {
+    res.json(currentSiteFeatures);
+  });
+
+  app.post('/api/site-features', (req, res) => {
+    const {
+      support_donations,
+      premium_consulting,
+      ai_background_remover,
+      community_requests,
+      user_comments,
+    } = req.body || {};
+
+    if (typeof support_donations === 'boolean') currentSiteFeatures.support_donations = support_donations;
+    if (typeof premium_consulting === 'boolean') currentSiteFeatures.premium_consulting = premium_consulting;
+    if (typeof ai_background_remover === 'boolean') currentSiteFeatures.ai_background_remover = ai_background_remover;
+    if (typeof community_requests === 'boolean') currentSiteFeatures.community_requests = community_requests;
+    if (typeof user_comments === 'boolean') currentSiteFeatures.user_comments = user_comments;
+
+    currentSiteFeatures.updated_at = new Date().toISOString();
+    res.json({ ok: true, ...currentSiteFeatures });
+  });
+
   // 8. Dynamic /robots.txt
   app.get('/robots.txt', (req, res) => {
     const baseUrl = getBaseAppUrl(req);

@@ -34,6 +34,81 @@ function upsertHreflang(lang: string, href: string): void {
   link.setAttribute('href', href);
 }
 
+const GOOGLE_VALID_ARTICLE_KEYS = new Set([
+  '@context',
+  '@type',
+  '@id',
+  'headline',
+  'description',
+  'image',
+  'datePublished',
+  'dateModified',
+  'author',
+  'publisher',
+  'mainEntityOfPage',
+  'inLanguage',
+]);
+
+/**
+ * Ensures Google Search Console Rich Results compliance:
+ * 1. Removes aggregateRating from Article / BlogPosting schemas (which causes
+ *    "Review snippets: Invalid object type for field <parent_node>").
+ * 2. Restricts Article schemas strictly to valid Google Rich Result properties:
+ *    headline, description, image, datePublished, dateModified, author, publisher,
+ *    mainEntityOfPage, inLanguage.
+ * 3. Keeps aggregateRating strictly on SoftwareApplication (Apps) and Book schemas.
+ */
+export function sanitizeJsonLdSchemasForGoogle(
+  schemas: Array<Record<string, unknown>>
+): Array<Record<string, unknown>> {
+  const sanitizeItem = (item: Record<string, unknown>): Record<string, unknown> => {
+    const rawType = item['@type'];
+    const typeStr = typeof rawType === 'string' ? rawType : '';
+    const isArticle =
+      typeStr === 'Article' ||
+      typeStr === 'NewsArticle' ||
+      typeStr === 'BlogPosting';
+
+    if (isArticle) {
+      const cleanArticle: Record<string, unknown> = {};
+      for (const [key, value] of Object.entries(item)) {
+        if (GOOGLE_VALID_ARTICLE_KEYS.has(key) && value !== undefined) {
+          cleanArticle[key] = value;
+        }
+      }
+      delete cleanArticle['aggregateRating'];
+      return cleanArticle;
+    }
+
+    const allowsRating =
+      typeStr === 'SoftwareApplication' ||
+      typeStr === 'Book' ||
+      (Array.isArray(rawType) &&
+        (rawType.includes('SoftwareApplication') || rawType.includes('Book')));
+
+    if (!allowsRating && 'aggregateRating' in item) {
+      const copy = { ...item };
+      delete copy['aggregateRating'];
+      return copy;
+    }
+
+    return item;
+  };
+
+  return schemas.map((s) => {
+    if (!s) return s;
+    if (Array.isArray(s['@graph'])) {
+      return {
+        ...s,
+        '@graph': (s['@graph'] as Array<Record<string, unknown>>).map((sub) =>
+          sub && typeof sub === 'object' ? sanitizeItem(sub as Record<string, unknown>) : sub
+        ),
+      };
+    }
+    return sanitizeItem(s);
+  });
+}
+
 function upsertJsonLd(schemas: Array<Record<string, unknown>>): void {
   let script = document.getElementById('gerd-seo-jsonld') as HTMLScriptElement | null;
   if (!script) {
@@ -42,7 +117,8 @@ function upsertJsonLd(schemas: Array<Record<string, unknown>>): void {
     script.type = 'application/ld+json';
     document.head.appendChild(script);
   }
-  const graph = formatJsonLdGraph(schemas);
+  const sanitized = sanitizeJsonLdSchemasForGoogle(schemas);
+  const graph = formatJsonLdGraph(sanitized);
   script.textContent = JSON.stringify(graph).replace(/</g, '\\u003c');
 }
 
