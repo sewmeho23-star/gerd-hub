@@ -1,4 +1,4 @@
-import { SeoPayload } from '../types';
+import { AppItem, SeoPayload } from '../types';
 import { formatJsonLdGraph, TARGETED_HREFLANG_CODES } from './seo';
 
 function upsertMeta(attr: 'name' | 'property', key: string, content: string): void {
@@ -50,13 +50,77 @@ const GOOGLE_VALID_ARTICLE_KEYS = new Set([
 ]);
 
 /**
+ * Builds a rich, Google-compliant SoftwareApplication JSON-LD schema with technical metadata:
+ * package_name, min_android, sha256_hash, virustotal_url, and old_versions.
+ */
+export function buildSoftwareApplicationJsonLd(
+  app: AppItem,
+  canonicalUrl?: string
+): Record<string, unknown> {
+  const versionLabel = (app.version || '').trim() || '1.0.0';
+  const sizeMb =
+    typeof app.size_mb === 'number' && Number.isFinite(app.size_mb) ? app.size_mb : 10;
+
+  const schema: Record<string, unknown> = {
+    '@context': 'https://schema.org',
+    '@type': 'SoftwareApplication',
+    name: app.title,
+    headline: app.title,
+    description: app.description,
+    applicationCategory: app.category || 'UtilitiesApplication',
+    operatingSystem: app.min_android ? `Android ${app.min_android}` : 'Android',
+    softwareVersion: versionLabel,
+    ...(app.min_android ? { softwareRequirements: app.min_android } : {}),
+    fileSize: `${sizeMb} MB`,
+    isAccessibleForFree: true,
+    image: app.icon_url || app.thumbnail_url,
+    url: canonicalUrl,
+    ...(app.package_name
+      ? { identifier: app.package_name, bundleId: app.package_name }
+      : {}),
+    ...(app.sha256_hash
+      ? { sha256: app.sha256_hash, checksum: app.sha256_hash }
+      : {}),
+    ...(app.virustotal_url
+      ? { securityScreening: app.virustotal_url, sameAs: [app.virustotal_url] }
+      : {}),
+    ...(app.apk_url ? { downloadUrl: app.apk_url } : {}),
+    author: {
+      '@type': 'Organization',
+      name: app.developer || 'Gerd Hub',
+    },
+    offers: {
+      '@type': 'Offer',
+      price: '0',
+      priceCurrency: 'USD',
+    },
+    ...(Array.isArray(app.old_versions) && app.old_versions.length > 0
+      ? {
+          releaseHistory: app.old_versions.map((v) => ({
+            '@type': 'SoftwareApplication',
+            operatingSystem: 'Android',
+            softwareVersion: v.version,
+            ...(v.size_mb ? { fileSize: `${v.size_mb} MB` } : {}),
+            ...(v.download_url ? { downloadUrl: v.download_url } : {}),
+            ...(v.release_date ? { datePublished: v.release_date } : {}),
+          })),
+        }
+      : {}),
+  };
+
+  return schema;
+}
+
+/**
  * Ensures Google Search Console Rich Results compliance:
  * 1. Removes aggregateRating from Article / BlogPosting schemas (which causes
  *    "Review snippets: Invalid object type for field <parent_node>").
  * 2. Restricts Article schemas strictly to valid Google Rich Result properties:
  *    headline, description, image, datePublished, dateModified, author, publisher,
  *    mainEntityOfPage, inLanguage.
- * 3. Keeps aggregateRating strictly on SoftwareApplication (Apps) and Book schemas.
+ * 3. Formats SoftwareApplication schemas with technical properties (package_name,
+ *    min_android, sha256_hash, virustotal_url, old_versions).
+ * 4. Keeps aggregateRating strictly on SoftwareApplication (Apps) and Book schemas.
  */
 export function sanitizeJsonLdSchemasForGoogle(
   schemas: Array<Record<string, unknown>>
@@ -78,6 +142,38 @@ export function sanitizeJsonLdSchemasForGoogle(
       }
       delete cleanArticle['aggregateRating'];
       return cleanArticle;
+    }
+
+    if (typeStr === 'SoftwareApplication') {
+      const appSchema = { ...item };
+      if (item.package_name && typeof item.package_name === 'string') {
+        appSchema.identifier = item.package_name;
+        appSchema.bundleId = item.package_name;
+      }
+      if (item.min_android && typeof item.min_android === 'string') {
+        appSchema.softwareRequirements = item.min_android;
+        if (!appSchema.operatingSystem || appSchema.operatingSystem === 'Android') {
+          appSchema.operatingSystem = `Android ${item.min_android}`;
+        }
+      }
+      if (item.sha256_hash && typeof item.sha256_hash === 'string') {
+        appSchema.sha256 = item.sha256_hash;
+        appSchema.checksum = item.sha256_hash;
+      }
+      if (item.virustotal_url && typeof item.virustotal_url === 'string') {
+        appSchema.securityScreening = item.virustotal_url;
+      }
+      if (Array.isArray(item.old_versions) && item.old_versions.length > 0) {
+        appSchema.releaseHistory = (item.old_versions as Array<Record<string, unknown>>).map((v) => ({
+          '@type': 'SoftwareApplication',
+          operatingSystem: 'Android',
+          softwareVersion: v.version,
+          ...(v.size_mb ? { fileSize: `${v.size_mb} MB` } : {}),
+          ...(v.download_url ? { downloadUrl: v.download_url } : {}),
+          ...(v.release_date ? { datePublished: v.release_date } : {}),
+        }));
+      }
+      return appSchema;
     }
 
     const allowsRating =

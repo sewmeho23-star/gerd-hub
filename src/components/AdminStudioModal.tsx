@@ -8,6 +8,7 @@ import {
   FileQuestion,
   FileText,
   Heart,
+  History,
   Loader2,
   Megaphone,
   MessageCircle,
@@ -63,6 +64,7 @@ import {
   AdminStudioTab,
   AppItem,
   AppLanguage,
+  AppVersionHistory,
   BookItem,
   ConsultingPackage,
   ConsultingSettings,
@@ -396,6 +398,14 @@ export const AdminStudioModal: React.FC<AdminStudioModalProps> = ({
   const [appIcon, setAppIcon] = useState('/assets/app-pulse.svg');
   const [appApk, setAppApk] = useState('/assets/kinetix-demo.apk');
   const [appShots, setAppShots] = useState('/assets/shot-1.svg, /assets/shot-2.svg');
+  const [appPackageName, setAppPackageName] = useState('');
+  const [appMinAndroid, setAppMinAndroid] = useState('Android 8.0+');
+  const [appSha256, setAppSha256] = useState('');
+  const [appVirusTotal, setAppVirusTotal] = useState('');
+  const [appOldVersions, setAppOldVersions] = useState<AppVersionHistory[]>([]);
+  const [newOldVerTag, setNewOldVerTag] = useState('');
+  const [newOldVerSize, setNewOldVerSize] = useState('');
+  const [newOldVerUrl, setNewOldVerUrl] = useState('');
 
   // Book Form State
   const [bookTitle, setBookTitle] = useState('');
@@ -780,6 +790,14 @@ export const AdminStudioModal: React.FC<AdminStudioModalProps> = ({
     setAppIcon(item.icon_url);
     setAppApk(item.apk_url);
     setAppShots((item.screenshots || []).join(', '));
+    setAppPackageName(item.package_name || '');
+    setAppMinAndroid(item.min_android || 'Android 8.0+');
+    setAppSha256(item.sha256_hash || '');
+    setAppVirusTotal(item.virustotal_url || '');
+    setAppOldVersions(Array.isArray(item.old_versions) ? [...item.old_versions] : []);
+    setNewOldVerTag('');
+    setNewOldVerSize('');
+    setNewOldVerUrl('');
     setTab(AdminStudioTab.Apps);
   };
 
@@ -888,6 +906,16 @@ export const AdminStudioModal: React.FC<AdminStudioModalProps> = ({
       if (!cleanApk) {
         throw new Error('Please provide a valid HTTP(S) or relative APK/Package URL.');
       }
+      const cleanVirusTotal = appVirusTotal.trim() ? sanitizeUrl(appVirusTotal) : undefined;
+      const cleanOldVersions: AppVersionHistory[] = appOldVersions
+        .map((v) => ({
+          version: sanitizePlainText(v.version, 40),
+          size_mb: Number(v.size_mb) || 0,
+          download_url: sanitizeUrl(v.download_url),
+          release_date: v.release_date,
+        }))
+        .filter((v) => v.version.length > 0 && v.download_url.length > 0);
+
       await runApiOperation(t.savingLabel, async () => {
         await saveAppPost({
           id: editingApp?.id || `app-${Date.now()}`,
@@ -914,6 +942,11 @@ export const AdminStudioModal: React.FC<AdminStudioModalProps> = ({
             .map((s) => sanitizeUrl(s))
             .filter(Boolean),
           apk_url: cleanApk,
+          package_name: appPackageName.trim() ? sanitizePlainText(appPackageName, 120) : undefined,
+          min_android: appMinAndroid.trim() ? sanitizePlainText(appMinAndroid, 80) : undefined,
+          sha256_hash: appSha256.trim() ? sanitizePlainText(appSha256, 128) : undefined,
+          virustotal_url: cleanVirusTotal,
+          old_versions: cleanOldVersions.length > 0 ? cleanOldVersions : undefined,
           created_at: editingApp?.created_at,
         });
         await onRefresh();
@@ -931,6 +964,14 @@ export const AdminStudioModal: React.FC<AdminStudioModalProps> = ({
       setAppDescAr('');
       setAppDescOm('');
       setAppDescTi('');
+      setAppPackageName('');
+      setAppMinAndroid('Android 8.0+');
+      setAppSha256('');
+      setAppVirusTotal('');
+      setAppOldVersions([]);
+      setNewOldVerTag('');
+      setNewOldVerSize('');
+      setNewOldVerUrl('');
       setTab(AdminStudioTab.Manage);
     } catch (err) {
       handleAuthRevokedIfNeeded(err);
@@ -1981,6 +2022,171 @@ export const AdminStudioModal: React.FC<AdminStudioModalProps> = ({
                   className="w-full h-11 px-3.5 rounded-xl bg-slate-50 dark:bg-[#0B0F19] border border-slate-200/85 dark:border-white/10 text-sm"
                 />
               </div>
+
+              {/* Technical Specifications & Security Fields */}
+              <div className="rounded-xl bg-slate-50 dark:bg-[#0B0F19] border border-slate-200/85 dark:border-white/10 p-4 space-y-3">
+                <div className="flex items-center gap-2">
+                  <ShieldCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                  <h4 className="font-display font-semibold text-xs text-slate-900 dark:text-slate-100 uppercase tracking-wide">
+                    Technical Specifications & Security
+                  </h4>
+                </div>
+
+                <div className="grid sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-xs font-medium mb-1">
+                      Android Package Name (package_name)
+                    </label>
+                    <input
+                      value={appPackageName}
+                      onChange={(e) => setAppPackageName(e.target.value)}
+                      placeholder="e.g. com.gerdlabs.pulse"
+                      className="w-full h-11 px-3.5 rounded-xl bg-white dark:bg-[#121826] border border-slate-200/85 dark:border-white/10 text-sm font-mono"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-medium mb-1">
+                      Minimum Android Version (min_android)
+                    </label>
+                    <input
+                      value={appMinAndroid}
+                      onChange={(e) => setAppMinAndroid(e.target.value)}
+                      placeholder="e.g. Android 8.0+ (API 26)"
+                      className="w-full h-11 px-3.5 rounded-xl bg-white dark:bg-[#121826] border border-slate-200/85 dark:border-white/10 text-sm font-mono"
+                    />
+                  </div>
+                </div>
+
+                <div className="grid sm:grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-xs font-medium mb-1">
+                      SHA-256 Checksum (sha256_hash)
+                    </label>
+                    <input
+                      value={appSha256}
+                      onChange={(e) => setAppSha256(e.target.value)}
+                      placeholder="e.g. e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+                      className="w-full h-11 px-3.5 rounded-xl bg-white dark:bg-[#121826] border border-slate-200/85 dark:border-white/10 text-xs font-mono"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-medium mb-1">
+                      VirusTotal Report URL (virustotal_url)
+                    </label>
+                    <input
+                      value={appVirusTotal}
+                      onChange={(e) => setAppVirusTotal(e.target.value)}
+                      placeholder="https://www.virustotal.com/gui/file/..."
+                      className="w-full h-11 px-3.5 rounded-xl bg-white dark:bg-[#121826] border border-slate-200/85 dark:border-white/10 text-sm"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {/* Dynamic List Builder: Old Versions & Changelog History */}
+              <div className="rounded-xl bg-slate-50 dark:bg-[#0B0F19] border border-slate-200/85 dark:border-white/10 p-4 space-y-3">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <History className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                    <h4 className="font-display font-semibold text-xs text-slate-900 dark:text-slate-100 uppercase tracking-wide">
+                      Older Versions & Archive ({appOldVersions.length})
+                    </h4>
+                  </div>
+                </div>
+
+                {appOldVersions.length > 0 ? (
+                  <div className="space-y-2">
+                    {appOldVersions.map((ver, idx) => (
+                      <div
+                        key={`${ver.version}-${idx}`}
+                        className="flex items-center justify-between gap-3 p-2.5 rounded-xl bg-white dark:bg-[#121826] border border-slate-200/85 dark:border-white/10 text-xs"
+                      >
+                        <div className="flex items-center gap-2.5 min-w-0">
+                          <span className="font-mono font-bold text-emerald-600 dark:text-emerald-400 px-2 py-0.5 rounded-md bg-emerald-500/10 shrink-0">
+                            v{ver.version}
+                          </span>
+                          {ver.size_mb ? (
+                            <span className="text-slate-500 dark:text-slate-400 font-mono shrink-0">
+                              {ver.size_mb} MB
+                            </span>
+                          ) : null}
+                          <span className="truncate text-slate-600 dark:text-slate-300 font-mono text-[11px]">
+                            {ver.download_url}
+                          </span>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setAppOldVersions((prev) => prev.filter((_, i) => i !== idx))
+                          }
+                          aria-label={`Remove version ${ver.version}`}
+                          className="p-1 rounded-lg hover:bg-rose-500/10 text-slate-400 hover:text-rose-500 transition-colors cursor-pointer shrink-0"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="text-xs text-slate-500 dark:text-slate-400">
+                    No older versions added yet. Use the form below to attach previous APK releases.
+                  </p>
+                )}
+
+                {/* Inline Add Old Version Row */}
+                <div className="pt-2 border-t border-slate-200/80 dark:border-white/10 space-y-2">
+                  <span className="block text-[11px] font-medium text-slate-700 dark:text-slate-300">
+                    Add Previous Version
+                  </span>
+                  <div className="grid sm:grid-cols-4 gap-2">
+                    <input
+                      value={newOldVerTag}
+                      onChange={(e) => setNewOldVerTag(e.target.value)}
+                      placeholder="Version (e.g. 1.2.0)"
+                      className="h-9 px-3 rounded-xl bg-white dark:bg-[#121826] border border-slate-200/85 dark:border-white/10 text-xs font-mono"
+                    />
+                    <input
+                      type="number"
+                      step="0.1"
+                      value={newOldVerSize}
+                      onChange={(e) => setNewOldVerSize(e.target.value)}
+                      placeholder="Size MB (e.g. 11.8)"
+                      className="h-9 px-3 rounded-xl bg-white dark:bg-[#121826] border border-slate-200/85 dark:border-white/10 text-xs font-mono"
+                    />
+                    <input
+                      value={newOldVerUrl}
+                      onChange={(e) => setNewOldVerUrl(e.target.value)}
+                      placeholder="Download URL (/assets/... or https://...)"
+                      className="h-9 px-3 rounded-xl bg-white dark:bg-[#121826] border border-slate-200/85 dark:border-white/10 text-xs font-mono"
+                    />
+                    <button
+                      type="button"
+                      disabled={!newOldVerTag.trim() || !newOldVerUrl.trim()}
+                      onClick={() => {
+                        if (newOldVerTag.trim() && newOldVerUrl.trim()) {
+                          setAppOldVersions((prev) => [
+                            ...prev,
+                            {
+                              version: newOldVerTag.trim(),
+                              size_mb: Number(newOldVerSize) || undefined,
+                              download_url: newOldVerUrl.trim(),
+                              release_date: new Date().toISOString(),
+                            },
+                          ]);
+                          setNewOldVerTag('');
+                          setNewOldVerSize('');
+                          setNewOldVerUrl('');
+                        }
+                      }}
+                      className="h-9 px-3 rounded-xl bg-slate-200 dark:bg-white/[0.08] hover:bg-emerald-600 hover:text-white dark:hover:bg-emerald-600 text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed shrink-0"
+                    >
+                      <Plus className="w-3.5 h-3.5" />
+                      <span>Add Version</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+
               <button
                 type="submit"
                 disabled={submitting}

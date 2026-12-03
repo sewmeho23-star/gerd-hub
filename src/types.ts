@@ -137,6 +137,13 @@ export interface NewsItem {
   created_at: string;
 }
 
+export interface AppVersionHistory {
+  version: string;
+  size_mb?: number | string;
+  download_url: string;
+  release_date?: string;
+}
+
 export interface AppItem {
   id: string;
   slug?: string;
@@ -164,6 +171,11 @@ export interface AppItem {
   thumbnail_url: string;
   screenshots: string[];
   apk_url: string;
+  package_name?: string;
+  min_android?: string;
+  sha256_hash?: string;
+  virustotal_url?: string;
+  old_versions?: AppVersionHistory[];
   rating_avg?: number;
   rating_count?: number;
   created_at: string;
