@@ -29,6 +29,7 @@ import {
   TrustBadgeKind,
 } from '../utils/socialProof';
 import { MediaThumbnail } from './MediaThumbnail';
+import { getAppPath, getBookPath, getPostPath } from '../utils/seo';
 
 const TrustBadgeInline: React.FC<{
   kind: TrustBadgeKind;
@@ -90,6 +91,8 @@ export const NewsCard: React.FC<{
           <MediaThumbnail
             src={item.thumbnail_url}
             alt={loc.title}
+            kind="news"
+            className="w-full h-full object-cover"
             width={640}
             height={360}
           />
@@ -133,7 +136,16 @@ export const NewsCard: React.FC<{
             )}
           </div>
           <h3 className="font-display font-semibold text-base text-slate-900 dark:text-slate-100 group-hover:text-emerald-600 dark:group-hover:text-emerald-400 line-clamp-2 leading-snug transition-colors duration-200">
-            {loc.title || 'Untitled'}
+            <a
+              href={getPostPath(item)}
+              onClick={(e) => {
+                e.preventDefault();
+                onSelect(item);
+              }}
+              className="hover:underline focus:outline-none focus-visible:underline text-inherit"
+            >
+              {loc.title || 'Untitled'}
+            </a>
           </h3>
           <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 line-clamp-2 mt-1.5 leading-relaxed">
             {loc.excerpt || ''}
@@ -176,10 +188,12 @@ export const AppCard: React.FC<{
       onClick={() => onSelect(item)}
       className="group rounded-[20px] bg-white dark:bg-[#121826] border border-slate-200/85 dark:border-white/10 hover:border-emerald-500/50 dark:hover:border-emerald-400/40 shadow-sm hover:shadow-lg hover:shadow-slate-900/5 dark:hover:shadow-black/40 p-4 flex items-start gap-3.5 transition-all duration-150 ease-out active:scale-95 cursor-pointer"
     >
-      <div className="w-16 h-16 rounded-2xl bg-slate-100 dark:bg-[#0B0F19] border border-slate-200/80 dark:border-white/10 overflow-hidden shrink-0 transition-transform duration-200 ease-out group-hover:scale-[1.03]">
+      <div className="w-14 h-14 rounded-2xl bg-slate-100 dark:bg-[#0B0F19] border border-slate-200/80 dark:border-white/10 overflow-hidden shrink-0 transition-transform duration-200 ease-out group-hover:scale-[1.03]">
         <MediaThumbnail
           src={item.thumbnail_url || item.icon_url}
           alt={loc.title}
+          kind="app"
+          className="w-full h-full object-cover"
           width={128}
           height={128}
         />
@@ -187,7 +201,16 @@ export const AppCard: React.FC<{
       <div className="min-w-0 flex-1">
         <div className="flex items-center justify-between gap-2">
           <h3 className="font-display font-semibold text-base text-slate-900 dark:text-slate-100 group-hover:text-emerald-600 dark:group-hover:text-emerald-400 truncate transition-colors duration-200">
-            {loc.title || 'Untitled'}
+            <a
+              href={getAppPath(item)}
+              onClick={(e) => {
+                e.preventDefault();
+                onSelect(item);
+              }}
+              className="hover:underline focus:outline-none focus-visible:underline text-inherit"
+            >
+              {loc.title || 'Untitled'}
+            </a>
           </h3>
           <TrustBadgeInline kind={badge} lang={lang} />
         </div>
@@ -235,6 +258,8 @@ export const BookCard: React.FC<{
           <MediaThumbnail
             src={item.cover_url}
             alt={loc.title}
+            kind="book"
+            className="w-full h-full object-cover"
             width={450}
             height={600}
           />
@@ -249,7 +274,16 @@ export const BookCard: React.FC<{
             <TrustBadgeInline kind={badge} lang={lang} />
           </div>
           <h3 className="font-display font-semibold text-base text-slate-900 dark:text-slate-100 group-hover:text-emerald-600 dark:group-hover:text-emerald-400 line-clamp-2 leading-snug transition-colors duration-200">
-            {loc.title || 'Untitled'}
+            <a
+              href={getBookPath(item)}
+              onClick={(e) => {
+                e.preventDefault();
+                onSelect(item);
+              }}
+              className="hover:underline focus:outline-none focus-visible:underline text-inherit"
+            >
+              {loc.title || 'Untitled'}
+            </a>
           </h3>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 truncate">
             {loc.author || 'Gerd Hub'} · {formatPageCount(item.page_count)} {t.pagesLabel}
@@ -311,6 +345,8 @@ export const MediaCard: React.FC<{
           <MediaThumbnail
             src={item.thumbnail_url || item.poster_url || item.file_url}
             alt={item.title}
+            kind="media"
+            className="w-full h-full object-cover"
             width={640}
             height={360}
           />

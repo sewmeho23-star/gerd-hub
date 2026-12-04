@@ -10,6 +10,24 @@ interface MediaThumbnailProps {
   width?: number;
   height?: number;
   forceLoad?: boolean;
+  fallbackSrc?: string;
+  kind?: 'app' | 'book' | 'news' | 'media';
+}
+
+function resolveDefaultFallback(
+  kind?: 'app' | 'book' | 'news' | 'media',
+  explicit?: string,
+  altText = ''
+): string {
+  if (explicit) return explicit;
+  const lower = altText.toLowerCase();
+  if (kind === 'app' || lower.includes('app') || lower.includes('apk')) {
+    return '/assets/app-pulse.svg';
+  }
+  if (kind === 'book' || lower.includes('book') || lower.includes('pdf')) {
+    return '/assets/book-guide.svg';
+  }
+  return '/assets/news-edge.svg';
 }
 
 export const MediaThumbnail: React.FC<MediaThumbnailProps> = ({
@@ -19,17 +37,24 @@ export const MediaThumbnail: React.FC<MediaThumbnailProps> = ({
   width = 1280,
   height = 720,
   forceLoad = false,
+  fallbackSrc,
+  kind,
 }) => {
   const [dataSaverEnabled] = useDataSaver();
   const [userLoaded, setUserLoaded] = useState(false);
   const [failed, setFailed] = useState(false);
-  const safeSrc = sanitizeUrl(src, { allowBlob: true });
+  const [triedFallback, setTriedFallback] = useState(false);
+  const defaultFallback = resolveDefaultFallback(kind, fallbackSrc, alt);
+  const safeSrc = sanitizeUrl(src, { allowBlob: true }) || defaultFallback;
+  const [currentSrc, setCurrentSrc] = useState<string>(safeSrc);
 
   const shouldBlockImage = dataSaverEnabled && !forceLoad && !userLoaded;
 
   useEffect(() => {
     setFailed(false);
+    setTriedFallback(false);
     setUserLoaded(false);
+    setCurrentSrc(safeSrc);
   }, [safeSrc]);
 
   if (shouldBlockImage) {
@@ -56,7 +81,7 @@ export const MediaThumbnail: React.FC<MediaThumbnailProps> = ({
     );
   }
 
-  if (!safeSrc || failed) {
+  if (failed) {
     return (
       <div
         className={`w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-slate-200 to-slate-300 dark:from-[#121826] dark:to-[#1A2234] text-slate-400 dark:text-slate-500 p-3 text-center ${className}`}
@@ -69,14 +94,21 @@ export const MediaThumbnail: React.FC<MediaThumbnailProps> = ({
 
   return (
     <img
-      src={safeSrc}
+      src={currentSrc}
       alt={alt}
       width={width}
       height={height}
       referrerPolicy="no-referrer"
       loading="lazy"
       decoding="async"
-      onError={() => setFailed(true)}
+      onError={() => {
+        if (!triedFallback && currentSrc !== defaultFallback) {
+          setTriedFallback(true);
+          setCurrentSrc(defaultFallback);
+        } else {
+          setFailed(true);
+        }
+      }}
       className={`w-full h-full object-cover ${className}`}
     />
   );

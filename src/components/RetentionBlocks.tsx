@@ -425,6 +425,8 @@ export const RelatedResourcesSection: React.FC<{
                 <MediaThumbnail
                   src={thumb}
                   alt={locTitle}
+                  kind={res.kind}
+                  className="w-full h-full object-cover"
                   width={128}
                   height={128}
                 />

@@ -1050,19 +1050,23 @@ function GerdHubShell({
     }
   }, [activeTab, selectedBlogCategory, legalRoute]);
 
-  const q = searchQuery.trim().toLowerCase();
+  const q = String(searchQuery ?? '').trim().toLowerCase();
   const filteredNews = useMemo(
     () =>
       news.filter((n) => {
         if (!q) return true;
+        if (!n) return false;
         const loc = getLocalizedNews(n, lang);
+        const tags = Array.isArray(n.tags) ? n.tags : [];
         return (
-          n.title.toLowerCase().includes(q) ||
-          n.excerpt.toLowerCase().includes(q) ||
-          n.category.toLowerCase().includes(q) ||
-          loc.title.toLowerCase().includes(q) ||
-          loc.excerpt.toLowerCase().includes(q) ||
-          loc.category.toLowerCase().includes(q)
+          String(n.title ?? '').toLowerCase().includes(q) ||
+          String(n.excerpt ?? '').toLowerCase().includes(q) ||
+          String(n.category ?? '').toLowerCase().includes(q) ||
+          String(n.content ?? '').toLowerCase().includes(q) ||
+          String(loc.title ?? '').toLowerCase().includes(q) ||
+          String(loc.excerpt ?? '').toLowerCase().includes(q) ||
+          String(loc.category ?? '').toLowerCase().includes(q) ||
+          tags.some((t) => String(t ?? '').toLowerCase().includes(q))
         );
       }),
     [news, q, lang]
@@ -1072,13 +1076,19 @@ function GerdHubShell({
     () =>
       apps.filter((a) => {
         if (!q) return true;
+        if (!a) return false;
         const loc = getLocalizedApp(a, lang);
+        const tags = Array.isArray(a.tags) ? a.tags : [];
         return (
-          a.title.toLowerCase().includes(q) ||
-          a.developer.toLowerCase().includes(q) ||
-          a.category.toLowerCase().includes(q) ||
-          loc.title.toLowerCase().includes(q) ||
-          loc.category.toLowerCase().includes(q)
+          String(a.title ?? '').toLowerCase().includes(q) ||
+          String(a.developer ?? '').toLowerCase().includes(q) ||
+          String(a.category ?? '').toLowerCase().includes(q) ||
+          String(a.description ?? '').toLowerCase().includes(q) ||
+          String(a.package_name ?? '').toLowerCase().includes(q) ||
+          String(loc.title ?? '').toLowerCase().includes(q) ||
+          String(loc.category ?? '').toLowerCase().includes(q) ||
+          String(loc.description ?? '').toLowerCase().includes(q) ||
+          tags.some((t) => String(t ?? '').toLowerCase().includes(q))
         );
       }),
     [apps, q, lang]
@@ -1088,14 +1098,19 @@ function GerdHubShell({
     () =>
       books.filter((b) => {
         if (!q) return true;
+        if (!b) return false;
         const loc = getLocalizedBook(b, lang);
+        const tags = Array.isArray(b.tags) ? b.tags : [];
         return (
-          b.title.toLowerCase().includes(q) ||
-          b.author.toLowerCase().includes(q) ||
-          b.description.toLowerCase().includes(q) ||
-          loc.title.toLowerCase().includes(q) ||
-          loc.author.toLowerCase().includes(q) ||
-          loc.description.toLowerCase().includes(q)
+          String(b.title ?? '').toLowerCase().includes(q) ||
+          String(b.author ?? '').toLowerCase().includes(q) ||
+          String(b.description ?? '').toLowerCase().includes(q) ||
+          String(b.category ?? '').toLowerCase().includes(q) ||
+          String(loc.title ?? '').toLowerCase().includes(q) ||
+          String(loc.author ?? '').toLowerCase().includes(q) ||
+          String(loc.description ?? '').toLowerCase().includes(q) ||
+          String(loc.category ?? '').toLowerCase().includes(q) ||
+          tags.some((t) => String(t ?? '').toLowerCase().includes(q))
         );
       }),
     [books, q, lang]
@@ -1106,19 +1121,22 @@ function GerdHubShell({
       media.filter(
         (m) =>
           !q ||
-          m.title.toLowerCase().includes(q) ||
-          m.caption.toLowerCase().includes(q)
+          (Boolean(m) &&
+            (String(m.title ?? '').toLowerCase().includes(q) ||
+              String(m.caption ?? '').toLowerCase().includes(q) ||
+              String(m.type ?? '').toLowerCase().includes(q) ||
+              String(m.resolution_or_duration ?? '').toLowerCase().includes(q)))
       ),
     [media, q]
   );
 
   const audioTracks = useMemo(
-    () => media.filter((m) => m.type === 'audio'),
+    () => media.filter((m) => m?.type === 'audio'),
     [media]
   );
 
   const visualMedia = useMemo(
-    () => media.filter((m) => m.type !== 'audio'),
+    () => media.filter((m) => m?.type !== 'audio'),
     [media]
   );
 
@@ -1126,7 +1144,7 @@ function GerdHubShell({
     const seen = new Set<string>();
     const list: string[] = [];
     for (const item of news) {
-      const cat = item.category?.trim();
+      const cat = String(item?.category ?? '').trim();
       if (!cat) continue;
       const key = cat.toLowerCase();
       if (!seen.has(key)) {
@@ -1139,32 +1157,34 @@ function GerdHubShell({
 
   const activeBlogCategory = useMemo(() => {
     if (selectedBlogCategory === 'ALL') return 'ALL';
+    const target = String(selectedBlogCategory ?? '').toLowerCase();
+    const targetSlug = slugify(selectedBlogCategory ?? '');
     const match = blogCategories.find(
       (cat) =>
-        cat.toLowerCase() === selectedBlogCategory.toLowerCase() ||
-        slugify(cat) === slugify(selectedBlogCategory)
+        String(cat ?? '').toLowerCase() === target ||
+        slugify(String(cat ?? '')) === targetSlug
     );
     return match || 'ALL';
   }, [selectedBlogCategory, blogCategories]);
 
   const filteredBlogByCategory = useMemo(() => {
     if (activeBlogCategory === 'ALL') return news;
-    const target = activeBlogCategory.toLowerCase();
-    return news.filter((item) => item.category?.trim().toLowerCase() === target);
+    const target = String(activeBlogCategory ?? '').toLowerCase();
+    return news.filter((item) => String(item?.category ?? '').trim().toLowerCase() === target);
   }, [news, activeBlogCategory]);
 
   const tagMatchedNews = useMemo(
-    () => (activeTag ? news.filter((n) => itemMatchesTag(getNewsTags(n), activeTag)) : []),
+    () => (activeTag ? news.filter((n) => n && itemMatchesTag(getNewsTags(n), activeTag)) : []),
     [news, activeTag]
   );
 
   const tagMatchedApps = useMemo(
-    () => (activeTag ? apps.filter((a) => itemMatchesTag(getAppTags(a), activeTag)) : []),
+    () => (activeTag ? apps.filter((a) => a && itemMatchesTag(getAppTags(a), activeTag)) : []),
     [apps, activeTag]
   );
 
   const tagMatchedBooks = useMemo(
-    () => (activeTag ? books.filter((b) => itemMatchesTag(getBookTags(b), activeTag)) : []),
+    () => (activeTag ? books.filter((b) => b && itemMatchesTag(getBookTags(b), activeTag)) : []),
     [books, activeTag]
   );
 
@@ -1172,27 +1192,30 @@ function GerdHubShell({
     const seen = new Set<string>();
     const list: string[] = [];
     for (const n of news) {
+      if (!n) continue;
       for (const tag of getNewsTags(n)) {
         const s = tagToSlug(tag);
-        if (!seen.has(s)) {
+        if (s && !seen.has(s)) {
           seen.add(s);
           list.push(tag);
         }
       }
     }
     for (const a of apps) {
+      if (!a) continue;
       for (const tag of getAppTags(a)) {
         const s = tagToSlug(tag);
-        if (!seen.has(s)) {
+        if (s && !seen.has(s)) {
           seen.add(s);
           list.push(tag);
         }
       }
     }
     for (const b of books) {
+      if (!b) continue;
       for (const tag of getBookTags(b)) {
         const s = tagToSlug(tag);
-        if (!seen.has(s)) {
+        if (s && !seen.has(s)) {
           seen.add(s);
           list.push(tag);
         }
@@ -1246,7 +1269,7 @@ function GerdHubShell({
   ];
 
   const getCategoryIcon = (category: string): React.ReactNode => {
-    const key = category.trim().toLowerCase();
+    const key = String(category ?? '').trim().toLowerCase();
     if (key === 'all') return <Layers className="w-3.5 h-3.5 shrink-0" />;
     if (/(tech|software|code|ai|compute|dev)/.test(key)) {
       return <Cpu className="w-3.5 h-3.5 shrink-0" />;
@@ -2167,7 +2190,8 @@ function GerdHubShell({
                 </button>
                 {blogCategories.map((category) => {
                   const isActive =
-                    activeBlogCategory.toLowerCase() === category.toLowerCase();
+                    String(activeBlogCategory ?? '').toLowerCase() ===
+                    String(category ?? '').toLowerCase();
                   return (
                     <button
                       key={category}

@@ -438,6 +438,7 @@ export const AdminStudioModal: React.FC<AdminStudioModalProps> = ({
   // Auto-Image Compressor & WebP Optimizer badge states
   const [newsImgBadge, setNewsImgBadge] = useState<string | null>(null);
   const [appImgBadge, setAppImgBadge] = useState<string | null>(null);
+  const [appShotsBadge, setAppShotsBadge] = useState<string | null>(null);
   const [bookImgBadge, setBookImgBadge] = useState<string | null>(null);
   const [mediaImgBadge, setMediaImgBadge] = useState<string | null>(null);
   const [mediaThumbBadge, setMediaThumbBadge] = useState<string | null>(null);
@@ -1244,7 +1245,7 @@ export const AdminStudioModal: React.FC<AdminStudioModalProps> = ({
       } · ${formatPublishedDate(m.created_at, lang)}`,
       onEdit: () => loadMediaForEdit(m),
     })),
-  ].filter((item) => !q || item.title.toLowerCase().includes(q) || item.meta.toLowerCase().includes(q));
+  ].filter((item) => !q || String(item?.title ?? '').toLowerCase().includes(q) || String(item?.meta ?? '').toLowerCase().includes(q));
 
   const tabs: { id: AdminStudioTab; label: string }[] = [
     {
@@ -2019,8 +2020,40 @@ export const AdminStudioModal: React.FC<AdminStudioModalProps> = ({
                 <input
                   value={appShots}
                   onChange={(e) => setAppShots(e.target.value)}
-                  className="w-full h-11 px-3.5 rounded-xl bg-slate-50 dark:bg-[#0B0F19] border border-slate-200/85 dark:border-white/10 text-sm"
+                  placeholder="https://.../shot1.webp, https://.../shot2.webp"
+                  className="w-full h-11 px-3.5 rounded-xl bg-slate-50 dark:bg-[#0B0F19] border border-slate-200/85 dark:border-white/10 text-sm font-mono"
                 />
+                <div className="flex flex-wrap items-center gap-2 mt-2">
+                  <input
+                    type="file"
+                    accept="image/*"
+                    onChange={async (e) => {
+                      const f = e.target.files?.[0];
+                      if (f) {
+                        setAppShotsBadge('Optimizing to WebP < 130 KB...');
+                        try {
+                          const result = await optimizeImageToWebpSub130KB(f);
+                          setAppShotsBadge(result.badgeText);
+                          const url = await runApiOperation(t.adminUploadingAsset, () =>
+                            uploadAssetFile('media-assets', result.file)
+                          );
+                          setAppShots((prev) => (prev.trim() ? `${prev.trim()}, ${url}` : url));
+                        } catch (err) {
+                          setAppShotsBadge(null);
+                          handleAuthRevokedIfNeeded(err);
+                          onToast(err instanceof Error ? err.message : 'Upload failed', 'error');
+                        }
+                      }
+                    }}
+                    className="block flex-1 min-w-[200px] text-xs text-slate-500 file:me-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:bg-slate-200 dark:file:bg-white/[0.08] file:text-xs cursor-pointer"
+                  />
+                  {appShotsBadge && (
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 text-xs font-medium shrink-0 animate-in fade-in">
+                      <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+                      <span>{appShotsBadge}</span>
+                    </span>
+                  )}
+                </div>
               </div>
 
               {/* Technical Specifications & Security Fields */}

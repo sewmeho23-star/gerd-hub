@@ -405,6 +405,8 @@ export const MediaDownloaderCard: React.FC<MediaDownloaderCardProps> = ({
                 <MediaThumbnail
                   src={sanitizeUrl(resolved.thumbnailUrl, { allowDataImage: true }) || '/assets/media-demo-poster.svg'}
                   alt={resolved.title}
+                  kind="media"
+                  className="w-full h-full object-cover"
                 />
               )}
             </div>

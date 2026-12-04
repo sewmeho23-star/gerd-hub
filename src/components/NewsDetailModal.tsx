@@ -718,6 +718,7 @@ export const NewsDetailModal: React.FC<NewsDetailModalProps> = ({
                 <MediaThumbnail
                   src={resolveImageSrc(currentSlide.url)}
                   alt={currentSlide.caption || locArticle.title}
+                  kind="news"
                   width={1280}
                   height={720}
                   className="w-full h-full object-cover"
@@ -780,6 +781,8 @@ export const NewsDetailModal: React.FC<NewsDetailModalProps> = ({
                           : resolveImageSrc(slide.url)
                       }
                       alt={slide.caption || `${effectiveArticle.title} slide ${idx + 1}`}
+                      kind="news"
+                      className="w-full h-full object-cover"
                       width={160}
                       height={96}
                     />

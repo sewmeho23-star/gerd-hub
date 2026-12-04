@@ -58,6 +58,8 @@ export const ContinueReadingShelf: React.FC<ContinueReadingShelfProps> = ({
                 <MediaThumbnail
                   src={entry.thumbnailUrl}
                   alt={entry.title}
+                  kind={isBook ? 'book' : 'news'}
+                  className="w-full h-full object-cover"
                   width={128}
                   height={160}
                 />

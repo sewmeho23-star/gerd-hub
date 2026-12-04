@@ -68,6 +68,7 @@ export const MediaLightboxModal: React.FC<MediaLightboxModalProps> = ({
             <MediaThumbnail
               src={safeFileUrl}
               alt={item.title}
+              kind="media"
               className="max-h-dvh-media w-auto object-contain"
             />
           </div>

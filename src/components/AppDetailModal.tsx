@@ -14,6 +14,8 @@ import {
   Smartphone,
   Sparkles,
   Star,
+  ZoomIn,
+  X,
 } from 'lucide-react';
 import { QrCodeShareModal } from './QrCodeShareModal';
 import { I18N } from '../i18n';
@@ -82,6 +84,7 @@ export const AppDetailModal: React.FC<AppDetailModalProps> = ({
   const [preparingDownload, setPreparingDownload] = useState(false);
   const [savedOffline, setSavedOffline] = useState(false);
   const [showQrModal, setShowQrModal] = useState(false);
+  const [lightboxImage, setLightboxImage] = useState<string | null>(null);
 
   React.useEffect(() => {
     let mounted = true;
@@ -293,6 +296,8 @@ export const AppDetailModal: React.FC<AppDetailModalProps> = ({
               <MediaThumbnail
                 src={app.icon_url || app.thumbnail_url}
                 alt={app.title}
+                kind="app"
+                className="w-full h-full object-cover"
                 width={224}
                 height={224}
               />
@@ -394,21 +399,46 @@ export const AppDetailModal: React.FC<AppDetailModalProps> = ({
 
           {app.screenshots && app.screenshots.length > 0 && (
             <div>
-              <h2 className="font-display font-semibold text-base text-slate-900 dark:text-slate-100 mb-3">
-                {t.screenshots}
-              </h2>
-              <div className="flex gap-3 overflow-x-auto no-scrollbar pb-2">
+              <div className="flex items-center justify-between mb-3">
+                <h2 className="font-display font-semibold text-base text-slate-900 dark:text-slate-100">
+                  {t.screenshots}
+                </h2>
+                <span className="text-xs text-slate-500 dark:text-slate-400 font-mono">
+                  {app.screenshots.length} {app.screenshots.length === 1 ? 'preview' : 'previews'}
+                </span>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                 {app.screenshots.map((shot, idx) => (
                   <div
                     key={`${shot}-${idx}`}
-                    className="w-44 sm:w-52 aspect-[9/16] rounded-[20px] bg-white dark:bg-[#121826] border border-slate-200/85 dark:border-white/10 overflow-hidden shrink-0"
+                    onClick={() => setLightboxImage(shot)}
+                    className="group relative aspect-video rounded-xl border border-white/10 overflow-hidden bg-slate-900 cursor-zoom-in transition-all duration-200 hover:border-emerald-500/50 hover:shadow-lg hover:shadow-emerald-500/10"
+                    role="button"
+                    tabIndex={0}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        setLightboxImage(shot);
+                      }
+                    }}
+                    aria-label={`View screenshot ${idx + 1} full size`}
                   >
                     <MediaThumbnail
                       src={shot}
                       alt={`${app.title} screenshot ${idx + 1}`}
-                      width={360}
-                      height={640}
+                      kind="app"
+                      className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+                      width={640}
+                      height={360}
                     />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-200 flex items-end justify-between p-3 pointer-events-none">
+                      <span className="text-[11px] font-medium text-white/95 bg-black/50 px-2 py-0.5 rounded-md backdrop-blur-sm">
+                        Screenshot #{idx + 1}
+                      </span>
+                      <span className="w-7 h-7 rounded-full bg-white/25 backdrop-blur-md text-white flex items-center justify-center shadow-sm">
+                        <ZoomIn className="w-3.5 h-3.5" />
+                      </span>
+                    </div>
                   </div>
                 ))}
               </div>
@@ -683,6 +713,41 @@ export const AppDetailModal: React.FC<AppDetailModalProps> = ({
         onToast={onToast}
         lang={lang}
       />
+
+      {/* Screenshot Lightbox Preview Modal */}
+      {lightboxImage && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          className="fixed inset-0 z-[120] bg-black/90 backdrop-blur-md flex flex-col items-center justify-center p-4 animate-in fade-in duration-150"
+          onClick={() => setLightboxImage(null)}
+        >
+          <div className="absolute top-4 right-4 z-10 flex items-center gap-2">
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                setLightboxImage(null);
+              }}
+              className="w-10 h-10 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center backdrop-blur-sm transition-all"
+              aria-label="Close preview"
+            >
+              <X className="w-5 h-5" />
+            </button>
+          </div>
+          <div
+            className="relative max-w-5xl max-h-[85vh] w-full aspect-video rounded-2xl overflow-hidden border border-white/10 bg-slate-950 flex items-center justify-center shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <MediaThumbnail
+              src={lightboxImage}
+              alt="Screenshot Preview"
+              kind="app"
+              className="w-full h-full object-contain"
+            />
+          </div>
+        </div>
+      )}
     </div>
   );
 };

@@ -199,6 +199,8 @@ export const BookDetailModal: React.FC<BookDetailModalProps> = ({
               <MediaThumbnail
                 src={book.cover_url}
                 alt={locBook.title}
+                kind="book"
+                className="w-full h-full object-cover"
                 width={300}
                 height={400}
               />

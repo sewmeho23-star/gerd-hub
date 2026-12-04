@@ -21,11 +21,11 @@ export const GLOCAL_CORE_KEYWORDS =
 export const MULTILINGUAL_CORE_KEYWORDS = GLOCAL_CORE_KEYWORDS;
 
 export const DEFAULT_SEO_TITLE =
-  'Gerd Hub - Free Verified Android APKs, Educational PDF Library, AI Tools & Ethiopian Guides';
+  'Gerd Hub - Free Verified Android APKs, AI Photo Tools, PDF Books & Tech Guides';
 export const DEFAULT_SEO_DESCRIPTION =
-  'Gerd Hub is the premier glocal digital library: Free Verified Android APKs, Educational PDF Books, AI Background Remover, and step-by-step Telebirr, CBE & tech guides in English, Amharic (አማርኛ), Arabic (العربية), Afaan Oromoo, and Tigrinya (ትግርኛ).';
+  'Download safe, SHA-256 verified official Android APKs (Telegram, CapCut, VLC), read free educational PDF books, remove photo backgrounds with AI, and explore step-by-step mobile tech guides.';
 export const DEFAULT_SEO_KEYWORDS =
-  `Gerd Hub, free Android apps, verified APKs, educational PDFs, AI background remover, AI tools, Ethiopian apps, Telebirr guides, CBE Birr tutorials, Amharic PDF books, free software Ethiopia, offline learning, tech tutorials, digital library, ${GLOCAL_CORE_KEYWORDS}`;
+  `verified Android APKs, download safe APK, SHA-256 checksum, free educational PDF books, AI background remover, remove photo background free, Telegram APK, CapCut APK, VLC Android, tech tutorials, Ethiopian tech guides, digital library, Gerd Hub, Free Verified Android APKs, AI Photo Tools, PDF Books & Tech Guides, ${GLOCAL_CORE_KEYWORDS}`;
 
 export const DEFAULT_SEO_TITLE_AR =
   'Gerd Hub - تطبيقات أندرويد مجانية وموثوقة، كتب PDF تعليمية، أدوات الذكاء الاصطناعي وأدلة تقنية';
@@ -132,44 +132,47 @@ export function getBookPath(item: Pick<BookItem, 'id' | 'title' | 'slug'>): stri
 }
 
 export function findNewsBySlugOrId(list: NewsItem[], slugOrId: string): NewsItem | null {
-  const target = decodeURIComponent(slugOrId).trim().toLowerCase();
+  if (!Array.isArray(list) || !slugOrId) return null;
+  const target = decodeURIComponent(String(slugOrId)).trim().toLowerCase();
   if (!target) return null;
   return (
-    list.find((n) => n.id.toLowerCase() === target) ||
-    list.find((n) => getNewsSlug(n) === target) ||
-    list.find((n) => getNewsSlug(n) === slugify(target)) ||
+    list.find((n) => n && String(n.id ?? '').toLowerCase() === target) ||
+    list.find((n) => n && getNewsSlug(n) === target) ||
+    list.find((n) => n && getNewsSlug(n) === slugify(target)) ||
     null
   );
 }
 
 export function findAppBySlugOrId(list: AppItem[], slugOrId: string): AppItem | null {
-  const target = decodeURIComponent(slugOrId).trim().toLowerCase();
+  if (!Array.isArray(list) || !slugOrId) return null;
+  const target = decodeURIComponent(String(slugOrId)).trim().toLowerCase();
   if (!target) return null;
   return (
-    list.find((a) => a.id.toLowerCase() === target) ||
-    list.find((a) => getAppSlug(a) === target) ||
-    list.find((a) => getAppSlug(a) === slugify(target)) ||
+    list.find((a) => a && String(a.id ?? '').toLowerCase() === target) ||
+    list.find((a) => a && getAppSlug(a) === target) ||
+    list.find((a) => a && getAppSlug(a) === slugify(target)) ||
     null
   );
 }
 
 export function findBookBySlugOrId(list: BookItem[], slugOrId: string): BookItem | null {
-  const target = decodeURIComponent(slugOrId).trim().toLowerCase();
+  if (!Array.isArray(list) || !slugOrId) return null;
+  const target = decodeURIComponent(String(slugOrId)).trim().toLowerCase();
   if (!target) return null;
   return (
-    list.find((b) => b.id.toLowerCase() === target) ||
-    list.find((b) => getBookSlug(b) === target) ||
-    list.find((b) => getBookSlug(b) === slugify(target)) ||
+    list.find((b) => b && String(b.id ?? '').toLowerCase() === target) ||
+    list.find((b) => b && getBookSlug(b) === target) ||
+    list.find((b) => b && getBookSlug(b) === slugify(target)) ||
     null
   );
 }
 
 export function tagToSlug(tag: string): string {
-  return slugify(tag, 'tag');
+  return slugify(String(tag ?? ''), 'tag');
 }
 
 function titleCaseTag(word: string): string {
-  const trimmed = word.trim();
+  const trimmed = String(word ?? '').trim();
   if (!trimmed) return '';
   if (/^[A-Z0-9.+-]{2,6}$/.test(trimmed)) return trimmed;
   return trimmed.charAt(0).toUpperCase() + trimmed.slice(1);
@@ -181,11 +184,14 @@ export function extractItemTags(
   description: string,
   explicitTags?: string[]
 ): string[] {
+  const safeTitle = String(title ?? '');
+  const safeCategory = String(primaryCategory ?? '');
+  const safeDesc = String(description ?? '');
   const seenSlugs = new Set<string>();
   const tags: string[] = [];
 
   const pushTag = (raw: string) => {
-    const cleaned = raw.trim().replace(/\s+/g, ' ');
+    const cleaned = String(raw ?? '').trim().replace(/\s+/g, ' ');
     if (!cleaned || cleaned.length < 2) return;
     const key = tagToSlug(cleaned);
     if (!key || seenSlugs.has(key)) return;
@@ -199,11 +205,11 @@ export function extractItemTags(
     }
   }
 
-  if (primaryCategory) {
-    pushTag(primaryCategory);
+  if (safeCategory) {
+    pushTag(safeCategory);
   }
 
-  const combined = `${title} ${description}`.toLowerCase();
+  const combined = `${safeTitle} ${safeDesc}`.toLowerCase();
   const domainKeywords: Array<[RegExp, string]> = [
     [/\bai\b|machine learning|llm|gemini/, 'AI Tools'],
     [/android|kotlin|webview/, 'Android'],
@@ -226,7 +232,7 @@ export function extractItemTags(
   }
 
   if (tags.length < 4) {
-    const words = title
+    const words = safeTitle
       .replace(/[^a-zA-Z0-9\s-]/g, ' ')
       .split(/\s+/)
       .filter((w) => w.length >= 4 && !STOPWORDS.has(w.toLowerCase()));
@@ -240,14 +246,17 @@ export function extractItemTags(
 }
 
 export function getNewsTags(item: NewsItem): string[] {
+  if (!item) return [];
   return extractItemTags(item.title, item.category, item.excerpt, item.tags);
 }
 
 export function getAppTags(item: AppItem): string[] {
+  if (!item) return [];
   return extractItemTags(item.title, item.category, item.description, item.tags);
 }
 
 export function getBookTags(item: BookItem): string[] {
+  if (!item) return [];
   return extractItemTags(
     item.title,
     item.category || 'Educational PDF',
@@ -257,10 +266,12 @@ export function getBookTags(item: BookItem): string[] {
 }
 
 export function itemMatchesTag(tags: string[], targetTagOrSlug: string): boolean {
+  if (!targetTagOrSlug) return false;
   const targetSlug = tagToSlug(targetTagOrSlug);
-  const targetLower = targetTagOrSlug.trim().toLowerCase();
-  return tags.some(
-    (t) => tagToSlug(t) === targetSlug || t.trim().toLowerCase() === targetLower
+  const targetLower = String(targetTagOrSlug ?? '').trim().toLowerCase();
+  const safeTags = Array.isArray(tags) ? tags : [];
+  return safeTags.some(
+    (t) => tagToSlug(String(t ?? '')) === targetSlug || String(t ?? '').trim().toLowerCase() === targetLower
   );
 }
 
@@ -594,6 +605,51 @@ export function generateNewsFaqs(article: NewsItem, lang: AppLanguage = 'en'): F
     {
       question: `Where can I find related tools and PDFs for ${category}?`,
       answer: `Scroll to the bottom of the article to click any topic tag or browse the Related Resources section for matching Android apps, PDFs, and guides.`,
+    },
+  ];
+}
+
+export function getHomepageFaqs(lang: AppLanguage = 'en'): FaqEntry[] {
+  if (lang === 'ar') {
+    return [
+      {
+        question: 'كيف يمكنني التحقق من سلامة ملف APK وتجزئة SHA-256؟',
+        answer:
+          'قارن قيمة تشفير SHA-256 المعروضة على صفحة التطبيق في منصة Gerd Hub مع الملف الذي تم تنزيله باستخدام الأمر "sha256sum file.apk" أو فحص VirusTotal المرفق للتأكد من أصالة التطبيق بنسبة 100%.',
+      },
+      {
+        question: 'كيف أقوم بتثبيت ملفات APK بأمان على نظام أندرويد؟',
+        answer:
+          'قم بتنزيل التطبيقات الموثوقة والمفحوصة حصراً من مصادر معتمدة مثل Gerd Hub، ثم اسمح بالتثبيت من مصادر غير معروفة للمتصفح الموثوق به فقط، وتأكد من تفعيل حماية Google Play Protect قبل بدء التثبيت.',
+      },
+      {
+        question: 'كيف أزيل خلفية الصور مجاناً بالذكاء الاصطناعي وبدون إنترنت؟',
+        answer:
+          'استخدم أداة إزالة خلفيات الصور بالذكاء الاصطناعي المدمجة محلياً في متصفحك عبر منصة Gerd Hub. تعالج الأداة الصور محلياً داخل جهازك دون رفع أي بيانات إلى خوادم خارجية حفاظاً على الخصوصية الكاملة.',
+      },
+    ];
+  }
+
+  return [
+    {
+      question: 'How to verify Android APK SHA-256?',
+      answer:
+        'To verify an Android APK file on Gerd Hub, compare the official cryptographic SHA-256 checksum displayed on the app detail page against your downloaded file. On Linux or macOS terminal, run "sha256sum app.apk"; on Windows PowerShell, run "Get-FileHash app.apk -Algorithm SHA256". If the hashes match, the package is 100% authentic, unmodified, and secure.',
+    },
+    {
+      question: 'How to install APK safely?',
+      answer:
+        'To safely install an APK on Android: (1) Download exclusively from verified repositories like Gerd Hub that publish cryptographic checksums and VirusTotal scan reports; (2) Go to Android Settings > Security and enable "Install unknown apps" only for your specific browser or file manager; (3) Review granted app permissions before launch; (4) Ensure Google Play Protect is kept active.',
+    },
+    {
+      question: 'How to remove image background free online?',
+      answer:
+        'Use Gerd Hub’s free client-side AI Background Remover directly in your browser. Upload any JPG, PNG, or WebP photo, and the on-device AI model automatically isolates the foreground subject and exports a transparent background PNG in seconds without uploading your personal images to any external server.',
+    },
+    {
+      question: 'Are educational PDF books on Gerd Hub completely free?',
+      answer:
+        'Yes. All educational handbooks, programming manuals, and security guides on Gerd Hub are 100% free to read online with our instant keyword-searchable PDF reader or save into your local offline library for disconnected study.',
     },
   ];
 }
@@ -1417,6 +1473,7 @@ export function buildSeoMetadata(input: RouteSeoInput): SeoPayload {
   const homeTitle = lang === 'ar' ? DEFAULT_SEO_TITLE_AR : DEFAULT_SEO_TITLE;
   const homeDesc = lang === 'ar' ? DEFAULT_SEO_DESCRIPTION_AR : DEFAULT_SEO_DESCRIPTION;
   const homeKeywords = lang === 'ar' ? DEFAULT_SEO_KEYWORDS_AR : DEFAULT_SEO_KEYWORDS;
+  const homeFaqSchema = buildFaqPageSchema(getHomepageFaqs(lang));
 
   return {
     title: homeTitle,
@@ -1425,7 +1482,7 @@ export function buildSeoMetadata(input: RouteSeoInput): SeoPayload {
     canonicalUrl: homeCanonical,
     ogType: 'website',
     ogImage: `${cleanBase}/pwa-512x512.png`,
-    jsonLd: [siteSchema, orgSchema],
+    jsonLd: [siteSchema, orgSchema, homeFaqSchema],
   };
 }
 

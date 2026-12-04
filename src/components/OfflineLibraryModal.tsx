@@ -370,6 +370,8 @@ export const OfflineLibraryModal: React.FC<OfflineLibraryModalProps> = ({
                       <MediaThumbnail
                         src={item.thumbnailUrl}
                         alt={item.title}
+                        kind={item.kind}
+                        className="w-full h-full object-cover"
                         forceLoad
                         width={128}
                         height={128}
