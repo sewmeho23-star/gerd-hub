@@ -3,6 +3,7 @@ import { ArrowRight, BookOpen, ChevronLeft, ChevronRight, Newspaper, Smartphone 
 import { I18N } from '../i18n';
 import { AppItem, AppLanguage, BookItem, NewsItem } from '../types';
 import { getLocalizedApp, getLocalizedBook, getLocalizedNews } from '../utils/localize';
+import { getAppPath, getBookPath, getPostPath } from '../utils/seo';
 
 interface HeroCarouselProps {
   lang: AppLanguage;
@@ -24,6 +25,7 @@ interface HeroSlide {
   ctaLabel: string;
   imageUrl: string;
   icon: React.ReactNode;
+  href?: string;
   onAction: () => void;
 }
 
@@ -64,6 +66,7 @@ export const HeroCarousel: React.FC<HeroCarouselProps> = ({
         ctaLabel: t.heroFeaturedStoryCta,
         imageUrl: '/src/assets/images/hero_education_hub_1795385179294.jpg',
         icon: <Newspaper className="w-3.5 h-3.5" />,
+        href: featuredNews ? getPostPath(featuredNews) : '/blog',
         onAction: () =>
           featuredNews ? onOpenNews(featuredNews) : onNavigateTab('news'),
       },
@@ -76,6 +79,7 @@ export const HeroCarousel: React.FC<HeroCarouselProps> = ({
         ctaLabel: t.heroFeaturedAppCta,
         imageUrl: '/src/assets/images/hero_mobile_apps_1795385179946.jpg',
         icon: <Smartphone className="w-3.5 h-3.5" />,
+        href: featuredApp ? getAppPath(featuredApp) : '/apps',
         onAction: () =>
           featuredApp ? onOpenApp(featuredApp) : onNavigateTab('apps'),
       },
@@ -88,6 +92,7 @@ export const HeroCarousel: React.FC<HeroCarouselProps> = ({
         ctaLabel: t.heroFeaturedBookCta,
         imageUrl: '/src/assets/images/hero_digital_library_1795385179732.jpg',
         icon: <BookOpen className="w-3.5 h-3.5" />,
+        href: featuredBook ? getBookPath(featuredBook) : '/books',
         onAction: () =>
           featuredBook ? onOpenBook(featuredBook) : onNavigateTab('books'),
       },
@@ -209,7 +214,20 @@ export const HeroCarousel: React.FC<HeroCarouselProps> = ({
                 </div>
 
                 <h2 className="font-display font-bold text-xl sm:text-2xl lg:text-3xl tracking-tight text-white text-balance line-clamp-2">
-                  {slide.title}
+                  {slide.href ? (
+                    <a
+                      href={slide.href}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        slide.onAction();
+                      }}
+                      className="hover:underline focus:outline-none focus-visible:underline text-inherit"
+                    >
+                      {slide.title}
+                    </a>
+                  ) : (
+                    slide.title
+                  )}
                 </h2>
 
                 <p className="text-xs sm:text-sm text-slate-200/90 line-clamp-2 max-w-xl leading-relaxed">
@@ -217,14 +235,28 @@ export const HeroCarousel: React.FC<HeroCarouselProps> = ({
                 </p>
 
                 <div className="pt-1 flex items-center gap-3">
-                  <button
-                    type="button"
-                    onClick={slide.onAction}
-                    className="min-h-[44px] px-4 sm:px-5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs sm:text-sm font-bold inline-flex items-center gap-2 shadow-lg shadow-emerald-950/40 active:scale-[0.98] transition-all duration-200 cursor-pointer whitespace-nowrap"
-                  >
-                    <span>{slide.ctaLabel}</span>
-                    <ArrowRight className="w-4 h-4 rtl:rotate-180" />
-                  </button>
+                  {slide.href ? (
+                    <a
+                      href={slide.href}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        slide.onAction();
+                      }}
+                      className="min-h-[44px] px-4 sm:px-5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs sm:text-sm font-bold inline-flex items-center gap-2 shadow-lg shadow-emerald-950/40 active:scale-[0.98] transition-all duration-200 cursor-pointer whitespace-nowrap"
+                    >
+                      <span>{slide.ctaLabel}</span>
+                      <ArrowRight className="w-4 h-4 rtl:rotate-180" />
+                    </a>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={slide.onAction}
+                      className="min-h-[44px] px-4 sm:px-5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs sm:text-sm font-bold inline-flex items-center gap-2 shadow-lg shadow-emerald-950/40 active:scale-[0.98] transition-all duration-200 cursor-pointer whitespace-nowrap"
+                    >
+                      <span>{slide.ctaLabel}</span>
+                      <ArrowRight className="w-4 h-4 rtl:rotate-180" />
+                    </button>
+                  )}
                 </div>
               </div>
             </div>

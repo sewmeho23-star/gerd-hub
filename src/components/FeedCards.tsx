@@ -301,9 +301,16 @@ export const BookCard: React.FC<{
               <span>{formatCompactCount(reads)}</span>
             </span>
           </span>
-          <span className="font-sans font-semibold text-emerald-600 dark:text-emerald-400">
+          <a
+            href={getBookPath(item)}
+            onClick={(e) => {
+              e.preventDefault();
+              onSelect(item);
+            }}
+            className="font-sans font-semibold text-emerald-600 dark:text-emerald-400 hover:underline cursor-pointer"
+          >
             {t.readNowBtn}
-          </span>
+          </a>
         </div>
       </div>
     </article>

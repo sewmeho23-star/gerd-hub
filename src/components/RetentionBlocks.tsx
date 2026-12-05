@@ -442,7 +442,22 @@ export const RelatedResourcesSection: React.FC<{
                   <span className="truncate">{locCategory || res.category}</span>
                 </div>
                 <p className="font-display font-semibold text-sm line-clamp-2 leading-snug mt-0.5 group-hover:text-emerald-500 transition-colors">
-                  {locTitle}
+                  <a
+                    href={
+                      res.kind === 'news'
+                        ? `/post/${res.slug}`
+                        : res.kind === 'app'
+                          ? `/app/${res.slug}`
+                          : `/book/${res.slug}`
+                    }
+                    onClick={(e) => {
+                      e.preventDefault();
+                      handleClick();
+                    }}
+                    className="hover:underline focus:outline-none focus-visible:underline text-inherit"
+                  >
+                    {locTitle}
+                  </a>
                 </p>
               </div>
               <ArrowUpRight className="w-4 h-4 text-slate-400 group-hover:text-emerald-500 shrink-0 rtl:-scale-x-100" />

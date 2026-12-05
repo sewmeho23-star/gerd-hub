@@ -1107,9 +1107,9 @@ async function startServer() {
       { loc: `${baseUrl}/apps`, lastmod: today, changefreq: 'daily', priority: '0.9' },
       { loc: `${baseUrl}/books`, lastmod: today, changefreq: 'daily', priority: '0.9' },
       { loc: `${baseUrl}/consulting`, lastmod: today, changefreq: 'weekly', priority: '0.8' },
-      { loc: `${baseUrl}/privacy-policy`, lastmod: '2026-11-23', changefreq: 'monthly', priority: '0.4' },
-      { loc: `${baseUrl}/terms-of-service`, lastmod: '2026-11-23', changefreq: 'monthly', priority: '0.4' },
       { loc: `${baseUrl}/about`, lastmod: '2026-11-23', changefreq: 'monthly', priority: '0.5' },
+      { loc: `${baseUrl}/privacy-policy`, lastmod: '2026-11-23', changefreq: 'monthly', priority: '0.5' },
+      { loc: `${baseUrl}/terms-of-service`, lastmod: '2026-11-23', changefreq: 'monthly', priority: '0.5' },
     ];
 
     const categorySlugs = new Set<string>();
@@ -1121,7 +1121,7 @@ async function startServer() {
         loc: `${baseUrl}${getPostPath(item)}`,
         lastmod: toIsoDate(item.created_at),
         changefreq: 'weekly',
-        priority: '0.8',
+        priority: '0.9',
       });
     }
 
@@ -1142,7 +1142,7 @@ async function startServer() {
         loc: `${baseUrl}${getAppPath(item)}`,
         lastmod: toIsoDate(item.created_at),
         changefreq: 'weekly',
-        priority: '0.8',
+        priority: '0.9',
       });
     }
 
