@@ -22,6 +22,7 @@ import {
   Settings,
   ShieldCheck,
   Smartphone,
+  Sparkles,
   Sun,
   Tag,
   WifiOff,
@@ -45,6 +46,7 @@ import { ConsultingSpotlightCard } from './components/ConsultingSpotlightCard';
 import { ContinueReadingShelf } from './components/ContinueReadingShelf';
 import { AppCard, BookCard, MediaCard, NewsCard } from './components/FeedCards';
 import { FloatingAppDownloadBadge } from './components/FloatingAppDownloadBadge';
+import { FreeToolsHub, FreeToolId } from './components/FreeToolsHub';
 import { HeroCarousel } from './components/HeroCarousel';
 import { InstallAppModal } from './components/InstallAppModal';
 import { LanguageDropdown } from './components/LanguageDropdown';
@@ -316,6 +318,15 @@ function safeDecodeSlugParam(raw: string): string {
   }
 }
 
+function parseToolSubRoute(pathname: string): FreeToolId {
+  const p = pathname.replace(/\/+$/, '') || '/';
+  if (p === '/tools/ai-prompt-generator') return 'ai-prompt-generator';
+  if (p === '/tools/study-timer') return 'study-timer';
+  if (p === '/tools/word-counter') return 'word-counter';
+  if (p === '/tools/ai-background-remover') return 'ai-background-remover';
+  return 'ai-prompt-generator';
+}
+
 function getTabBasePath(
   tab: NavTab,
   blogCategory = 'ALL',
@@ -332,6 +343,7 @@ function getTabBasePath(
   }
   if (tab === NavTab.Apps) return '/apps';
   if (tab === NavTab.Books) return '/books';
+  if (tab === NavTab.Tools) return '/tools';
   if (tab === NavTab.Settings) return '/settings';
   return '/';
 }
@@ -362,9 +374,13 @@ function GerdHubShell({
     if (p === '/blog' || p.startsWith('/category/')) return NavTab.News;
     if (p === '/apps') return NavTab.Apps;
     if (p === '/books') return NavTab.Books;
+    if (p === '/tools' || p.startsWith('/tools/')) return NavTab.Tools;
     if (p === '/settings') return NavTab.Settings;
     return NavTab.Home;
   });
+  const [activeToolId, setActiveToolId] = useState<FreeToolId>(() =>
+    typeof window !== 'undefined' ? parseToolSubRoute(window.location.pathname) : 'ai-prompt-generator'
+  );
   const [legalRoute, setLegalRoute] = useState<LegalRoutePath | null>(() =>
     typeof window !== 'undefined' ? parseLegalRoute(window.location.pathname) : null
   );
@@ -726,6 +742,11 @@ function GerdHubShell({
         deepLinkHandledRef.current = true;
         return;
       }
+    } else if (pathname === '/tools' || pathname.startsWith('/tools/')) {
+      setActiveTab(NavTab.Tools);
+      setActiveToolId(parseToolSubRoute(pathname));
+      deepLinkHandledRef.current = true;
+      return;
     }
 
     const params = new URLSearchParams(window.location.search);
@@ -864,6 +885,9 @@ function GerdHubShell({
           setActiveTab(NavTab.Apps);
         } else if (p === '/books') {
           setActiveTab(NavTab.Books);
+        } else if (p === '/tools' || p.startsWith('/tools/')) {
+          setActiveTab(NavTab.Tools);
+          setActiveToolId(parseToolSubRoute(p));
         } else if (p === '/settings') {
           setActiveTab(NavTab.Settings);
         } else {
@@ -959,6 +983,33 @@ function GerdHubShell({
     },
     [selectedBlogCategory]
   );
+
+  const handleNavigateTools = useCallback(
+    (toolId?: FreeToolId) => {
+      const targetId = toolId || activeToolId || 'ai-prompt-generator';
+      setActiveToolId(targetId);
+      setActiveTab(NavTab.Tools);
+      setSearchQuery('');
+      setSelectedNews(null);
+      setSelectedApp(null);
+      setSelectedBook(null);
+      setLegalRoute(null);
+      const targetPath = toolId ? `/tools/${toolId}` : '/tools';
+      if (window.location.pathname !== targetPath) {
+        window.history.pushState(null, '', targetPath);
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    },
+    [activeToolId]
+  );
+
+  const handleSelectTool = useCallback((toolId: FreeToolId) => {
+    setActiveToolId(toolId);
+    const targetPath = `/tools/${toolId}`;
+    if (window.location.pathname !== targetPath) {
+      window.history.pushState(null, '', targetPath);
+    }
+  }, []);
 
   const handleOpenConsulting = useCallback((preselectPackageId?: string) => {
     setConsultingPreselectPkgId(preselectPackageId);
@@ -1254,8 +1305,7 @@ function GerdHubShell({
     selectedApp,
     selectedBook,
     activePdfReader,
-    legalRoute,
-    showConsultingModal,
+    activeToolId,
     ratingRevision,
     lang,
   ]);
@@ -1265,6 +1315,11 @@ function GerdHubShell({
     { id: NavTab.News, label: t.navBlog, icon: <Newspaper className="w-5 h-5 shrink-0" /> },
     { id: NavTab.Apps, label: t.navApps, icon: <LayoutGrid className="w-5 h-5 shrink-0" /> },
     { id: NavTab.Books, label: t.navBooks, icon: <BookOpen className="w-5 h-5 shrink-0" /> },
+    {
+      id: NavTab.Tools,
+      label: pickLangText(lang, 'Free Tools', 'ነጻ መሣሪያዎች', 'أدوات مجانية', 'Meeshaalee', 'መሳርሒታት'),
+      icon: <Wrench className="w-5 h-5 shrink-0" />,
+    },
     { id: NavTab.Settings, label: t.navSettings, icon: <Settings className="w-5 h-5 shrink-0" /> },
   ];
 
@@ -1436,8 +1491,27 @@ function GerdHubShell({
             </div>
           </div>
 
-          {/* Right Action Controls: Consulting (Desktop), Support/Donate, Offline (Desktop), Install (Desktop), 5-Language Dropdown, Theme Toggle */}
+          {/* Right Action Controls: Free Tools, Consulting (Desktop), Support/Donate, Offline (Desktop), Install (Desktop), 5-Language Dropdown, Theme Toggle */}
           <div className="flex items-center gap-1.5 shrink-0">
+            {/* Free Tools Direct Navigation Button */}
+            <button
+              type="button"
+              onClick={() => handleNavigateTools()}
+              aria-label="Free Tools Hub"
+              className={`min-h-[40px] sm:min-h-[44px] px-2.5 sm:px-3 rounded-xl border text-[11px] sm:text-xs font-semibold inline-flex items-center gap-1 sm:gap-1.5 shadow-sm active:scale-95 transition-all duration-150 cursor-pointer shrink-0 whitespace-nowrap ${
+                activeTab === NavTab.Tools && !legalRoute && !searchQuery
+                  ? 'bg-emerald-600 border-emerald-500 text-white'
+                  : 'border-slate-200/85 dark:border-white/10 bg-white/80 dark:bg-[#121826]/90 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-white/10'
+              }`}
+            >
+              <Sparkles className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
+              <span className="hidden sm:inline">
+                {pickLangText(lang, 'Free Tools', 'ነጻ መሣሪያዎች', 'أدوات مجانية', 'Meeshaalee', 'መሳርሒታት')}
+              </span>
+              <span className="sm:hidden">
+                {pickLangText(lang, 'Tools', 'መሣሪያዎች', 'أدوات', 'Meeshaalee', 'መሳርሒታት')}
+              </span>
+            </button>
             {siteFeatures.premium_consulting && consultingSettings.is_open && (
               <button
                 type="button"
@@ -2348,6 +2422,16 @@ function GerdHubShell({
                 ))}
               </div>
             </div>
+          ) : activeTab === NavTab.Tools ? (
+            <div key="tab-tools" className="gerd-page-enter">
+              <FreeToolsHub
+                lang={lang}
+                activeToolId={activeToolId}
+                onSelectTool={handleSelectTool}
+                onLaunchBgRemover={() => setShowBgRemoverModal(true)}
+                onToast={pushToast}
+              />
+            </div>
           ) : (
             <div key="tab-settings" className="gerd-page-enter">
               <SettingsView
@@ -2503,6 +2587,21 @@ function GerdHubShell({
                 >
                   {t.aboutContactNav}
                 </a>
+                <a
+                  href="/tools"
+                  onClick={(e) => {
+                    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+                    e.preventDefault();
+                    handleNavigateTools();
+                  }}
+                  className={`min-h-[44px] inline-flex items-center transition-colors hover:text-emerald-600 dark:hover:text-emerald-400 ${
+                    activeTab === NavTab.Tools && !legalRoute
+                      ? 'text-emerald-600 dark:text-emerald-400 underline underline-offset-4'
+                      : 'text-slate-700 dark:text-slate-200'
+                  }`}
+                >
+                  {pickLangText(lang, 'Free Tools', 'ነጻ መሣሪያዎች', 'أدوات مجانية', 'Meeshaalee', 'መሳርሒታት')}
+                </a>
               </nav>
             </div>
             <div className="mt-4 pt-4 border-t border-slate-200/80 dark:border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[11px] text-slate-500 dark:text-slate-400">
@@ -2513,12 +2612,12 @@ function GerdHubShell({
         </div>
       </main>
 
-      {/* Fixed 5-Tab Bottom Navigation Bar */}
+      {/* Fixed 6-Tab Bottom Navigation Bar */}
       <nav
         aria-label="Primary sections"
         className="fixed bottom-0 left-0 right-0 z-40 bg-white/80 dark:bg-[#0B0F19]/80 backdrop-blur-xl border-t border-slate-200/80 dark:border-white/10 pb-safe transition-colors duration-200"
       >
-        <div className="max-w-3xl mx-auto h-16 grid grid-cols-5 items-center px-1">
+        <div className="max-w-3xl mx-auto h-16 grid grid-cols-6 items-center px-1">
           {navItems.map((nav) => {
             const active = activeTab === nav.id && !searchQuery && !legalRoute;
             return (

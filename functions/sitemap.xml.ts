@@ -149,6 +149,11 @@ export async function onRequest(context: {
 
   const entries: SitemapUrlItem[] = [
     { loc: `${baseUrl}/`, lastmod: today, changefreq: 'daily', priority: '1.0' },
+    { loc: `${baseUrl}/tools`, lastmod: today, changefreq: 'weekly', priority: '0.9' },
+    { loc: `${baseUrl}/tools/ai-prompt-generator`, lastmod: today, changefreq: 'weekly', priority: '0.9' },
+    { loc: `${baseUrl}/tools/study-timer`, lastmod: today, changefreq: 'weekly', priority: '0.9' },
+    { loc: `${baseUrl}/tools/word-counter`, lastmod: today, changefreq: 'weekly', priority: '0.9' },
+    { loc: `${baseUrl}/tools/ai-background-remover`, lastmod: today, changefreq: 'weekly', priority: '0.8' },
     { loc: `${baseUrl}/blog`, lastmod: today, changefreq: 'daily', priority: '0.9' },
     { loc: `${baseUrl}/apps`, lastmod: today, changefreq: 'daily', priority: '0.9' },
     { loc: `${baseUrl}/books`, lastmod: today, changefreq: 'daily', priority: '0.8' },

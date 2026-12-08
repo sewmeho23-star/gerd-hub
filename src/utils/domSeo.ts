@@ -279,3 +279,47 @@ export function applyDocumentSeo(seo: SeoPayload): void {
 
   upsertJsonLd(seo.jsonLd);
 }
+
+/**
+ * Convenience helper to dynamically update <title> and <meta name="description">
+ * for active tool routes: /tools, /tools/ai-prompt-generator, /tools/study-timer, /tools/word-counter.
+ */
+export function applyToolRouteSeo(toolRoute: string, customTitle?: string, customDesc?: string): void {
+  if (typeof document === 'undefined') return;
+
+  const path = toolRoute.replace(/\/+$/, '') || '/tools';
+  let title = customTitle;
+  let description = customDesc;
+
+  if (!title || !description) {
+    if (path === '/tools/ai-prompt-generator') {
+      title = 'AI Prompt Optimizer & Generator (ChatGPT, Claude, Gemini) | Gerd Hub';
+      description =
+        'Generate structured, zero-hallucination prompts for ChatGPT, Claude 3.7, and Google Gemini with custom personas, constraints, XML delimiters, and formatting standards.';
+    } else if (path === '/tools/study-timer') {
+      title = 'Smart Study & Exam Pomodoro Timer with Audio Chime | Gerd Hub';
+      description =
+        'Boost study retention with science-backed 25m/50m Pomodoro focus intervals, custom exam date countdowns, daily streak tracking, and gentle Web Audio completion chimes.';
+    } else if (path === '/tools/word-counter') {
+      title = 'Academic Word Counter & Citation Formatter (APA 7th, MLA 9th) | Gerd Hub';
+      description =
+        'Real-time academic word counter, character and paragraph statistics, reading time estimates, and instant copyable APA 7th & MLA 9th bibliography citation generator.';
+    } else if (path === '/tools/ai-background-remover') {
+      title = 'Free AI Photo Background Remover (Client-Side WASM) | Gerd Hub';
+      description =
+        'Remove photo backgrounds 100% on your device with client-side WebAssembly AI. Transparent PNGs, white passport, and blue ID photo presets with zero server uploads.';
+    } else {
+      title = 'Free Online Tools Hub - AI Prompt Optimizer, Study Timer & Word Counter | Gerd Hub';
+      description =
+        'Access 100% free, client-side web tools on Gerd Hub: AI Prompt Optimizer for ChatGPT and Claude, Pomodoro Study Timer with Web Audio chimes, and Academic Word Counter with APA 7th & MLA 9th citation generator.';
+    }
+  }
+
+  document.title = title;
+  upsertMeta('name', 'description', description);
+  upsertMeta('property', 'og:title', title);
+  upsertMeta('property', 'og:description', description);
+  upsertMeta('name', 'twitter:title', title);
+  upsertMeta('name', 'twitter:description', description);
+  upsertCanonical(typeof window !== 'undefined' ? `${window.location.origin}${path}` : `https://gerd-hub.pages.dev${path}`);
+}

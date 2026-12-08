@@ -3,6 +3,7 @@ export enum NavTab {
   News = 'news',
   Apps = 'apps',
   Books = 'books',
+  Tools = 'tools',
   Settings = 'settings',
 }
 

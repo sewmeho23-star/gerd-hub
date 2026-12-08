@@ -735,6 +735,13 @@ export function getLocalizedBreadcrumbName(key: string, lang: AppLanguage): stri
       om: 'Tags',
       ti: 'መለያታት',
     },
+    tools: {
+      en: 'Free Tools Hub',
+      am: 'ነጻ መሣሪያዎች',
+      ar: 'مركز الأدوات المجانية',
+      om: 'Meeshaalee Bilisaa',
+      ti: 'ናጻ መሳርሒታት',
+    },
   };
 
   return dictionary[key]?.[lang] || dictionary[key]?.en || key;
@@ -1281,6 +1288,168 @@ export function buildSeoMetadata(input: RouteSeoInput): SeoPayload {
           provider: publisherRef,
           url: canonicalUrl,
           serviceType: '1-on-1 Technical & Digital Strategy Consulting',
+        },
+        breadcrumbs,
+        orgSchema,
+        siteSchema,
+      ],
+    };
+  }
+
+  if (cleanPath === '/tools/ai-prompt-generator') {
+    const canonicalUrl = `${cleanBase}/tools/ai-prompt-generator`;
+    const breadcrumbs = buildBreadcrumbSchema([
+      { name: getLocalizedBreadcrumbName('home', lang), item: cleanBase },
+      { name: getLocalizedBreadcrumbName('tools', lang), item: `${cleanBase}/tools` },
+      { name: 'AI Prompt Optimizer', item: canonicalUrl },
+    ]);
+
+    return {
+      title: 'AI Prompt Optimizer & Generator (ChatGPT, Claude, Gemini) | Gerd Hub',
+      description:
+        'Generate structured, zero-hallucination prompts for ChatGPT, Claude 3.7, and Google Gemini with custom personas, constraints, XML delimiters, and formatting standards.',
+      keywords: `AI prompt optimizer, prompt engineering tool, ChatGPT prompts, Claude XML prompts, Gemini prompts, Midjourney prompts, ${DEFAULT_SEO_KEYWORDS}`,
+      canonicalUrl,
+      ogType: 'website',
+      ogImage: `${cleanBase}/pwa-512x512.png`,
+      jsonLd: [
+        {
+          '@type': 'WebApplication',
+          name: 'AI Prompt Optimizer & Generator',
+          applicationCategory: 'ProductivityApplication',
+          inLanguage: [...SEO_SUPPORTED_LANGUAGES],
+          url: canonicalUrl,
+          publisher: publisherRef,
+          isAccessibleForFree: true,
+        },
+        breadcrumbs,
+        orgSchema,
+        siteSchema,
+      ],
+    };
+  }
+
+  if (cleanPath === '/tools/study-timer') {
+    const canonicalUrl = `${cleanBase}/tools/study-timer`;
+    const breadcrumbs = buildBreadcrumbSchema([
+      { name: getLocalizedBreadcrumbName('home', lang), item: cleanBase },
+      { name: getLocalizedBreadcrumbName('tools', lang), item: `${cleanBase}/tools` },
+      { name: 'Smart Study Timer', item: canonicalUrl },
+    ]);
+
+    return {
+      title: 'Smart Study & Exam Pomodoro Timer with Audio Chime | Gerd Hub',
+      description:
+        'Boost study retention with science-backed 25m/50m Pomodoro focus intervals, custom exam date countdowns, daily streak tracking, and gentle Web Audio completion chimes.',
+      keywords: `study timer, Pomodoro timer, exam countdown timer, deep work timer, study session tracker, Web Audio timer chime, ${DEFAULT_SEO_KEYWORDS}`,
+      canonicalUrl,
+      ogType: 'website',
+      ogImage: `${cleanBase}/pwa-512x512.png`,
+      jsonLd: [
+        {
+          '@type': 'WebApplication',
+          name: 'Smart Study & Exam Pomodoro Timer',
+          applicationCategory: 'EducationalApplication',
+          inLanguage: [...SEO_SUPPORTED_LANGUAGES],
+          url: canonicalUrl,
+          publisher: publisherRef,
+          isAccessibleForFree: true,
+        },
+        breadcrumbs,
+        orgSchema,
+        siteSchema,
+      ],
+    };
+  }
+
+  if (cleanPath === '/tools/word-counter') {
+    const canonicalUrl = `${cleanBase}/tools/word-counter`;
+    const breadcrumbs = buildBreadcrumbSchema([
+      { name: getLocalizedBreadcrumbName('home', lang), item: cleanBase },
+      { name: getLocalizedBreadcrumbName('tools', lang), item: `${cleanBase}/tools` },
+      { name: 'Word Counter & Citations', item: canonicalUrl },
+    ]);
+
+    return {
+      title: 'Academic Word Counter & Citation Formatter (APA 7th, MLA 9th) | Gerd Hub',
+      description:
+        'Real-time academic word counter, character and paragraph statistics, reading time estimates, and instant copyable APA 7th & MLA 9th bibliography citation generator.',
+      keywords: `academic word counter, APA citation generator, MLA 9th citation generator, character count with spaces, essay word counter, reading time calculator, ${DEFAULT_SEO_KEYWORDS}`,
+      canonicalUrl,
+      ogType: 'website',
+      ogImage: `${cleanBase}/pwa-512x512.png`,
+      jsonLd: [
+        {
+          '@type': 'WebApplication',
+          name: 'Academic Word Counter & Citation Formatter',
+          applicationCategory: 'EducationalApplication',
+          inLanguage: [...SEO_SUPPORTED_LANGUAGES],
+          url: canonicalUrl,
+          publisher: publisherRef,
+          isAccessibleForFree: true,
+        },
+        breadcrumbs,
+        orgSchema,
+        siteSchema,
+      ],
+    };
+  }
+
+  if (cleanPath === '/tools/ai-background-remover') {
+    const canonicalUrl = `${cleanBase}/tools/ai-background-remover`;
+    const breadcrumbs = buildBreadcrumbSchema([
+      { name: getLocalizedBreadcrumbName('home', lang), item: cleanBase },
+      { name: getLocalizedBreadcrumbName('tools', lang), item: `${cleanBase}/tools` },
+      { name: 'AI Background Remover', item: canonicalUrl },
+    ]);
+
+    return {
+      title: 'Free AI Photo Background Remover (Client-Side WASM) | Gerd Hub',
+      description:
+        'Remove photo backgrounds 100% on your device with client-side WebAssembly AI. Transparent PNGs, white passport, and blue ID photo presets with zero server uploads.',
+      keywords: `AI background remover, remove bg online free, transparent PNG maker, passport photo background, client-side AI image tool, ${DEFAULT_SEO_KEYWORDS}`,
+      canonicalUrl,
+      ogType: 'website',
+      ogImage: `${cleanBase}/pwa-512x512.png`,
+      jsonLd: [
+        {
+          '@type': 'WebApplication',
+          name: 'Free AI Photo Background Remover',
+          applicationCategory: 'MultimediaApplication',
+          inLanguage: [...SEO_SUPPORTED_LANGUAGES],
+          url: canonicalUrl,
+          publisher: publisherRef,
+          isAccessibleForFree: true,
+        },
+        breadcrumbs,
+        orgSchema,
+        siteSchema,
+      ],
+    };
+  }
+
+  if (cleanPath === '/tools' || input.activeTab === 'tools') {
+    const canonicalUrl = `${cleanBase}/tools`;
+    const breadcrumbs = buildBreadcrumbSchema([
+      { name: getLocalizedBreadcrumbName('home', lang), item: cleanBase },
+      { name: getLocalizedBreadcrumbName('tools', lang), item: canonicalUrl },
+    ]);
+
+    return {
+      title: 'Free Online Tools Hub - AI Prompt Optimizer, Study Timer & Word Counter | Gerd Hub',
+      description:
+        'Access 100% free, client-side web tools on Gerd Hub: AI Prompt Optimizer for ChatGPT and Claude, Pomodoro Study Timer with Web Audio chimes, and Academic Word Counter with APA 7th & MLA 9th citation generator.',
+      keywords: `free online tools, AI prompt generator, Pomodoro study timer, academic word counter, APA citation generator, MLA citation generator, background remover, ${DEFAULT_SEO_KEYWORDS}`,
+      canonicalUrl,
+      ogType: 'website',
+      ogImage: `${cleanBase}/pwa-512x512.png`,
+      jsonLd: [
+        {
+          '@type': 'CollectionPage',
+          name: 'Gerd Hub Free Online Tools Hub',
+          inLanguage: [...SEO_SUPPORTED_LANGUAGES],
+          url: canonicalUrl,
+          isPartOf: { '@type': 'WebSite', name: 'Gerd Hub', url: cleanBase },
         },
         breadcrumbs,
         orgSchema,
