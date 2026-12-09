@@ -68,6 +68,7 @@ import { SeoTagChips, SmartMobileAppBanner } from './components/RetentionBlocks'
 import { SettingsView } from './components/SettingsView';
 import { SupportModal } from './components/SupportModal';
 import { SupportSpotlightCard } from './components/SupportSpotlightCard';
+import { TemplateDownloadPage } from './components/TemplateDownloadPage';
 import { AudioPlayerProvider, useAudioPlayer } from './contexts/AudioPlayerContext';
 import { usePullToRefresh } from './hooks/usePullToRefresh';
 import { usePWAInstall } from './hooks/usePWAInstall';
@@ -384,6 +385,14 @@ function GerdHubShell({
   const [legalRoute, setLegalRoute] = useState<LegalRoutePath | null>(() =>
     typeof window !== 'undefined' ? parseLegalRoute(window.location.pathname) : null
   );
+  const [downloadSlug, setDownloadSlug] = useState<string | null>(() => {
+    if (typeof window === 'undefined') return null;
+    const p = window.location.pathname;
+    if (p.startsWith('/download/')) {
+      return p.slice('/download/'.length).replace(/\/+$/, '') || null;
+    }
+    return null;
+  });
   const [searchQuery, setSearchQuery] = useState(() => {
     if (typeof window === 'undefined') return '';
     return sanitizePlainText(new URLSearchParams(window.location.search).get('q') || '', 160);
@@ -747,6 +756,11 @@ function GerdHubShell({
       setActiveToolId(parseToolSubRoute(pathname));
       deepLinkHandledRef.current = true;
       return;
+    } else if (pathname.startsWith('/download/')) {
+      const slug = pathname.slice('/download/'.length).replace(/\/+$/, '') || null;
+      setDownloadSlug(slug);
+      deepLinkHandledRef.current = true;
+      return;
     }
 
     const params = new URLSearchParams(window.location.search);
@@ -868,6 +882,13 @@ function GerdHubShell({
       setSelectedBook(null);
       setActivePdfReader(null);
 
+      if (p.startsWith('/download/')) {
+        const slug = p.slice('/download/'.length).replace(/\/+$/, '').trim() || null;
+        setDownloadSlug(slug);
+        return;
+      }
+      setDownloadSlug(null);
+
       if (p.startsWith('/tag/')) {
         setActiveTag(safeDecodeSlugParam(p.slice('/tag/'.length)).replace(/-/g, ' ') || null);
         return;
@@ -910,6 +931,7 @@ function GerdHubShell({
     setSelectedApp(null);
     setSelectedBook(null);
     setActivePdfReader(null);
+    setDownloadSlug(null);
     setLegalRoute(nextRoute);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
@@ -973,6 +995,7 @@ function GerdHubShell({
   const handleSwitchTab = useCallback(
     (tab: NavTab) => {
       setLegalRoute(null);
+      setDownloadSlug(null);
       setActiveTag(null);
       setActiveTab(tab);
       const nextPath = getTabBasePath(tab, tab === NavTab.News ? selectedBlogCategory : 'ALL');
@@ -994,6 +1017,7 @@ function GerdHubShell({
       setSelectedApp(null);
       setSelectedBook(null);
       setLegalRoute(null);
+      setDownloadSlug(null);
       const targetPath = toolId ? `/tools/${toolId}` : '/tools';
       if (window.location.pathname !== targetPath) {
         window.history.pushState(null, '', targetPath);
@@ -1306,6 +1330,8 @@ function GerdHubShell({
     selectedBook,
     activePdfReader,
     activeToolId,
+    downloadSlug,
+    legalRoute,
     ratingRevision,
     lang,
   ]);
@@ -1499,7 +1525,7 @@ function GerdHubShell({
               onClick={() => handleNavigateTools()}
               aria-label="Free Tools Hub"
               className={`min-h-[40px] sm:min-h-[44px] px-2.5 sm:px-3 rounded-xl border text-[11px] sm:text-xs font-semibold inline-flex items-center gap-1 sm:gap-1.5 shadow-sm active:scale-95 transition-all duration-150 cursor-pointer shrink-0 whitespace-nowrap ${
-                activeTab === NavTab.Tools && !legalRoute && !searchQuery
+                activeTab === NavTab.Tools && !legalRoute && !downloadSlug && !searchQuery
                   ? 'bg-emerald-600 border-emerald-500 text-white'
                   : 'border-slate-200/85 dark:border-white/10 bg-white/80 dark:bg-[#121826]/90 text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-white/10'
               }`}
@@ -1664,9 +1690,9 @@ function GerdHubShell({
           }}
           className="transition-transform duration-150"
         >
-          <AdTopBanner config={topAdConfig} lang={lang} />
+          {!downloadSlug && <AdTopBanner config={topAdConfig} lang={lang} />}
 
-          {!legalRoute && !q && (
+          {!legalRoute && !downloadSlug && !q && (
             <SmartMobileAppBanner
               lang={lang}
               featuredApp={apps[0] || null}
@@ -1676,7 +1702,27 @@ function GerdHubShell({
             />
           )}
 
-          {legalRoute && !q ? (
+          {downloadSlug && !q ? (
+            <div key={`download-${downloadSlug}`} className="gerd-page-enter">
+              <TemplateDownloadPage
+                slug={downloadSlug}
+                lang={lang}
+                topAdConfig={topAdConfig}
+                feedAdConfig={feedAdConfig}
+                onNavigate={(path) => {
+                  setDownloadSlug(null);
+                  if (path.startsWith('/tools/')) {
+                    handleNavigateTools(path.slice('/tools/'.length) as FreeToolId);
+                  } else if (path === '/tools') {
+                    handleNavigateTools();
+                  } else {
+                    navigateToPath(path as LegalRoutePath | '/');
+                  }
+                }}
+                onToast={pushToast}
+              />
+            </div>
+          ) : legalRoute && !q ? (
             <div key={`legal-${legalRoute}`} className="gerd-page-enter">
               {legalRoute === '/privacy-policy' ? (
                 <PrivacyPolicyPage
@@ -2595,7 +2641,7 @@ function GerdHubShell({
                     handleNavigateTools();
                   }}
                   className={`min-h-[44px] inline-flex items-center transition-colors hover:text-emerald-600 dark:hover:text-emerald-400 ${
-                    activeTab === NavTab.Tools && !legalRoute
+                    activeTab === NavTab.Tools && !legalRoute && !downloadSlug
                       ? 'text-emerald-600 dark:text-emerald-400 underline underline-offset-4'
                       : 'text-slate-700 dark:text-slate-200'
                   }`}
@@ -2619,7 +2665,7 @@ function GerdHubShell({
       >
         <div className="max-w-3xl mx-auto h-16 grid grid-cols-6 items-center px-1">
           {navItems.map((nav) => {
-            const active = activeTab === nav.id && !searchQuery && !legalRoute;
+            const active = activeTab === nav.id && !searchQuery && !legalRoute && !downloadSlug;
             return (
               <button
                 key={nav.id}

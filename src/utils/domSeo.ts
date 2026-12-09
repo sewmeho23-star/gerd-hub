@@ -277,7 +277,43 @@ export function applyDocumentSeo(seo: SeoPayload): void {
   upsertMeta('name', 'twitter:description', seo.description);
   upsertMeta('name', 'twitter:image', seo.ogImage);
 
+  // SEO & AdSense Safety: Force noindex, nofollow on /download/... routes to prevent indexing of thin countdown pages
+  const isDownloadRoute =
+    typeof window !== 'undefined' && window.location.pathname.startsWith('/download');
+  const robotsDirective =
+    seo.robots ||
+    (isDownloadRoute
+      ? 'noindex, nofollow'
+      : 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1');
+  upsertMeta('name', 'robots', robotsDirective);
+
   upsertJsonLd(seo.jsonLd);
+}
+
+/**
+ * AdSense & SEO Safety: Dynamically injects <meta name="robots" content="noindex, nofollow" />
+ * when /download/... is active so Google Search does not index countdown pages as thin content.
+ */
+export function applyDownloadRouteSeo(slug?: string): void {
+  if (typeof document === 'undefined') return;
+  const safeSlug = slug || 'rag-pdf-agent-template';
+  const title = 'Download Free AI Workflow Template | Gerd Hub';
+  const description =
+    'Preparing your free verified n8n RAG PDF knowledge agent template. Download starts in 10 seconds.';
+  const canonicalUrl =
+    typeof window !== 'undefined'
+      ? `${window.location.origin}/download/${safeSlug}`
+      : `https://gerd-hub.pages.dev/download/${safeSlug}`;
+
+  document.title = title;
+  upsertMeta('name', 'description', description);
+  upsertMeta('name', 'robots', 'noindex, nofollow');
+  upsertCanonical(canonicalUrl);
+  upsertMeta('property', 'og:title', title);
+  upsertMeta('property', 'og:description', description);
+  upsertMeta('property', 'og:url', canonicalUrl);
+  upsertMeta('name', 'twitter:title', title);
+  upsertMeta('name', 'twitter:description', description);
 }
 
 /**

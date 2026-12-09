@@ -1638,6 +1638,25 @@ export function buildSeoMetadata(input: RouteSeoInput): SeoPayload {
     };
   }
 
+  if (cleanPath.startsWith('/download/')) {
+    const slug = cleanPath.slice('/download/'.length);
+    const canonicalUrl = `${cleanBase}/download/${slug}`;
+    const templateName = slug === 'rag-pdf-agent-template'
+      ? 'RAG PDF Agent n8n Workflow Template'
+      : 'AI Workflow Template';
+
+    return {
+      title: `Download Free ${templateName} | Gerd Hub`,
+      description: 'Preparing your free verified n8n RAG PDF knowledge agent template. Download starts in 10 seconds.',
+      keywords: `download template, n8n RAG agent, AI workflow, ${DEFAULT_SEO_KEYWORDS}`,
+      canonicalUrl,
+      ogType: 'website',
+      ogImage: `${cleanBase}/pwa-512x512.png`,
+      robots: 'noindex, nofollow',
+      jsonLd: [siteSchema, orgSchema],
+    };
+  }
+
   const homeCanonical = `${cleanBase}/`;
   const homeTitle = lang === 'ar' ? DEFAULT_SEO_TITLE_AR : DEFAULT_SEO_TITLE;
   const homeDesc = lang === 'ar' ? DEFAULT_SEO_DESCRIPTION_AR : DEFAULT_SEO_DESCRIPTION;
@@ -1669,6 +1688,8 @@ export function injectSeoIntoHtml(html: string, seo: SeoPayload): string {
   const safeKeywords = escapeHtmlAttr(seo.keywords);
   const safeCanonical = escapeHtmlAttr(seo.canonicalUrl);
   const safeOgImage = escapeHtmlAttr(seo.ogImage);
+  const robotsDirective = seo.robots || 'index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1';
+  const safeRobots = escapeHtmlAttr(robotsDirective);
   const graph = formatJsonLdGraph(seo.jsonLd);
   const safeJsonLd = JSON.stringify(graph).replace(/</g, '\\u003c');
 
@@ -1680,7 +1701,7 @@ export function injectSeoIntoHtml(html: string, seo: SeoPayload): string {
     `<title>${safeTitle}</title>`,
     `<meta name="description" content="${safeDesc}" />`,
     `<meta name="keywords" content="${safeKeywords}" />`,
-    `<meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />`,
+    `<meta name="robots" content="${safeRobots}" />`,
     `<link rel="canonical" href="${safeCanonical}" />`,
     ...hreflangTags,
     `<meta property="og:site_name" content="Gerd Hub" />`,

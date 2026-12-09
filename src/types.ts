@@ -223,6 +223,7 @@ export interface SeoPayload {
   ogType: 'website' | 'article';
   ogImage: string;
   jsonLd: Array<Record<string, unknown>>;
+  robots?: string;
 }
 
 export interface MediaItem {
