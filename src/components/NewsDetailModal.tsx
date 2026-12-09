@@ -1,17 +1,24 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ArrowLeft,
+  ArrowRight,
   Bookmark,
+  BookOpen,
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
   Download,
+  ExternalLink,
+  LayoutGrid,
   Loader2,
+  Newspaper,
   Pause,
   Play,
   Share2,
+  Sparkles,
   Square,
   Volume2,
+  Wrench,
   QrCode,
 } from 'lucide-react';
 import { QrCodeShareModal } from './QrCodeShareModal';
@@ -48,6 +55,7 @@ interface NewsDetailModalProps {
   onOpenNews?: (item: NewsItem) => void;
   onOpenApp?: (item: AppItem) => void;
   onOpenBook?: (item: BookItem) => void;
+  onNavigate?: (path: string) => void;
   onSelectTag?: (tag: string) => void;
   onRatingUpdated?: () => void;
   onToast: (message: string, variant?: 'info' | 'success' | 'warning' | 'error') => void;
@@ -57,6 +65,303 @@ interface NewsDetailModalProps {
   onToggleBookmark?: (article: NewsItem) => void;
   lang?: AppLanguage;
   allowComments?: boolean;
+}
+
+type LinkType = 'download' | 'tools' | 'app' | 'book' | 'post' | 'general_internal' | 'external';
+
+interface ParsedLinkInfo {
+  isInternal: boolean;
+  internalPath: string;
+  url: string;
+  label?: string;
+  type: LinkType;
+}
+
+function cleanTrailingPunctuation(rawUrl: string): { url: string; trailing: string } {
+  let url = rawUrl;
+  let trailing = '';
+  while (url.length > 0 && /[.,;:!?)\]}>]$/.test(url)) {
+    if (url.endsWith(')')) {
+      const openCount = (url.match(/\(/g) || []).length;
+      const closeCount = (url.match(/\)/g) || []).length;
+      if (closeCount <= openCount) break;
+    }
+    trailing = url.slice(-1) + trailing;
+    url = url.slice(0, -1);
+  }
+  return { url, trailing };
+}
+
+function analyzeLink(rawUrl: string, markdownLabel?: string): ParsedLinkInfo {
+  const url = rawUrl.trim();
+  let pathname = '';
+  let search = '';
+  let hash = '';
+  let isInternal = false;
+
+  if (url.startsWith('/')) {
+    isInternal = true;
+    try {
+      const dummy = new URL(url, 'https://gerd-hub.local');
+      pathname = dummy.pathname;
+      search = dummy.search;
+      hash = dummy.hash;
+    } catch {
+      pathname = url;
+    }
+  } else if (url.startsWith('http://') || url.startsWith('https://')) {
+    try {
+      const parsed = new URL(url);
+      const isKnownHost =
+        typeof window !== 'undefined' ? parsed.host === window.location.host : false;
+      const isGerdDomain =
+        parsed.hostname.includes('gerd-hub') ||
+        parsed.hostname.includes('gerdhub') ||
+        parsed.hostname === 'localhost' ||
+        parsed.hostname === '127.0.0.1';
+
+      const hasInternalRoutePrefix =
+        parsed.pathname.startsWith('/download/') ||
+        parsed.pathname.startsWith('/tools') ||
+        parsed.pathname.startsWith('/app/') ||
+        parsed.pathname.startsWith('/book/') ||
+        parsed.pathname.startsWith('/pdf/') ||
+        parsed.pathname.startsWith('/post/') ||
+        parsed.pathname.startsWith('/category/') ||
+        parsed.pathname.startsWith('/tag/');
+
+      if (isKnownHost || isGerdDomain || hasInternalRoutePrefix) {
+        isInternal = true;
+        pathname = parsed.pathname;
+        search = parsed.search;
+        hash = parsed.hash;
+      }
+    } catch {
+      // invalid URL
+    }
+  }
+
+  if (isInternal) {
+    const internalPath = pathname + search + hash;
+    let type: LinkType = 'general_internal';
+    if (pathname.startsWith('/download/')) type = 'download';
+    else if (pathname === '/tools' || pathname.startsWith('/tools/')) type = 'tools';
+    else if (pathname.startsWith('/app/')) type = 'app';
+    else if (pathname.startsWith('/book/') || pathname.startsWith('/pdf/')) type = 'book';
+    else if (pathname.startsWith('/post/')) type = 'post';
+
+    return {
+      isInternal: true,
+      internalPath,
+      url,
+      label: markdownLabel,
+      type,
+    };
+  }
+
+  return {
+    isInternal: false,
+    internalPath: '',
+    url,
+    label: markdownLabel,
+    type: 'external',
+  };
+}
+
+function cleanDisplayUrl(url: string): string {
+  try {
+    const parsed = new URL(url);
+    const domain = parsed.hostname.replace(/^www\./, '');
+    const path = parsed.pathname === '/' ? '' : parsed.pathname;
+    const full = domain + path;
+    return full.length > 40 ? `${full.slice(0, 37)}…` : full;
+  } catch {
+    return url.length > 40 ? `${url.slice(0, 37)}…` : url;
+  }
+}
+
+function getLinkTitle(type: LinkType): string {
+  switch (type) {
+    case 'download':
+      return 'Free AI Workflow Template';
+    case 'tools':
+      return 'Interactive Free Tool';
+    case 'app':
+      return 'Verified Android APK & App';
+    case 'book':
+      return 'Free Educational PDF Book';
+    case 'post':
+      return 'Related Education & Mobile Guide';
+    default:
+      return 'Gerd Hub Resource';
+  }
+}
+
+function getLinkBadge(type: LinkType): string {
+  switch (type) {
+    case 'download':
+      return 'Free JSON';
+    case 'tools':
+      return 'Instant Tool';
+    case 'app':
+      return 'Verified';
+    case 'book':
+      return 'Free PDF';
+    case 'post':
+      return 'Guide';
+    default:
+      return 'Official';
+  }
+}
+
+function getLinkActionLabel(type: LinkType): string {
+  switch (type) {
+    case 'download':
+      return 'Open / Download Now →';
+    case 'tools':
+      return 'Launch Free Tool →';
+    case 'app':
+      return 'View App & APK →';
+    case 'book':
+      return 'Read Book →';
+    case 'post':
+      return 'Read Guide →';
+    default:
+      return 'Open Resource →';
+  }
+}
+
+function getLinkIcon(type: LinkType, className = 'w-5 h-5') {
+  switch (type) {
+    case 'download':
+      return <Download className={className} />;
+    case 'tools':
+      return <Wrench className={className} />;
+    case 'app':
+      return <LayoutGrid className={className} />;
+    case 'book':
+      return <BookOpen className={className} />;
+    case 'post':
+      return <Newspaper className={className} />;
+    default:
+      return <Sparkles className={className} />;
+  }
+}
+
+function getStandaloneLinkInfo(line: string): ParsedLinkInfo | null {
+  const stripped = line
+    .replace(
+      /^(?:download(?:\s+link|\s+here|\s+now|\s+file)?|get(?:\s+it\s+here)?|template(?:\s+link)?|link|url|source|resource|free\s+tool)\s*[:：-]\s*/i,
+      ''
+    )
+    .trim();
+
+  // 1. Markdown link: [Label](url)
+  const mdMatch = stripped.match(/^\[([^\]]+)\]\(((?:https?:\/\/|\/)[^\s)]+)\)$/);
+  if (mdMatch) {
+    return analyzeLink(mdMatch[2], mdMatch[1]);
+  }
+
+  // 2. Bare URL or internal path:
+  const bareMatch = stripped.match(
+    /^(https?:\/\/[^\s<>"'()[\]]+|\/(?:download|tools|app|book|pdf|post|category|tag)\/[^\s<>"'()[\]]*|\/tools)$/i
+  );
+  if (bareMatch) {
+    const { url } = cleanTrailingPunctuation(bareMatch[1]);
+    return analyzeLink(url);
+  }
+
+  return null;
+}
+
+function cleanTextForSpeech(rawText: string): string {
+  if (!rawText) return '';
+  return rawText
+    .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
+    .replace(/https?:\/\/[^\s]+/g, 'link')
+    .replace(/\/(?:download|tools|app|book|post)\/[^\s]+/g, 'link');
+}
+
+function renderInlineLink(
+  info: ParsedLinkInfo,
+  onNavigateInternal: (e: React.MouseEvent, path: string) => void,
+  key: string
+): React.ReactNode {
+  if (info.isInternal) {
+    const ctaText = info.label || getLinkActionLabel(info.type);
+    const icon = getLinkIcon(info.type, 'w-3.5 h-3.5 shrink-0');
+
+    return (
+      <a
+        key={key}
+        href={info.internalPath}
+        onClick={(e) => onNavigateInternal(e, info.internalPath)}
+        title={info.internalPath}
+        className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1 my-0.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 active:bg-emerald-700 text-white font-bold text-xs sm:text-sm shadow-md shadow-emerald-600/25 transition-all duration-150 mx-1 align-baseline hover:scale-[1.02] active:scale-95 cursor-pointer no-underline group"
+      >
+        {icon}
+        <span>{ctaText}</span>
+        <ArrowRight className="w-3.5 h-3.5 shrink-0 group-hover:translate-x-0.5 transition-transform" />
+      </a>
+    );
+  }
+
+  const displayUrl = cleanDisplayUrl(info.url);
+  return (
+    <a
+      key={key}
+      href={info.url}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="text-cyan-600 dark:text-cyan-400 font-semibold underline underline-offset-4 decoration-cyan-500/60 hover:text-cyan-500 dark:hover:text-cyan-300 hover:decoration-cyan-400 transition-colors inline-flex items-center gap-1 break-all cursor-pointer mx-0.5"
+    >
+      <span>{info.label || displayUrl}</span>
+      <ExternalLink className="w-3 h-3 shrink-0 opacity-80" />
+    </a>
+  );
+}
+
+function linkifyText(
+  text: string,
+  onNavigateInternal: (e: React.MouseEvent, path: string) => void
+): React.ReactNode[] {
+  const elements: React.ReactNode[] = [];
+  const TOKEN_REGEX =
+    /\[([^\]]+)\]\(((?:https?:\/\/|\/)[^\s)]+)\)|((?:https?:\/\/|\/(?:download|tools|app|book|pdf|post|category|tag)\/|\/tools(?=[\s.,!?;:]|$))[^\s<>"'()[\]]*)/gi;
+
+  let lastIndex = 0;
+  let match: RegExpExecArray | null;
+  let keyIdx = 0;
+
+  while ((match = TOKEN_REGEX.exec(text)) !== null) {
+    const matchIndex = match.index;
+
+    if (matchIndex > lastIndex) {
+      elements.push(text.slice(lastIndex, matchIndex));
+    }
+
+    if (match[1] && match[2]) {
+      const label = match[1];
+      const rawUrl = match[2];
+      const linkInfo = analyzeLink(rawUrl, label);
+      elements.push(renderInlineLink(linkInfo, onNavigateInternal, `link-${keyIdx++}`));
+    } else if (match[3]) {
+      const { url, trailing } = cleanTrailingPunctuation(match[3]);
+      const linkInfo = analyzeLink(url);
+      elements.push(renderInlineLink(linkInfo, onNavigateInternal, `link-${keyIdx++}`));
+      if (trailing) {
+        elements.push(trailing);
+      }
+    }
+
+    lastIndex = TOKEN_REGEX.lastIndex;
+  }
+
+  if (lastIndex < text.length) {
+    elements.push(text.slice(lastIndex));
+  }
+
+  return elements.length > 0 ? elements : [text];
 }
 
 type SpeechPlaybackState = 'idle' | 'speaking' | 'paused';
@@ -98,6 +403,7 @@ export const NewsDetailModal: React.FC<NewsDetailModalProps> = ({
   onOpenNews,
   onOpenApp,
   onOpenBook,
+  onNavigate,
   onSelectTag,
   onRatingUpdated,
   onToast,
@@ -313,7 +619,7 @@ export const NewsDetailModal: React.FC<NewsDetailModalProps> = ({
     const fullText = [
       locArticle.title,
       locArticle.excerpt,
-      locArticle.content,
+      cleanTextForSpeech(locArticle.content),
     ]
       .filter(Boolean)
       .join('. ');
@@ -423,6 +729,142 @@ export const NewsDetailModal: React.FC<NewsDetailModalProps> = ({
     } catch {
       onToast(`${t.shareReadyPrefix} ${locArticle.title}`, 'info');
     }
+  };
+
+  const handleInternalNavigate = useCallback(
+    (e: React.MouseEvent, path: string) => {
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) {
+        return;
+      }
+      e.preventDefault();
+      stopSpeech();
+
+      if (path.startsWith('/app/') && onOpenApp && allApps.length > 0) {
+        const slug = path.slice('/app/'.length).replace(/\/+$/, '');
+        const match = allApps.find(
+          (a) => a.id === slug || a.title.toLowerCase().replace(/\s+/g, '-') === slug
+        );
+        if (match) {
+          onClose();
+          onOpenApp(match);
+          return;
+        }
+      }
+      if (
+        (path.startsWith('/book/') || path.startsWith('/pdf/')) &&
+        onOpenBook &&
+        allBooks.length > 0
+      ) {
+        const slug = (
+          path.startsWith('/book/') ? path.slice('/book/'.length) : path.slice('/pdf/'.length)
+        ).replace(/\/+$/, '');
+        const match = allBooks.find(
+          (b) => b.id === slug || b.title.toLowerCase().replace(/\s+/g, '-') === slug
+        );
+        if (match) {
+          onClose();
+          onOpenBook(match);
+          return;
+        }
+      }
+      if (path.startsWith('/post/') && onOpenNews && allNews.length > 0) {
+        const slug = path.slice('/post/'.length).replace(/\/+$/, '');
+        const match = allNews.find(
+          (n) => n.id === slug || n.title.toLowerCase().replace(/\s+/g, '-') === slug
+        );
+        if (match) {
+          onClose();
+          onOpenNews(match);
+          return;
+        }
+      }
+
+      onClose();
+      if (onNavigate) {
+        onNavigate(path);
+      } else if (typeof window !== 'undefined') {
+        if (window.location.pathname !== path) {
+          window.history.pushState(null, '', path);
+        }
+        window.dispatchEvent(new PopStateEvent('popstate'));
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    },
+    [allApps, allBooks, allNews, onClose, onNavigate, onOpenApp, onOpenBook, onOpenNews, stopSpeech]
+  );
+
+  const renderFormattedArticleContent = (rawContent: string) => {
+    if (!rawContent) return null;
+
+    const paragraphs = rawContent.split(/\n\s*\n/).map((p) => p.trim()).filter(Boolean);
+
+    return paragraphs.map((paragraph, pIdx) => {
+      const lines = paragraph.split('\n');
+
+      return (
+        <div key={`p-${pIdx}`} className="space-y-2.5">
+          {lines.map((line, lIdx) => {
+            const trimmedLine = line.trim();
+            if (!trimmedLine) return null;
+
+            const standalone = getStandaloneLinkInfo(trimmedLine);
+            if (standalone) {
+              if (standalone.isInternal) {
+                return (
+                  <div key={`line-${lIdx}`} className="my-3.5 not-prose">
+                    <a
+                      href={standalone.internalPath}
+                      onClick={(e) => handleInternalNavigate(e, standalone.internalPath)}
+                      className="group flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 p-4 sm:p-5 rounded-2xl bg-gradient-to-r from-emerald-600 via-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white shadow-lg shadow-emerald-950/20 dark:shadow-emerald-950/40 border border-emerald-400/30 transition-all duration-200 active:scale-[0.99] cursor-pointer no-underline"
+                    >
+                      <div className="flex items-center gap-3.5 min-w-0">
+                        <div className="w-11 h-11 rounded-xl bg-white/15 backdrop-blur-sm border border-white/20 flex items-center justify-center shrink-0 text-white shadow-inner">
+                          {getLinkIcon(standalone.type)}
+                        </div>
+                        <div className="min-w-0 space-y-0.5">
+                          <div className="font-bold text-sm sm:text-base text-white flex items-center gap-2 truncate">
+                            <span>{standalone.label || getLinkTitle(standalone.type)}</span>
+                            <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-white/20 text-emerald-100 border border-white/10">
+                              {getLinkBadge(standalone.type)}
+                            </span>
+                          </div>
+                          <p className="text-xs text-emerald-100/90 truncate font-mono">
+                            {standalone.internalPath}
+                          </p>
+                        </div>
+                      </div>
+                      <div className="shrink-0 flex items-center justify-center gap-2 text-xs sm:text-sm font-bold bg-white text-emerald-900 px-4 py-2 rounded-xl shadow-md group-hover:bg-emerald-50 transition-colors">
+                        <span>{getLinkActionLabel(standalone.type)}</span>
+                        <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+                      </div>
+                    </a>
+                  </div>
+                );
+              }
+              return (
+                <div key={`line-${lIdx}`} className="my-2">
+                  <a
+                    href={standalone.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-cyan-600 dark:text-cyan-400 font-semibold underline underline-offset-4 decoration-cyan-500/60 hover:text-cyan-500 dark:hover:text-cyan-300 hover:decoration-cyan-400 transition-colors inline-flex items-center gap-1.5 break-all cursor-pointer"
+                  >
+                    <span>{standalone.label || cleanDisplayUrl(standalone.url)}</span>
+                    <ExternalLink className="w-3.5 h-3.5 shrink-0 opacity-80" />
+                  </a>
+                </div>
+              );
+            }
+
+            return (
+              <p key={`line-${lIdx}`} className="leading-relaxed">
+                {linkifyText(trimmedLine, handleInternalNavigate)}
+              </p>
+            );
+          })}
+        </div>
+      );
+    });
   };
 
   const handleCloseModal = () => {
@@ -803,8 +1245,8 @@ export const NewsDetailModal: React.FC<NewsDetailModalProps> = ({
               <p className="text-base sm:text-lg font-medium text-slate-800 dark:text-slate-200 leading-relaxed mb-5 pb-5 border-b border-slate-200/80 dark:border-white/10">
                 {locArticle.excerpt}
               </p>
-              <div className="space-y-4 text-sm sm:text-base text-slate-700 dark:text-slate-300 leading-relaxed whitespace-pre-line">
-                {locArticle.content}
+              <div className="space-y-4 text-sm sm:text-base text-slate-700 dark:text-slate-300 leading-relaxed">
+                {renderFormattedArticleContent(locArticle.content)}
               </div>
             </div>
 

@@ -936,6 +936,23 @@ function GerdHubShell({
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
 
+  const handleNavigateInternal = useCallback((targetPath: string) => {
+    let path = targetPath;
+    try {
+      if (path.startsWith('http://') || path.startsWith('https://')) {
+        const parsed = new URL(path, window.location.origin);
+        path = parsed.pathname + parsed.search + parsed.hash;
+      }
+    } catch {
+      // ignore
+    }
+    if (window.location.pathname !== path) {
+      window.history.pushState(null, '', path);
+    }
+    window.dispatchEvent(new PopStateEvent('popstate'));
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
+
   const handleToggleTheme = () => {
     const nextDark = !isDark;
     setIsDark(nextDark);
@@ -2746,6 +2763,7 @@ function GerdHubShell({
           onOpenNews={handleOpenNewsArticle}
           onOpenApp={handleOpenAppDetail}
           onOpenBook={handleOpenBookDetail}
+          onNavigate={handleNavigateInternal}
           onSelectTag={handleSelectTag}
           onRatingUpdated={() => setRatingRevision((r) => r + 1)}
           onReadingProgress={handleArticleReadingProgress}
