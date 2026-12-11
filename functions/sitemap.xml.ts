@@ -12,7 +12,39 @@ interface CatalogEntry {
   created_at?: string;
 }
 
+interface SitemapUrlItem {
+  loc: string;
+  lastmod: string;
+  changefreq: string;
+  priority: string;
+}
+
 const DEFAULT_BASE_URL = 'https://gerd-hub.pages.dev';
+
+const FALLBACK_DEMO_NEWS = [
+  'news-edge-runtime',
+  'news-webview-bridge',
+  'news-canvas-drm',
+  'news-studio-design',
+];
+
+const FALLBACK_DEMO_APPS = [
+  'app-pulse-monitor',
+  'app-vault-pass',
+  'app-cinematic-lut',
+  'app-flow-audio',
+  'app-astro-tracker',
+  'app-hex-editor',
+  'app-retro-synth',
+  'app-wave-canvas',
+];
+
+const FALLBACK_DEMO_BOOKS = [
+  'offline-first-pwa',
+  'clean-code-typescript',
+  'android-internals-guide',
+  'zero-trust-cloud-architecture',
+];
 
 function slugify(text: string, fallback = 'item'): string {
   const ascii = String(text ?? '')
@@ -42,7 +74,7 @@ function getSlug(item: CatalogEntry): string {
 }
 
 function escapeXml(val: string): string {
-  return val
+  return String(val ?? '')
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
@@ -113,105 +145,155 @@ export async function onRequest(context: {
   request: Request;
   env: CloudflarePagesEnv;
 }): Promise<Response> {
-  const requestUrl = new URL(context.request.url);
-  const host = requestUrl.hostname;
-  const proto = requestUrl.protocol || 'https:';
+  try {
+    const requestUrl = new URL(context.request.url);
+    const host = requestUrl.hostname;
+    const proto = requestUrl.protocol || 'https:';
 
-  const baseUrl =
-    host && host !== 'localhost' && host !== '127.0.0.1'
-      ? `${proto}//${host}`
-      : DEFAULT_BASE_URL;
+    const baseUrl =
+      host && host !== 'localhost' && host !== '127.0.0.1'
+        ? `${proto}//${host}`
+        : DEFAULT_BASE_URL;
 
-  const env = context.env || {};
-  const supabaseUrl = (
-    env.VITE_SUPABASE_URL ||
-    env.SUPABASE_URL ||
-    (typeof process !== 'undefined' ? process.env?.VITE_SUPABASE_URL : '') ||
-    ''
-  ).trim().replace(/\/+$/, '');
+    const env = context.env || {};
+    const supabaseUrl = (
+      env.VITE_SUPABASE_URL ||
+      env.SUPABASE_URL ||
+      (typeof process !== 'undefined' ? process.env?.VITE_SUPABASE_URL : '') ||
+      ''
+    ).trim().replace(/\/+$/, '');
 
-  const supabaseKey = (
-    env.VITE_SUPABASE_ANON_KEY ||
-    env.SUPABASE_ANON_KEY ||
-    (typeof process !== 'undefined' ? process.env?.VITE_SUPABASE_ANON_KEY : '') ||
-    ''
-  ).trim();
+    const supabaseKey = (
+      env.VITE_SUPABASE_ANON_KEY ||
+      env.SUPABASE_ANON_KEY ||
+      (typeof process !== 'undefined' ? process.env?.VITE_SUPABASE_ANON_KEY : '') ||
+      ''
+    ).trim();
 
-  const catalog = await fetchSupabaseCatalog(supabaseUrl, supabaseKey);
-  const today = new Date().toISOString().split('T')[0];
+    const catalog = await fetchSupabaseCatalog(supabaseUrl, supabaseKey);
+    const today = new Date().toISOString().split('T')[0];
 
-  interface SitemapUrlItem {
-    loc: string;
-    lastmod: string;
-    changefreq: string;
-    priority: string;
-  }
+    const entries: SitemapUrlItem[] = [
+      { loc: `${baseUrl}/`, lastmod: today, changefreq: 'daily', priority: '1.0' },
+      { loc: `${baseUrl}/tools`, lastmod: today, changefreq: 'weekly', priority: '0.9' },
+      { loc: `${baseUrl}/tools/ai-prompt-generator`, lastmod: today, changefreq: 'weekly', priority: '0.9' },
+      { loc: `${baseUrl}/tools/study-timer`, lastmod: today, changefreq: 'weekly', priority: '0.9' },
+      { loc: `${baseUrl}/tools/word-counter`, lastmod: today, changefreq: 'weekly', priority: '0.9' },
+      { loc: `${baseUrl}/tools/ai-background-remover`, lastmod: today, changefreq: 'weekly', priority: '0.8' },
+      { loc: `${baseUrl}/blog`, lastmod: today, changefreq: 'daily', priority: '0.9' },
+      { loc: `${baseUrl}/apps`, lastmod: today, changefreq: 'daily', priority: '0.9' },
+      { loc: `${baseUrl}/books`, lastmod: today, changefreq: 'daily', priority: '0.8' },
+      { loc: `${baseUrl}/about`, lastmod: '2026-11-23', changefreq: 'monthly', priority: '0.5' },
+      { loc: `${baseUrl}/privacy-policy`, lastmod: '2026-11-23', changefreq: 'monthly', priority: '0.5' },
+      { loc: `${baseUrl}/terms-of-service`, lastmod: '2026-11-23', changefreq: 'monthly', priority: '0.5' },
+    ];
 
-  const entries: SitemapUrlItem[] = [
-    { loc: `${baseUrl}/`, lastmod: today, changefreq: 'daily', priority: '1.0' },
-    { loc: `${baseUrl}/tools`, lastmod: today, changefreq: 'weekly', priority: '0.9' },
-    { loc: `${baseUrl}/tools/ai-prompt-generator`, lastmod: today, changefreq: 'weekly', priority: '0.9' },
-    { loc: `${baseUrl}/tools/study-timer`, lastmod: today, changefreq: 'weekly', priority: '0.9' },
-    { loc: `${baseUrl}/tools/word-counter`, lastmod: today, changefreq: 'weekly', priority: '0.9' },
-    { loc: `${baseUrl}/tools/ai-background-remover`, lastmod: today, changefreq: 'weekly', priority: '0.8' },
-    { loc: `${baseUrl}/blog`, lastmod: today, changefreq: 'daily', priority: '0.9' },
-    { loc: `${baseUrl}/apps`, lastmod: today, changefreq: 'daily', priority: '0.9' },
-    { loc: `${baseUrl}/books`, lastmod: today, changefreq: 'daily', priority: '0.8' },
-    { loc: `${baseUrl}/about`, lastmod: '2026-11-23', changefreq: 'monthly', priority: '0.5' },
-    { loc: `${baseUrl}/privacy-policy`, lastmod: '2026-11-23', changefreq: 'monthly', priority: '0.5' },
-    { loc: `${baseUrl}/terms-of-service`, lastmod: '2026-11-23', changefreq: 'monthly', priority: '0.5' },
-  ];
+    // Published Education Blog posts (from Supabase or fallback demo items)
+    if (catalog.news.length > 0) {
+      for (const n of catalog.news) {
+        if (!n || !n.id) continue;
+        const slug = getSlug(n);
+        entries.push({
+          loc: `${baseUrl}/post/${slug}`,
+          lastmod: toIsoDate(n.created_at),
+          changefreq: 'weekly',
+          priority: '0.9',
+        });
+      }
+    } else {
+      for (const slug of FALLBACK_DEMO_NEWS) {
+        entries.push({
+          loc: `${baseUrl}/post/${slug}`,
+          lastmod: today,
+          changefreq: 'weekly',
+          priority: '0.9',
+        });
+      }
+    }
 
-  // Published Education Blog posts
-  for (const n of catalog.news) {
-    if (!n || !n.id) continue;
-    const slug = getSlug(n);
-    entries.push({
-      loc: `${baseUrl}/post/${slug}`,
-      lastmod: toIsoDate(n.created_at),
-      changefreq: 'weekly',
-      priority: '0.9',
+    // Published Apps (from Supabase or fallback demo items)
+    if (catalog.apps.length > 0) {
+      for (const a of catalog.apps) {
+        if (!a || !a.id) continue;
+        const slug = getSlug(a);
+        entries.push({
+          loc: `${baseUrl}/app/${slug}`,
+          lastmod: toIsoDate(a.created_at),
+          changefreq: 'weekly',
+          priority: '0.9',
+        });
+      }
+    } else {
+      for (const slug of FALLBACK_DEMO_APPS) {
+        entries.push({
+          loc: `${baseUrl}/app/${slug}`,
+          lastmod: today,
+          changefreq: 'weekly',
+          priority: '0.9',
+        });
+      }
+    }
+
+    // Published Books (from Supabase or fallback demo items)
+    if (catalog.books.length > 0) {
+      for (const b of catalog.books) {
+        if (!b || !b.id) continue;
+        const slug = getSlug(b);
+        entries.push({
+          loc: `${baseUrl}/book/${slug}`,
+          lastmod: toIsoDate(b.created_at),
+          changefreq: 'weekly',
+          priority: '0.8',
+        });
+      }
+    } else {
+      for (const slug of FALLBACK_DEMO_BOOKS) {
+        entries.push({
+          loc: `${baseUrl}/book/${slug}`,
+          lastmod: today,
+          changefreq: 'weekly',
+          priority: '0.8',
+        });
+      }
+    }
+
+    // Deduplicate entries by loc
+    const seenLocs = new Set<string>();
+    const uniqueEntries: SitemapUrlItem[] = [];
+    for (const item of entries) {
+      if (!seenLocs.has(item.loc)) {
+        seenLocs.add(item.loc);
+        uniqueEntries.push(item);
+      }
+    }
+
+    const xmlUrls = uniqueEntries
+      .map(
+        (e) =>
+          `  <url>\n    <loc>${escapeXml(e.loc)}</loc>\n    <lastmod>${escapeXml(e.lastmod)}</lastmod>\n    <changefreq>${escapeXml(e.changefreq)}</changefreq>\n    <priority>${escapeXml(e.priority)}</priority>\n  </url>`
+      )
+      .join('\n');
+
+    const sitemapXml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${xmlUrls}\n</urlset>`.trim();
+
+    return new Response(sitemapXml, {
+      status: 200,
+      headers: {
+        'Content-Type': 'application/xml; charset=utf-8',
+        'Cache-Control': 'public, max-age=3600',
+      },
+    });
+  } catch {
+    // Ultra-safe fallback sitemap on unexpected runtime error
+    const fallbackToday = new Date().toISOString().split('T')[0];
+    const fallbackXml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url>\n    <loc>${DEFAULT_BASE_URL}/</loc>\n    <lastmod>${fallbackToday}</lastmod>\n    <changefreq>daily</changefreq>\n    <priority>1.0</priority>\n  </url>\n  <url>\n    <loc>${DEFAULT_BASE_URL}/tools</loc>\n    <lastmod>${fallbackToday}</lastmod>\n    <changefreq>weekly</changefreq>\n    <priority>0.9</priority>\n  </url>\n  <url>\n    <loc>${DEFAULT_BASE_URL}/blog</loc>\n    <lastmod>${fallbackToday}</lastmod>\n    <changefreq>daily</changefreq>\n    <priority>0.9</priority>\n  </url>\n  <url>\n    <loc>${DEFAULT_BASE_URL}/apps</loc>\n    <lastmod>${fallbackToday}</lastmod>\n    <changefreq>daily</changefreq>\n    <priority>0.9</priority>\n  </url>\n  <url>\n    <loc>${DEFAULT_BASE_URL}/books</loc>\n    <lastmod>${fallbackToday}</lastmod>\n    <changefreq>daily</changefreq>\n    <priority>0.8</priority>\n  </url>\n</urlset>`.trim();
+
+    return new Response(fallbackXml, {
+      status: 200,
+      headers: {
+        'Content-Type': 'application/xml; charset=utf-8',
+        'Cache-Control': 'public, max-age=3600',
+      },
     });
   }
-
-  // Published Apps
-  for (const a of catalog.apps) {
-    if (!a || !a.id) continue;
-    const slug = getSlug(a);
-    entries.push({
-      loc: `${baseUrl}/app/${slug}`,
-      lastmod: toIsoDate(a.created_at),
-      changefreq: 'weekly',
-      priority: '0.9',
-    });
-  }
-
-  // Published Books
-  for (const b of catalog.books) {
-    if (!b || !b.id) continue;
-    const slug = getSlug(b);
-    entries.push({
-      loc: `${baseUrl}/book/${slug}`,
-      lastmod: toIsoDate(b.created_at),
-      changefreq: 'weekly',
-      priority: '0.8',
-    });
-  }
-
-  const xmlUrls = entries
-    .map(
-      (e) =>
-        `  <url>\n    <loc>${escapeXml(e.loc)}</loc>\n    <lastmod>${e.lastmod}</lastmod>\n    <changefreq>${e.changefreq}</changefreq>\n    <priority>${e.priority}</priority>\n  </url>`
-    )
-    .join('\n');
-
-  const sitemapXml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${xmlUrls}\n</urlset>`;
-
-  return new Response(sitemapXml, {
-    status: 200,
-    headers: {
-      'Content-Type': 'application/xml; charset=utf-8',
-      'Cache-Control': 'public, max-age=3600, s-maxage=3600',
-    },
-  });
 }
