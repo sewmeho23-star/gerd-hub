@@ -324,6 +324,7 @@ function parseToolSubRoute(pathname: string): FreeToolId {
   if (p === '/tools/ai-prompt-generator') return 'ai-prompt-generator';
   if (p === '/tools/study-timer') return 'study-timer';
   if (p === '/tools/word-counter') return 'word-counter';
+  if (p === '/tools/text-summarizer' || p === '/tools/notes-summarizer') return 'text-summarizer';
   if (p === '/tools/ai-background-remover') return 'ai-background-remover';
   return 'ai-prompt-generator';
 }

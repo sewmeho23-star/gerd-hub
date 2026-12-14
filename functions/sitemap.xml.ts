@@ -179,6 +179,7 @@ export async function onRequest(context: {
       { loc: `${baseUrl}/tools/ai-prompt-generator`, lastmod: today, changefreq: 'weekly', priority: '0.9' },
       { loc: `${baseUrl}/tools/study-timer`, lastmod: today, changefreq: 'weekly', priority: '0.9' },
       { loc: `${baseUrl}/tools/word-counter`, lastmod: today, changefreq: 'weekly', priority: '0.9' },
+      { loc: `${baseUrl}/tools/text-summarizer`, lastmod: today, changefreq: 'weekly', priority: '0.9' },
       { loc: `${baseUrl}/tools/ai-background-remover`, lastmod: today, changefreq: 'weekly', priority: '0.8' },
       { loc: `${baseUrl}/blog`, lastmod: today, changefreq: 'daily', priority: '0.9' },
       { loc: `${baseUrl}/apps`, lastmod: today, changefreq: 'daily', priority: '0.9' },

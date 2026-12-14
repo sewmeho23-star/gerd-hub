@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   ArrowLeft,
+  BookOpen,
   Bot,
   BrainCircuit,
   Check,
@@ -19,7 +20,8 @@ import {
   Zap,
 } from 'lucide-react';
 import { I18N } from '../i18n';
-import { AdConfig, AppLanguage } from '../types';
+import { fetchTemplateBySlug, DEFAULT_TEMPLATES } from '../services/supabaseClient';
+import { AdConfig, AppLanguage, TemplateItem } from '../types';
 import { pickLangText } from '../utils/localize';
 
 interface TemplateDownloadPageProps {
@@ -391,8 +393,32 @@ export const TemplateDownloadPage: React.FC<TemplateDownloadPageProps> = ({
   onNavigate,
   onToast,
 }) => {
+  const [template, setTemplate] = useState<TemplateItem | null>(() => {
+    return DEFAULT_TEMPLATES.find((t) => t.slug === slug) || null;
+  });
   const [secondsRemaining, setSecondsRemaining] = useState<number>(10);
   const [isDownloaded, setIsDownloaded] = useState<boolean>(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      const match = await fetchTemplateBySlug(slug);
+      if (!cancelled && match) {
+        setTemplate(match);
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [slug]);
+
+  const activeTitle = template?.title || 'Autonomous RAG PDF Knowledge Agent';
+  const activeFileName = template?.file_name || (slug ? `${slug}.json` : 'GerdHub-RAG-PDF-Agent-v1.json');
+  const activeSize = template?.size_kb || 24;
+  const activeDescription =
+    template?.description ||
+    'Autonomous LangChain RAG pipeline with Recursive Text Splitter, OpenAI/Ollama Vector Store embeddings, and contextual Q&A reasoning.';
+  const activeJsonContent = template?.json_content || JSON.stringify(N8N_RAG_PDF_AGENT_WORKFLOW, null, 2);
 
   // 10-Second Countdown Effect
   useEffect(() => {
@@ -414,12 +440,11 @@ export const TemplateDownloadPage: React.FC<TemplateDownloadPageProps> = ({
   // Client-Side JSON File Trigger
   const handleDownloadJson = useCallback(() => {
     try {
-      const dataStr = JSON.stringify(N8N_RAG_PDF_AGENT_WORKFLOW, null, 2);
-      const blob = new Blob([dataStr], { type: 'application/json;charset=utf-8' });
+      const blob = new Blob([activeJsonContent], { type: 'application/json;charset=utf-8' });
       const url = URL.createObjectURL(blob);
       const link = document.createElement('a');
       link.href = url;
-      link.download = 'GerdHub-RAG-PDF-Agent-v1.json';
+      link.download = activeFileName;
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
@@ -430,11 +455,11 @@ export const TemplateDownloadPage: React.FC<TemplateDownloadPageProps> = ({
       onToast(
         pickLangText(
           lang,
-          'Downloaded GerdHub-RAG-PDF-Agent-v1.json successfully!',
-          'GerdHub-RAG-PDF-Agent-v1.json በተሳካ ሁኔታ ወርዷል!',
-          'تم تنزيل GerdHub-RAG-PDF-Agent-v1.json بنجاح!',
-          'GerdHub-RAG-PDF-Agent-v1.json milkaa’inaan buufameera!',
-          'GerdHub-RAG-PDF-Agent-v1.json ብዓወት ወሪዱ!'
+          `Downloaded ${activeFileName} successfully!`,
+          `${activeFileName} በተሳካ ሁኔታ ወርዷል!`,
+          `تم تنزيل ${activeFileName} بنجاح!`,
+          `${activeFileName} milkaa’inaan buufameera!`,
+          `${activeFileName} ብዓወት ወሪዱ!`
         ),
         'success'
       );
@@ -452,7 +477,7 @@ export const TemplateDownloadPage: React.FC<TemplateDownloadPageProps> = ({
         'error'
       );
     }
-  }, [lang, onToast]);
+  }, [activeFileName, activeJsonContent, lang, onToast]);
 
   const progressPercent = Math.min(100, Math.max(0, ((10 - secondsRemaining) / 10) * 100));
 
@@ -497,7 +522,7 @@ export const TemplateDownloadPage: React.FC<TemplateDownloadPageProps> = ({
               Preparing Your Free AI Workflow Template...
             </h1>
             <p className="text-sm text-slate-600 dark:text-slate-400 max-w-lg mx-auto">
-              Autonomous LangChain RAG pipeline with Recursive Text Splitter, OpenAI/Ollama Vector Store embeddings, and contextual Q&A reasoning.
+              {activeDescription}
             </p>
           </div>
 
@@ -509,20 +534,20 @@ export const TemplateDownloadPage: React.FC<TemplateDownloadPageProps> = ({
               </div>
               <div className="min-w-0">
                 <span className="block font-mono font-bold text-sm text-slate-900 dark:text-slate-100 truncate">
-                  GerdHub-RAG-PDF-Agent-v1.json
+                  {activeFileName}
                 </span>
-                <span className="text-xs text-slate-500 dark:text-slate-400">
-                  Format: n8n Workflow JSON · Ready for Direct Import
+                <span className="text-xs text-slate-500 dark:text-slate-400 truncate block">
+                  {activeTitle} · Ready for Direct Import
                 </span>
               </div>
             </div>
 
             <div className="flex items-center gap-2 sm:self-center font-mono text-xs">
-              <span className="px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 font-bold">
-                24 KB
+              <span className="px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 font-bold whitespace-nowrap">
+                {activeSize} KB
               </span>
-              <span className="px-2.5 py-1 rounded-lg bg-slate-200 dark:bg-white/10 text-slate-700 dark:text-slate-300 font-semibold">
-                v1.2.0
+              <span className="px-2.5 py-1 rounded-lg bg-slate-200 dark:bg-white/10 text-slate-700 dark:text-slate-300 font-semibold whitespace-nowrap">
+                v1.0.0
               </span>
             </div>
           </div>
@@ -637,7 +662,7 @@ export const TemplateDownloadPage: React.FC<TemplateDownloadPageProps> = ({
           Supercharge your AI workflows and daily study productivity with these 100% free, client-side web tools:
         </p>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           {/* Tool 1 Link */}
           <a
             href="/tools/ai-prompt-generator"
@@ -657,7 +682,7 @@ export const TemplateDownloadPage: React.FC<TemplateDownloadPageProps> = ({
               </span>
             </div>
             <h3 className="font-display font-semibold text-sm text-slate-900 dark:text-slate-100 group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors">
-              AI Prompt Optimizer &amp; Generator &rarr;
+              AI Prompt Optimizer &rarr;
             </h3>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
               Engineer high-precision system prompts for ChatGPT, Claude, and Gemini with zero hallucinations.
@@ -672,7 +697,7 @@ export const TemplateDownloadPage: React.FC<TemplateDownloadPageProps> = ({
               e.preventDefault();
               onNavigate('/tools/study-timer');
             }}
-            className="group p-4 rounded-2xl bg-white dark:bg-[#121826] border border-slate-200/80 dark:border-white/10 hover:border-emerald-500/50 hover:shadow-md transition-all block cursor-pointer"
+            className="group p-4 rounded-2xl bg-white dark:bg-[#121826] border border-slate-200/80 dark:border-white/10 hover:border-teal-500/50 hover:shadow-md transition-all block cursor-pointer"
           >
             <div className="flex items-center justify-between mb-2">
               <div className="w-9 h-9 rounded-xl bg-teal-500/10 text-teal-600 dark:text-teal-400 flex items-center justify-center">
@@ -683,10 +708,36 @@ export const TemplateDownloadPage: React.FC<TemplateDownloadPageProps> = ({
               </span>
             </div>
             <h3 className="font-display font-semibold text-sm text-slate-900 dark:text-slate-100 group-hover:text-teal-600 dark:group-hover:text-teal-400 transition-colors">
-              Smart Study &amp; Exam Pomodoro Timer &rarr;
+              Smart Study &amp; Exam Timer &rarr;
             </h3>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
               Ultradian focus cycles, Web Audio soft completion chimes, and custom exam countdown trackers.
+            </p>
+          </a>
+
+          {/* Tool 3 Link */}
+          <a
+            href="/tools/text-summarizer"
+            onClick={(e) => {
+              if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+              e.preventDefault();
+              onNavigate('/tools/text-summarizer');
+            }}
+            className="group p-4 rounded-2xl bg-white dark:bg-[#121826] border border-slate-200/80 dark:border-white/10 hover:border-amber-500/50 hover:shadow-md transition-all block cursor-pointer"
+          >
+            <div className="flex items-center justify-between mb-2">
+              <div className="w-9 h-9 rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center">
+                <BookOpen className="w-4 h-4" />
+              </div>
+              <span className="text-[10px] font-semibold text-amber-600 dark:text-amber-400 uppercase tracking-wider">
+                Free Tool
+              </span>
+            </div>
+            <h3 className="font-display font-semibold text-sm text-slate-900 dark:text-slate-100 group-hover:text-amber-600 dark:group-hover:text-amber-400 transition-colors">
+              Notes Summarizer &amp; Quiz &rarr;
+            </h3>
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+              Extract top 5 takeaways, vocabulary terms, and fill-in-the-blank practice flashcards on-device.
             </p>
           </a>
         </div>

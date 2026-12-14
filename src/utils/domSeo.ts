@@ -340,14 +340,18 @@ export function applyToolRouteSeo(toolRoute: string, customTitle?: string, custo
       title = 'Academic Word Counter & Citation Formatter (APA 7th, MLA 9th) | Gerd Hub';
       description =
         'Real-time academic word counter, character and paragraph statistics, reading time estimates, and instant copyable APA 7th & MLA 9th bibliography citation generator.';
+    } else if (path === '/tools/text-summarizer' || path === '/tools/notes-summarizer') {
+      title = 'Free Smart Notes Summarizer & Quiz Maker | Active Recall Tool - Gerd Hub';
+      description =
+        'Summarize lecture notes, research papers, and study material with 100% client-side privacy. Auto-extract top 5 takeaways, vocabulary, and active recall fill-in-the-blank quizzes.';
     } else if (path === '/tools/ai-background-remover') {
       title = 'Free AI Photo Background Remover (Client-Side WASM) | Gerd Hub';
       description =
         'Remove photo backgrounds 100% on your device with client-side WebAssembly AI. Transparent PNGs, white passport, and blue ID photo presets with zero server uploads.';
     } else {
-      title = 'Free Online Tools Hub - AI Prompt Optimizer, Study Timer & Word Counter | Gerd Hub';
+      title = 'Free Online Tools Hub - AI Prompt Optimizer, Study Timer, Word Counter & Notes Summarizer | Gerd Hub';
       description =
-        'Access 100% free, client-side web tools on Gerd Hub: AI Prompt Optimizer for ChatGPT and Claude, Pomodoro Study Timer with Web Audio chimes, and Academic Word Counter with APA 7th & MLA 9th citation generator.';
+        'Access 100% free, client-side web tools on Gerd Hub: AI Prompt Optimizer for ChatGPT and Claude, Pomodoro Study Timer with Web Audio chimes, Academic Word Counter, and Smart Notes Summarizer with interactive quiz generator.';
     }
   }
 

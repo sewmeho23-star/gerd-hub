@@ -1002,6 +1002,59 @@ export function buildSeoMetadata(input: RouteSeoInput): SeoPayload {
       { name: localizedTitle, item: canonicalUrl },
     ]);
 
+    const hasDownloadLink =
+      Boolean(selectedNews.content && selectedNews.content.includes('/download/')) ||
+      Boolean(selectedNews.excerpt && selectedNews.excerpt.includes('/download/'));
+
+    let howToSchema: Record<string, unknown> | null = null;
+    let softwareSourceCodeSchema: Record<string, unknown> | null = null;
+
+    if (hasDownloadLink) {
+      const match = selectedNews.content?.match(/\/download\/([a-zA-Z0-9_-]+)/);
+      const templateSlug = match ? match[1] : 'rag-pdf-agent-template';
+      const templateDownloadUrl = `${cleanBase}/download/${templateSlug}`;
+
+      howToSchema = {
+        '@context': 'https://schema.org',
+        '@type': 'HowTo',
+        name: `How to Deploy and Use ${localizedTitle}`,
+        description: `Step-by-step implementation guide to importing and activating the ${localizedTitle} JSON template.`,
+        step: [
+          {
+            '@type': 'HowToStep',
+            name: 'Download JSON Template',
+            text: `Download the verified automation workflow file from ${templateDownloadUrl}.`,
+            url: templateDownloadUrl,
+          },
+          {
+            '@type': 'HowToStep',
+            name: 'Import into Workflow Engine',
+            text: 'Open your automation engine (n8n, LangChain, or custom agent runner) and choose "Import from File / JSON".',
+          },
+          {
+            '@type': 'HowToStep',
+            name: 'Configure Credentials & Activate',
+            text: 'Insert your required API keys (LLM provider and vector storage credentials) and enable the production trigger.',
+          },
+        ],
+      };
+
+      softwareSourceCodeSchema = {
+        '@context': 'https://schema.org',
+        '@type': 'SoftwareSourceCode',
+        name: `${localizedTitle} Template Code`,
+        programmingLanguage: 'JSON',
+        codeSampleType: 'full',
+        targetProduct: {
+          '@type': 'SoftwareApplication',
+          name: 'AI Agent & Workflow Automation',
+          operatingSystem: 'Cross-platform',
+          applicationCategory: 'DeveloperApplication',
+        },
+        codeRepository: templateDownloadUrl,
+      };
+    }
+
     return {
       title: `${localizedTitle} | Gerd Hub`,
       description: localizedDesc,
@@ -1016,6 +1069,8 @@ export function buildSeoMetadata(input: RouteSeoInput): SeoPayload {
         articleSchema,
         breadcrumbs,
         buildFaqPageSchema(generateNewsFaqs(selectedNews, lang)),
+        ...(howToSchema ? [howToSchema] : []),
+        ...(softwareSourceCodeSchema ? [softwareSourceCodeSchema] : []),
         orgSchema,
         siteSchema,
       ],
@@ -1382,6 +1437,39 @@ export function buildSeoMetadata(input: RouteSeoInput): SeoPayload {
         {
           '@type': 'WebApplication',
           name: 'Academic Word Counter & Citation Formatter',
+          applicationCategory: 'EducationalApplication',
+          inLanguage: [...SEO_SUPPORTED_LANGUAGES],
+          url: canonicalUrl,
+          publisher: publisherRef,
+          isAccessibleForFree: true,
+        },
+        breadcrumbs,
+        orgSchema,
+        siteSchema,
+      ],
+    };
+  }
+
+  if (cleanPath === '/tools/text-summarizer' || cleanPath === '/tools/notes-summarizer') {
+    const canonicalUrl = `${cleanBase}/tools/text-summarizer`;
+    const breadcrumbs = buildBreadcrumbSchema([
+      { name: getLocalizedBreadcrumbName('home', lang), item: cleanBase },
+      { name: getLocalizedBreadcrumbName('tools', lang), item: `${cleanBase}/tools` },
+      { name: 'Smart Notes Summarizer & Quiz Maker', item: canonicalUrl },
+    ]);
+
+    return {
+      title: 'Free Smart Notes Summarizer & Quiz Maker | Active Recall Tool - Gerd Hub',
+      description:
+        'Summarize lecture notes, research papers, and study material with 100% client-side privacy. Auto-extract top 5 takeaways, vocabulary, and active recall fill-in-the-blank quizzes.',
+      keywords: `text summarizer, lecture notes summarizer, active recall quiz maker, fill in the blank generator, study notes tool, free AI summarizer, ${DEFAULT_SEO_KEYWORDS}`,
+      canonicalUrl,
+      ogType: 'website',
+      ogImage: `${cleanBase}/pwa-512x512.png`,
+      jsonLd: [
+        {
+          '@type': 'WebApplication',
+          name: 'Smart Notes Summarizer & Quiz Maker',
           applicationCategory: 'EducationalApplication',
           inLanguage: [...SEO_SUPPORTED_LANGUAGES],
           url: canonicalUrl,

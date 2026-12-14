@@ -31,6 +31,7 @@ export type FreeToolId =
   | 'ai-prompt-generator'
   | 'study-timer'
   | 'word-counter'
+  | 'text-summarizer'
   | 'ai-background-remover';
 
 interface FreeToolsHubProps {
@@ -1455,6 +1456,554 @@ Rigorous academic benchmarking requires balancing ACID transaction serializabili
 };
 
 // ---------------------------------------------------------------------------
+// TOOL 4: Smart Notes Summarizer & Quiz Maker (100% Client-Side)
+// ---------------------------------------------------------------------------
+interface SummarizerResult {
+  takeaways: string[];
+  vocabulary: Array<{ term: string; count: number }>;
+  questions: Array<{ question: string; answer: string; originalSentence: string }>;
+  stats: {
+    originalWords: number;
+    summaryWords: number;
+    reductionPercent: number;
+  };
+}
+
+const SUMMARIZER_STOP_WORDS = new Set([
+  'a', 'about', 'above', 'after', 'again', 'against', 'all', 'am', 'an', 'and', 'any', 'are', 'aren\'t',
+  'as', 'at', 'be', 'because', 'been', 'before', 'being', 'below', 'between', 'both', 'but', 'by',
+  'can', 'can\'t', 'cannot', 'could', 'couldn\'t', 'did', 'didn\'t', 'do', 'does', 'doesn\'t', 'doing',
+  'don\'t', 'down', 'during', 'each', 'few', 'for', 'from', 'further', 'had', 'hadn\'t', 'has', 'hasn\'t',
+  'have', 'haven\'t', 'having', 'he', 'he\'d', 'he\'ll', 'he\'s', 'her', 'here', 'here\'s', 'hers',
+  'herself', 'him', 'himself', 'his', 'how', 'how\'s', 'i', 'i\'d', 'i\'ll', 'i\'m', 'i\'ve', 'if', 'in',
+  'into', 'is', 'isn\'t', 'it', 'it\'s', 'its', 'itself', 'let\'s', 'me', 'more', 'most', 'mustn\'t',
+  'my', 'myself', 'no', 'nor', 'not', 'of', 'off', 'on', 'once', 'only', 'or', 'other', 'ought', 'our',
+  'ours', 'ourselves', 'out', 'over', 'own', 'same', 'shan\'t', 'she', 'she\'d', 'she\'ll', 'she\'s',
+  'should', 'shouldn\'t', 'so', 'some', 'such', 'than', 'that', 'that\'s', 'the', 'their', 'theirs',
+  'them', 'themselves', 'then', 'there', 'there\'s', 'these', 'they', 'they\'d', 'they\'ll', 'they\'re',
+  'they\'ve', 'this', 'those', 'through', 'to', 'too', 'under', 'until', 'up', 'very', 'was', 'wasn\'t',
+  'we', 'we\'d', 'we\'ll', 'we\'re', 'we\'ve', 'were', 'weren\'t', 'what', 'what\'s', 'when', 'when\'s',
+  'where', 'where\'s', 'which', 'while', 'who', 'who\'s', 'whom', 'why', 'why\'s', 'with', 'won\'t',
+  'would', 'wouldn\'t', 'you', 'you\'d', 'you\'ll', 'you\'re', 'you\'ve', 'your', 'yours', 'yourself',
+  'yourselves', 'also', 'many', 'much', 'like', 'will', 'just', 'such', 'into', 'from', 'their', 'there'
+]);
+
+const INDICATOR_PHRASES = [
+  'fundamental', 'essential', 'crucial', 'primary', 'important', 'significant',
+  'therefore', 'conclude', 'result', 'finding', 'demonstrate', 'mechanism',
+  'principle', 'core', 'key', 'impact', 'critical', 'vital', 'architecture', 'function'
+];
+
+const SUMMARIZER_PRESETS = [
+  {
+    label: 'Biology: Photosynthesis & Respiration',
+    text: `Photosynthesis is the fundamental biological process by which green plants, algae, and cyanobacteria convert light energy into chemical energy stored in glucose. The process occurs inside specialized organelles called chloroplasts, specifically within the thylakoid membranes and the surrounding stroma. During the light-dependent reactions, chlorophyll pigments absorb photons, splitting water molecules into oxygen, protons, and high-energy electrons. This light-splitting reaction releases oxygen into the atmosphere as a vital byproduct. The energized electrons travel through an electron transport chain, generating ATP and NADPH. Subsequently, in the light-independent Calvin cycle, the enzyme RuBisCO fixes atmospheric carbon dioxide into organic glyceraldehyde 3-phosphate sugars. Cellular respiration is the complementary metabolic pathway where eukaryotic cells break down glucose to synthesize ATP within mitochondria. Together, photosynthesis and cellular respiration maintain the global planetary carbon-oxygen cycle essential for sustaining all terrestrial life.`,
+  },
+  {
+    label: 'Computer Science: Distributed Systems & CAP',
+    text: `Distributed systems consist of autonomous computing nodes that communicate over a network to achieve common processing objectives. The CAP theorem, formulated by Eric Brewer, establishes that any distributed data store can guarantee at most two out of three core properties: Consistency, Availability, and Partition Tolerance. In modern distributed cloud architectures, network partitions are mathematically inevitable due to physical link latency, packet loss, and hardware node failures. Consequently, software architects must trade off between strong data consistency and high system availability during partition events. Architectures prioritizing availability often adopt eventual consistency models, where all replicas eventually converge to the same state without demanding synchronized atomic coordination. Distributed consensus algorithms such as Paxos and Raft coordinate leader election, distributed state machines, and safe log replication across clusters. Fault tolerance, horizontal scalability, and disaster resilience represent the primary engineering benefits of distributed systems.`,
+  },
+  {
+    label: 'Economics: Supply, Demand & Equilibrium',
+    text: `Market equilibrium is the fundamental economic state where the quantity of a good supplied by producers exactly equals the quantity demanded by consumers at a clearing market price. The law of demand dictates an inverse relationship between price and quantity demanded: as price increases, consumer demand typically decreases due to budget constraints and substitution effects. Conversely, the law of supply establishes that suppliers are willing to produce larger quantities at higher market prices to maximize profitability. When market price sits above equilibrium, excess supply generates a surplus, exerting downward competitive pressure on prices. Conversely, if prices are artificially suppressed below equilibrium, excess demand produces a shortage, driving prices upward. Government interventions such as price ceilings and minimum price floors can distort natural equilibrium, often yielding deadweight economic losses. Understanding elasticity of demand is vital for predicting consumer responsiveness to price volatility.`,
+  },
+];
+
+const TextSummarizerTool: React.FC<{
+  lang: AppLanguage;
+  onToast: (msg: string, variant?: 'info' | 'success' | 'warning' | 'error') => void;
+}> = ({ lang, onToast }) => {
+  const [inputText, setInputText] = useState('');
+  const [result, setResult] = useState<SummarizerResult | null>(null);
+  const [revealedAnswers, setRevealedAnswers] = useState<Record<number, boolean>>({});
+  const [copiedAll, setCopiedAll] = useState(false);
+
+  // Extractive Summarization & Quiz Generation Engine
+  const runSummarizer = useCallback((text: string) => {
+    const cleanText = text.trim();
+    if (!cleanText || cleanText.length < 50) {
+      setResult(null);
+      return;
+    }
+
+    // 1. Split into sentences
+    const rawSentences = cleanText
+      .replace(/\r\n/g, ' ')
+      .replace(/\n+/g, ' ')
+      .split(/(?<=[.?!])\s+(?=[A-Z0-9])/g)
+      .map((s) => s.trim())
+      .filter((s) => s.length >= 25 && s.split(/\s+/).length >= 5);
+
+    if (rawSentences.length === 0) {
+      setResult(null);
+      return;
+    }
+
+    // 2. Tokenize words and calculate frequency of non-stop words
+    const allWords = cleanText
+      .toLowerCase()
+      .replace(/[^a-z0-9\s-]/g, ' ')
+      .split(/\s+/)
+      .filter((w) => w.length >= 3 && !SUMMARIZER_STOP_WORDS.has(w));
+
+    const totalWordCount = cleanText.split(/\s+/).filter(Boolean).length;
+
+    const wordFreq: Record<string, number> = {};
+    for (const w of allWords) {
+      wordFreq[w] = (wordFreq[w] || 0) + 1;
+    }
+
+    // 3. Sentence scoring
+    const scoredSentences = rawSentences.map((sentence, index) => {
+      const sentenceWords = sentence
+        .toLowerCase()
+        .replace(/[^a-z0-9\s-]/g, ' ')
+        .split(/\s+/)
+        .filter((w) => w.length >= 3);
+
+      let score = 0;
+      for (const w of sentenceWords) {
+        if (wordFreq[w]) {
+          score += wordFreq[w];
+        }
+      }
+
+      // Bonus for indicator phrases
+      const lower = sentence.toLowerCase();
+      for (const phrase of INDICATOR_PHRASES) {
+        if (lower.includes(phrase)) {
+          score *= 1.25;
+        }
+      }
+
+      // Sentence position bonus (first and last sentences)
+      if (index === 0) score *= 1.35;
+      else if (index === rawSentences.length - 1) score *= 1.2;
+
+      // Normalize by word count to avoid run-on bias
+      const lengthNorm = Math.max(1, Math.sqrt(sentenceWords.length));
+      const finalScore = score / lengthNorm;
+
+      return {
+        sentence,
+        index,
+        score: finalScore,
+      };
+    });
+
+    // 4. Select top 5 takeaways, preserving original text flow order
+    const topCount = Math.min(5, Math.max(3, Math.round(rawSentences.length * 0.4)));
+    const topTakeaways = [...scoredSentences]
+      .sort((a, b) => b.score - a.score)
+      .slice(0, topCount)
+      .sort((a, b) => a.index - b.index)
+      .map((item) => item.sentence);
+
+    const summaryWordCount = topTakeaways
+      .join(' ')
+      .split(/\s+/)
+      .filter(Boolean).length;
+    const reductionPercent = Math.max(
+      0,
+      Math.round(((totalWordCount - summaryWordCount) / Math.max(1, totalWordCount)) * 100)
+    );
+
+    // 5. Extract top vocabulary keywords
+    const sortedWords = Object.entries(wordFreq)
+      .filter(([term]) => term.length >= 4 && !/^\d+$/.test(term))
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 8)
+      .map(([term, count]) => ({
+        term: term.charAt(0).toUpperCase() + term.slice(1),
+        count,
+      }));
+
+    // 6. Generate Fill-in-the-Blank Practice Quiz from top sentences
+    const questions: SummarizerResult['questions'] = [];
+    const usedTerms = new Set<string>();
+
+    for (const sent of topTakeaways) {
+      if (questions.length >= 5) break;
+
+      // Find the most salient term in this sentence
+      const sentWords = sent
+        .replace(/[^a-zA-Z0-9\s-]/g, '')
+        .split(/\s+/)
+        .filter((w) => w.length >= 4 && !SUMMARIZER_STOP_WORDS.has(w.toLowerCase()));
+
+      let bestTerm = '';
+      let highestFreq = -1;
+
+      for (const w of sentWords) {
+        const lower = w.toLowerCase();
+        const freq = wordFreq[lower] || 0;
+        if (freq > highestFreq && !usedTerms.has(lower)) {
+          highestFreq = freq;
+          bestTerm = w;
+        }
+      }
+
+      if (bestTerm && bestTerm.length >= 4) {
+        usedTerms.add(bestTerm.toLowerCase());
+        // Replace with blank
+        const regex = new RegExp(`\\b${bestTerm}\\b`, 'i');
+        const blanked = sent.replace(regex, '【 ____________ 】');
+        if (blanked !== sent) {
+          questions.push({
+            question: blanked,
+            answer: bestTerm,
+            originalSentence: sent,
+          });
+        }
+      }
+    }
+
+    setResult({
+      takeaways: topTakeaways,
+      vocabulary: sortedWords,
+      questions,
+      stats: {
+        originalWords: totalWordCount,
+        summaryWords: summaryWordCount,
+        reductionPercent,
+      },
+    });
+    setRevealedAnswers({});
+  }, []);
+
+  const handleApplyPreset = (presetText: string) => {
+    setInputText(presetText);
+    runSummarizer(presetText);
+  };
+
+  const handleClear = () => {
+    setInputText('');
+    setResult(null);
+    setRevealedAnswers({});
+  };
+
+  const toggleAnswer = (idx: number) => {
+    setRevealedAnswers((prev) => ({
+      ...prev,
+      [idx]: !prev[idx],
+    }));
+  };
+
+  const handleCopyAll = () => {
+    if (!result) return;
+    const md = [
+      '# Study Notes Summary & Quiz (Generated by Gerd Hub)',
+      '',
+      `**Summary Metrics:** ${result.stats.summaryWords} words (${result.stats.reductionPercent}% concise reduction from ${result.stats.originalWords} words)`,
+      '',
+      '## 📌 Top Key Takeaways',
+      ...result.takeaways.map((t, i) => `${i + 1}. ${t}`),
+      '',
+      '## 🔑 Essential Vocabulary Terms',
+      ...result.vocabulary.map((v) => `- **${v.term}** (Frequency: ${v.count}x)`),
+      '',
+      '## 📝 Active Recall Practice Quiz (Fill-in-the-Blank)',
+      ...result.questions.map(
+        (q, i) =>
+          `**Q${i + 1}:** ${q.question}\n*Answer:* **${q.answer}**\n*Context:* ${q.originalSentence}\n`
+      ),
+      '',
+      '---',
+      'Generated with 100% client-side privacy on Gerd Hub (https://gerd-hub.pages.dev/tools/text-summarizer)',
+    ].join('\n');
+
+    void navigator.clipboard.writeText(md);
+    setCopiedAll(true);
+    onToast('Copied full summary, vocabulary & quiz to clipboard!', 'success');
+    setTimeout(() => setCopiedAll(false), 2500);
+  };
+
+  return (
+    <div className="space-y-6 sm:space-y-8">
+      {/* Tool Header */}
+      <div className="p-5 sm:p-7 rounded-[24px] bg-white dark:bg-[#121826] border border-slate-200/85 dark:border-white/10 shadow-sm space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-500 shrink-0">
+              <BookOpen className="w-5 h-5" />
+            </div>
+            <div>
+              <h2 className="font-display font-bold text-lg sm:text-xl text-slate-900 dark:text-slate-100 flex items-center gap-2">
+                <span>Smart Notes Summarizer & Quiz Maker</span>
+                <span className="text-[10px] px-2 py-0.5 rounded-full font-semibold bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20">
+                  100% Client-Side
+                </span>
+              </h2>
+              <p className="text-xs text-slate-500 dark:text-slate-400">
+                Transform complex lectures, book chapters, and research notes into top key takeaways, core vocabulary, and interactive fill-in-the-blank practice cards.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        {/* Presets */}
+        <div className="pt-2 flex flex-wrap items-center gap-2">
+          <span className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
+            Sample Topics:
+          </span>
+          {SUMMARIZER_PRESETS.map((p) => (
+            <button
+              key={p.label}
+              type="button"
+              onClick={() => handleApplyPreset(p.text)}
+              className="px-2.5 py-1 rounded-lg text-xs font-medium bg-slate-100 hover:bg-slate-200 dark:bg-white/5 dark:hover:bg-white/10 text-slate-700 dark:text-slate-300 border border-slate-200/70 dark:border-white/5 transition-colors"
+            >
+              {p.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Input Section */}
+      <div className="p-5 sm:p-7 rounded-[24px] bg-white dark:bg-[#121826] border border-slate-200/85 dark:border-white/10 shadow-sm space-y-4">
+        <div className="flex items-center justify-between">
+          <label className="text-xs font-bold text-slate-700 dark:text-slate-300 flex items-center gap-2">
+            <span>Paste Lecture Notes, Article Text or Book Excerpt</span>
+            <span className="text-slate-400 font-normal">
+              ({inputText.split(/\s+/).filter(Boolean).length} words)
+            </span>
+          </label>
+          {inputText && (
+            <button
+              type="button"
+              onClick={handleClear}
+              className="text-xs text-slate-400 hover:text-rose-500 flex items-center gap-1 transition-colors"
+            >
+              <RotateCcw className="w-3.5 h-3.5" />
+              Clear
+            </button>
+          )}
+        </div>
+
+        <textarea
+          rows={7}
+          value={inputText}
+          onChange={(e) => {
+            const val = e.target.value;
+            setInputText(val);
+            if (val.trim().length > 60) {
+              runSummarizer(val);
+            } else {
+              setResult(null);
+            }
+          }}
+          placeholder="Paste paragraphs of study material, meeting transcripts, research articles, or lecture notes here. The algorithm will automatically score information-dense sentences and extract key concepts..."
+          className="w-full p-4 rounded-2xl text-xs sm:text-sm bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500 leading-relaxed placeholder:text-slate-400"
+        />
+
+        <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+          <p className="text-[11px] text-slate-500 dark:text-slate-400">
+            💡 <strong>Privacy Guarantee:</strong> Zero text is ever sent to external cloud APIs or servers. Everything is processed locally in your browser.
+          </p>
+          <button
+            type="button"
+            onClick={() => {
+              if (!inputText.trim()) {
+                onToast('Please paste or type text first', 'info');
+                return;
+              }
+              runSummarizer(inputText);
+              onToast('Generated takeaways & interactive quiz!', 'success');
+            }}
+            className="px-5 py-2.5 rounded-xl text-xs font-bold text-white bg-amber-600 hover:bg-amber-500 active:scale-95 transition-all shadow-md shadow-amber-600/20 flex items-center gap-2 cursor-pointer"
+          >
+            <Sparkles className="w-3.5 h-3.5" />
+            Summarize & Create Quiz
+          </button>
+        </div>
+      </div>
+
+      {/* Results View */}
+      {result && (
+        <div className="space-y-6 animate-fadeIn">
+          {/* Metrics bar */}
+          <div className="p-4 rounded-2xl bg-amber-500/10 border border-amber-500/20 flex flex-wrap items-center justify-between gap-3 text-amber-700 dark:text-amber-300">
+            <div className="flex items-center gap-4 text-xs font-semibold">
+              <span>Original: <strong>{result.stats.originalWords} words</strong></span>
+              <span>•</span>
+              <span>Summary: <strong>{result.stats.summaryWords} words</strong></span>
+              <span>•</span>
+              <span className="px-2 py-0.5 rounded-md bg-amber-500/20 text-amber-800 dark:text-amber-200">
+                {result.stats.reductionPercent}% More Concise
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={handleCopyAll}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-600 hover:bg-amber-500 text-white transition-colors cursor-pointer shadow-sm"
+            >
+              {copiedAll ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+              <span>{copiedAll ? 'Copied All!' : 'Copy Summary & Quiz'}</span>
+            </button>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            {/* Top 5 Key Takeaways */}
+            <div className="p-5 sm:p-6 rounded-[24px] bg-white dark:bg-[#121826] border border-slate-200/85 dark:border-white/10 shadow-sm space-y-4">
+              <div className="flex items-center justify-between border-b border-slate-100 dark:border-white/5 pb-3">
+                <h3 className="font-display font-bold text-sm sm:text-base text-slate-900 dark:text-slate-100 flex items-center gap-2">
+                  <Award className="w-4 h-4 text-amber-500" />
+                  Top Key Takeaways
+                </h3>
+                <span className="text-xs text-slate-400">
+                  {result.takeaways.length} Key Concepts
+                </span>
+              </div>
+
+              <div className="space-y-3">
+                {result.takeaways.map((takeaway, idx) => (
+                  <div
+                    key={idx}
+                    className="p-3.5 rounded-xl bg-slate-50 dark:bg-white/[0.02] border border-slate-200/70 dark:border-white/5 flex items-start gap-3"
+                  >
+                    <span className="w-6 h-6 rounded-lg bg-amber-500/10 text-amber-600 dark:text-amber-400 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">
+                      {idx + 1}
+                    </span>
+                    <p className="text-xs sm:text-sm text-slate-800 dark:text-slate-200 leading-relaxed">
+                      {takeaway}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Core Vocabulary Terms */}
+            <div className="p-5 sm:p-6 rounded-[24px] bg-white dark:bg-[#121826] border border-slate-200/85 dark:border-white/10 shadow-sm space-y-4">
+              <div className="flex items-center justify-between border-b border-slate-100 dark:border-white/5 pb-3">
+                <h3 className="font-display font-bold text-sm sm:text-base text-slate-900 dark:text-slate-100 flex items-center gap-2">
+                  <Zap className="w-4 h-4 text-amber-500" />
+                  Important Vocabulary & Key Terms
+                </h3>
+                <span className="text-xs text-slate-400">
+                  {result.vocabulary.length} High-Yield Terms
+                </span>
+              </div>
+
+              <div className="flex flex-wrap gap-2 pt-1">
+                {result.vocabulary.map((v, idx) => (
+                  <div
+                    key={idx}
+                    className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-slate-50 dark:bg-white/[0.04] border border-slate-200/70 dark:border-white/10 text-xs text-slate-800 dark:text-slate-200"
+                  >
+                    <span className="font-bold text-amber-600 dark:text-amber-400">
+                      {v.term}
+                    </span>
+                    <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-slate-200 dark:bg-white/10 text-slate-600 dark:text-slate-400 font-mono">
+                      {v.count}x
+                    </span>
+                  </div>
+                ))}
+              </div>
+
+              <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-white/[0.02] border border-slate-200/60 dark:border-white/5 text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+                💡 <strong>Exam Prep Tip:</strong> These vocabulary terms appear with highest thematic weight across the material. Build flashcards using these terms as test triggers.
+              </div>
+            </div>
+          </div>
+
+          {/* Interactive Practice Quiz (Active Recall) */}
+          <div className="p-5 sm:p-7 rounded-[24px] bg-white dark:bg-[#121826] border border-slate-200/85 dark:border-white/10 shadow-sm space-y-5">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 dark:border-white/5 pb-4">
+              <div>
+                <h3 className="font-display font-bold text-base sm:text-lg text-slate-900 dark:text-slate-100 flex items-center gap-2">
+                  <CheckCircle2 className="w-5 h-5 text-emerald-500" />
+                  Interactive Active Recall Quiz (Fill-in-the-Blank)
+                </h3>
+                <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+                  Test your comprehension before looking at the answers. Click "Reveal Answer" to check your memory.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  const allRevealed = Object.keys(revealedAnswers).length === result.questions.length &&
+                    Object.values(revealedAnswers).every(Boolean);
+                  const nextState: Record<number, boolean> = {};
+                  result.questions.forEach((_, i) => {
+                    nextState[i] = !allRevealed;
+                  });
+                  setRevealedAnswers(nextState);
+                }}
+                className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 hover:underline"
+              >
+                Toggle All Answers
+              </button>
+            </div>
+
+            <div className="space-y-4">
+              {result.questions.map((q, idx) => {
+                const isRevealed = Boolean(revealedAnswers[idx]);
+                return (
+                  <div
+                    key={idx}
+                    className="p-4 sm:p-5 rounded-2xl bg-slate-50 dark:bg-white/[0.02] border border-slate-200/70 dark:border-white/5 space-y-3 transition-colors"
+                  >
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="flex items-start gap-3">
+                        <span className="w-6 h-6 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">
+                          {idx + 1}
+                        </span>
+                        <p className="text-xs sm:text-sm text-slate-800 dark:text-slate-100 font-medium leading-relaxed">
+                          {q.question}
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => toggleAnswer(idx)}
+                        className={`px-3 py-1.5 rounded-xl text-xs font-semibold shrink-0 transition-colors cursor-pointer ${
+                          isRevealed
+                            ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20'
+                            : 'bg-slate-200 dark:bg-white/10 text-slate-700 dark:text-slate-300 hover:bg-emerald-500 hover:text-white'
+                        }`}
+                      >
+                        {isRevealed ? 'Hide Answer' : 'Reveal Answer'}
+                      </button>
+                    </div>
+
+                    {isRevealed && (
+                      <div className="mt-2 p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-xs space-y-1 animate-fadeIn">
+                        <div className="flex items-center gap-2 font-bold text-emerald-700 dark:text-emerald-300">
+                          <Check className="w-3.5 h-3.5" />
+                          <span>Correct Answer: {q.answer}</span>
+                        </div>
+                        <p className="text-slate-600 dark:text-slate-400 italic">
+                          "{q.originalSentence}"
+                        </p>
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* 300+ Word Educational SEO Guide on Active Recall & Extractive Summarization */}
+      <article className="rounded-[24px] bg-white dark:bg-[#121826] border border-slate-200/85 dark:border-white/10 p-6 sm:p-8 space-y-4 text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+        <h3 className="font-display font-bold text-lg sm:text-xl text-slate-900 dark:text-slate-100">
+          The Science of Active Recall & Extractive Summarization for High-Performance Learning
+        </h3>
+        <p>
+          Passive reading and repetitive re-highlighting are among the least effective study methodologies according to cognitive psychology. Research spearheaded by cognitive scientists Dr. Henry Roediger and Dr. Mark McDaniel demonstrates that <strong>Active Recall</strong>—the rigorous cognitive effort to retrieve information from memory without looking at notes—produces up to <strong>300% greater long-term memory retention</strong> compared to passive rereading. When students force neural pathways to reconstruct concepts (such as solving fill-in-the-blank practice prompts), synaptic connections are physically fortified through neuroplastic consolidation.
+        </p>
+        <p>
+          Unlike black-box generative AI models that risk inventing "hallucinations" or subtly distorting factual dates and scientific equations, <strong>extractive text summarization</strong> operates through mathematical sentence scoring. By analyzing word frequency distributions, phrase centrality, and positional importance, the algorithm extracts verbatim, high-salience propositions directly from your primary source text. This guarantees mathematical and factual accuracy—vital for rigorous disciplines such as medical anatomy, jurisprudence, organic chemistry, and computer science.
+        </p>
+        <p>
+          To maximize academic performance, combine this tool with the <strong>Leitner Spaced Repetition Box</strong>: test yourself on the auto-generated practice quiz 24 hours after your lecture, then again on Day 3, Day 7, and Day 21. By converting passive lecture transcripts into actionable active-recall tests with zero data privacy concerns, Gerd Hub empowers students, researchers, and engineers worldwide to master complex knowledge domains with peak cognitive efficiency.
+        </p>
+      </article>
+    </div>
+  );
+};
+
+// ---------------------------------------------------------------------------
 // Main FreeToolsHub Component with Navigation Tabs
 // ---------------------------------------------------------------------------
 export const FreeToolsHub: React.FC<FreeToolsHubProps> = ({
@@ -1536,6 +2085,27 @@ export const FreeToolsHub: React.FC<FreeToolsHubProps> = ({
         icon: <FileText className="w-5 h-5 text-sky-500" />,
       },
       {
+        id: 'text-summarizer',
+        title: pickLangText(
+          lang,
+          'Notes Summarizer & Quiz',
+          'የማስታወሻ ማጠቃለያ እና ጥያቄዎች',
+          'ملخص الملاحظات ومولد الاختبارات',
+          'Cuunfaa Qabxii fi Gaaffilee',
+          'መጠቃለሊ መዘክርን ሕቶታትን'
+        ),
+        description: pickLangText(
+          lang,
+          'Extractive sentence scoring, core vocabulary & active recall practice cards.',
+          'አስፈላጊ ነጥቦችን ማውጣት፣ የቃላት ትንተና እና የፈተና ጥያቄዎች ማዘጋጃ።',
+          'تلخيص استخراجي دقيق ومفردات أساسية وبطاقات أسئلة استرجاع نشط.',
+          'Qabxiiwwan ijoo baasuu fi gaaffilee shaakalaa qopheessuu.',
+          'ቀንዲ ነጥብታት ምውጻእን ናይ ልምምድ ሕቶታት ምድላውን።'
+        ),
+        badge: 'Active Recall',
+        icon: <BookOpen className="w-5 h-5 text-amber-500" />,
+      },
+      {
         id: 'ai-background-remover',
         title: pickLangText(
           lang,
@@ -1597,8 +2167,8 @@ export const FreeToolsHub: React.FC<FreeToolsHubProps> = ({
         </div>
       </div>
 
-      {/* 4-Tool Switcher Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+      {/* 5-Tool Switcher Cards */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-3">
         {toolsList.map((tool) => {
           const isActive = activeToolId === tool.id;
           return (
@@ -1659,6 +2229,10 @@ export const FreeToolsHub: React.FC<FreeToolsHubProps> = ({
 
         {activeToolId === 'word-counter' && (
           <WordCounterTool lang={lang} onToast={onToast} />
+        )}
+
+        {activeToolId === 'text-summarizer' && (
+          <TextSummarizerTool lang={lang} onToast={onToast} />
         )}
 
         {activeToolId === 'ai-background-remover' && (

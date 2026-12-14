@@ -5,6 +5,7 @@ import {
   CheckCircle2,
   Copy,
   ExternalLink,
+  FileCode2,
   FileQuestion,
   FileText,
   Heart,
@@ -44,7 +45,9 @@ import {
   buildReferralLeaderboard,
   DEFAULT_AD_CONFIGS,
   deleteHubRecord,
+  deleteTemplateItem,
   fetchReferralVisits,
+  fetchTemplates,
   getAdminReferralCode,
   getAdminSession,
   isDemoMode,
@@ -53,6 +56,7 @@ import {
   saveBookPost,
   saveMediaPost,
   saveNewsPost,
+  saveTemplateItem,
   signInAdmin,
   signOutAdmin,
   uploadAssetFile,
@@ -78,6 +82,7 @@ import {
   SupportSettings,
   SupporterPledge,
   SiteFeatures,
+  TemplateItem,
   DEFAULT_SITE_FEATURES,
 } from '../types';
 import {
@@ -275,6 +280,179 @@ export const AdminStudioModal: React.FC<AdminStudioModalProps> = ({
     } catch (err) {
       onToast(err instanceof Error ? err.message : 'Failed to update feature', 'error');
     }
+  };
+
+  // JSON Templates state
+  const [templates, setTemplates] = useState<TemplateItem[]>([]);
+  const [loadingTemplates, setLoadingTemplates] = useState(false);
+  const [editingTemplateId, setEditingTemplateId] = useState<string | null>(null);
+  const [templateTitle, setTemplateTitle] = useState('');
+  const [templateSlug, setTemplateSlug] = useState('');
+  const [templateFileName, setTemplateFileName] = useState('');
+  const [templateSizeKb, setTemplateSizeKb] = useState<number>(24);
+  const [templateDescription, setTemplateDescription] = useState('');
+  const [templateJsonContent, setTemplateJsonContent] = useState('');
+  const [jsonValidationError, setJsonValidationError] = useState<string | null>(null);
+  const [savingTemplate, setSavingTemplate] = useState(false);
+  const [copiedTemplateSlug, setCopiedTemplateSlug] = useState<string | null>(null);
+
+  const slugify = (text: string) =>
+    text
+      .toLowerCase()
+      .trim()
+      .replace(/[^\w\s-]/g, '')
+      .replace(/[\s_-]+/g, '-')
+      .replace(/^-+|-+$/g, '');
+
+  const loadTemplates = useCallback(async () => {
+    setLoadingTemplates(true);
+    try {
+      const items = await fetchTemplates();
+      setTemplates(items);
+    } catch (err) {
+      console.error('Failed to load templates:', err);
+    } finally {
+      setLoadingTemplates(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (isAdminAuthorized && tab === AdminStudioTab.Templates) {
+      void loadTemplates();
+    }
+  }, [isAdminAuthorized, tab, loadTemplates]);
+
+  const handleResetTemplateForm = () => {
+    setEditingTemplateId(null);
+    setTemplateTitle('');
+    setTemplateSlug('');
+    setTemplateFileName('');
+    setTemplateSizeKb(24);
+    setTemplateDescription('');
+    setTemplateJsonContent('');
+    setJsonValidationError(null);
+  };
+
+  const handleEditTemplate = (tpl: TemplateItem) => {
+    setEditingTemplateId(tpl.id);
+    setTemplateTitle(tpl.title);
+    setTemplateSlug(tpl.slug);
+    setTemplateFileName(tpl.file_name);
+    setTemplateSizeKb(tpl.size_kb || 24);
+    setTemplateDescription(tpl.description || '');
+    setTemplateJsonContent(tpl.json_content || '');
+    setJsonValidationError(null);
+  };
+
+  const handleJsonFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    const fileName = file.name;
+    const sizeKb = Math.max(1, Math.round(file.size / 1024));
+    setTemplateFileName(fileName);
+    setTemplateSizeKb(sizeKb);
+
+    if (!templateTitle) {
+      const inferredTitle = fileName.replace(/\.json$/i, '').replace(/[-_]+/g, ' ');
+      setTemplateTitle(inferredTitle);
+      if (!templateSlug) {
+        setTemplateSlug(slugify(inferredTitle));
+      }
+    }
+
+    const reader = new FileReader();
+    reader.onload = (event) => {
+      const content = String(event.target?.result ?? '');
+      setTemplateJsonContent(content);
+      try {
+        JSON.parse(content);
+        setJsonValidationError(null);
+        onToast(`Loaded ${fileName} (${sizeKb} KB)`, 'success');
+      } catch (err) {
+        setJsonValidationError(err instanceof Error ? err.message : 'Invalid JSON syntax');
+        onToast('File loaded with JSON syntax errors', 'error');
+      }
+    };
+    reader.onerror = () => {
+      onToast('Failed to read file', 'error');
+    };
+    reader.readAsText(file);
+    e.target.value = '';
+  };
+
+  const handleSubmitTemplate = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!templateTitle.trim()) {
+      onToast('Template title is required', 'error');
+      return;
+    }
+    const slug = slugify(templateSlug || templateTitle);
+    if (!slug) {
+      onToast('Valid template slug is required', 'error');
+      return;
+    }
+    const fileName = templateFileName.trim() || `${slug}.json`;
+
+    // Validate JSON syntax
+    try {
+      JSON.parse(templateJsonContent || '{}');
+      setJsonValidationError(null);
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Invalid JSON syntax';
+      setJsonValidationError(msg);
+      onToast(`JSON Syntax Error: ${msg}`, 'error');
+      return;
+    }
+
+    setSavingTemplate(true);
+    try {
+      const payload: Omit<TemplateItem, 'id' | 'created_at'> & { id?: string } = {
+        title: templateTitle.trim(),
+        slug,
+        file_name: fileName,
+        size_kb: templateSizeKb || 24,
+        description: templateDescription.trim(),
+        json_content: templateJsonContent.trim() || '{}',
+      };
+      if (editingTemplateId) {
+        payload.id = editingTemplateId;
+      }
+
+      await saveTemplateItem(payload);
+      onToast(
+        editingTemplateId ? 'Template updated successfully' : 'New template published',
+        'success'
+      );
+      handleResetTemplateForm();
+      await loadTemplates();
+    } catch (err) {
+      onToast(err instanceof Error ? err.message : 'Failed to save template', 'error');
+    } finally {
+      setSavingTemplate(false);
+    }
+  };
+
+  const handleDeleteTemplate = async (id: string, title: string) => {
+    if (!window.confirm(`Delete template "${title}"? This cannot be undone.`)) return;
+    try {
+      await deleteTemplateItem(id);
+      onToast(`Deleted template "${title}"`, 'success');
+      await loadTemplates();
+      if (editingTemplateId === id) {
+        handleResetTemplateForm();
+      }
+    } catch (err) {
+      onToast(err instanceof Error ? err.message : 'Failed to delete template', 'error');
+    }
+  };
+
+  const handleCopyDownloadUrl = (slug: string) => {
+    const url = `${window.location.origin}/download/${slug}`;
+    void navigator.clipboard.writeText(url);
+    setCopiedTemplateSlug(slug);
+    onToast(`Copied download URL: /download/${slug}`, 'success');
+    setTimeout(() => setCopiedTemplateSlug(null), 2500);
   };
 
   // Ad Manager drafts state
@@ -1291,6 +1469,10 @@ export const AdminStudioModal: React.FC<AdminStudioModalProps> = ({
     {
       id: AdminStudioTab.Ads,
       label: t.adminTabAds,
+    },
+    {
+      id: AdminStudioTab.Templates,
+      label: `Templates (${templates.length})`,
     },
     {
       id: AdminStudioTab.Features,
@@ -3751,6 +3933,346 @@ export const AdminStudioModal: React.FC<AdminStudioModalProps> = ({
                     </span>
                   </label>
                 </div>
+              </div>
+            </div>
+          )}
+
+          {tab === AdminStudioTab.Templates && (
+            <div className="space-y-6">
+              {/* Header card */}
+              <div className="p-5 sm:p-6 rounded-2xl bg-white dark:bg-white/[0.03] border border-slate-200/80 dark:border-white/10 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div className="flex items-start gap-3.5">
+                  <div className="w-10 h-10 rounded-xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center shrink-0 text-emerald-600 dark:text-emerald-400">
+                    <FileCode2 className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <h3 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                      JSON Workflow & Agent Templates
+                      <span className="text-xs px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 font-semibold border border-emerald-500/20">
+                        {templates.length} Active
+                      </span>
+                    </h3>
+                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 max-w-xl leading-relaxed">
+                      Publish downloadable n8n, LangChain, or AI automation JSON workflows. Each template automatically gets an AdSense-safe 10-second countdown landing page at <code className="text-emerald-600 dark:text-emerald-400 font-mono">/download/:slug</code>.
+                    </p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => void loadTemplates()}
+                  disabled={loadingTemplates}
+                  className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-white/5 dark:hover:bg-white/10 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-white/10 transition-colors shrink-0 self-start sm:self-center"
+                >
+                  <RefreshCw className={`w-3.5 h-3.5 ${loadingTemplates ? 'animate-spin' : ''}`} />
+                  Refresh
+                </button>
+              </div>
+
+              {/* Template Editor Form */}
+              <div className="p-5 sm:p-6 rounded-2xl bg-white dark:bg-white/[0.03] border border-slate-200/80 dark:border-white/10 shadow-sm space-y-4">
+                <div className="flex items-center justify-between border-b border-slate-100 dark:border-white/5 pb-3">
+                  <h4 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
+                    {editingTemplateId ? (
+                      <>
+                        <Pencil className="w-4 h-4 text-amber-500" />
+                        Edit Template
+                      </>
+                    ) : (
+                      <>
+                        <Plus className="w-4 h-4 text-emerald-500" />
+                        Publish New JSON Template
+                      </>
+                    )}
+                  </h4>
+                  {editingTemplateId && (
+                    <button
+                      type="button"
+                      onClick={handleResetTemplateForm}
+                      className="text-xs text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors"
+                    >
+                      Cancel Edit
+                    </button>
+                  )}
+                </div>
+
+                <form onSubmit={handleSubmitTemplate} className="space-y-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+                        Template Title <span className="text-rose-500">*</span>
+                      </label>
+                      <input
+                        type="text"
+                        required
+                        value={templateTitle}
+                        onChange={(e) => {
+                          const val = e.target.value;
+                          setTemplateTitle(val);
+                          if (!editingTemplateId && !templateSlug) {
+                            setTemplateSlug(slugify(val));
+                          }
+                        }}
+                        placeholder="e.g. Telegram AI Summarizer Bot"
+                        className="w-full px-3.5 py-2.5 rounded-xl text-xs bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+                        URL Slug <span className="text-rose-500">*</span>
+                      </label>
+                      <input
+                        type="text"
+                        required
+                        value={templateSlug}
+                        onChange={(e) => setTemplateSlug(slugify(e.target.value))}
+                        placeholder="e.g. telegram-ai-summarizer-bot"
+                        className="w-full px-3.5 py-2.5 rounded-xl text-xs font-mono bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500"
+                      />
+                      <p className="text-[11px] text-slate-400 mt-1">
+                        Download URL: <code className="text-emerald-600 dark:text-emerald-400">/download/{templateSlug || 'slug'}</code>
+                      </p>
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+                        Download File Name (.json)
+                      </label>
+                      <input
+                        type="text"
+                        value={templateFileName}
+                        onChange={(e) => setTemplateFileName(e.target.value)}
+                        placeholder="e.g. GerdHub-Telegram-AI-Summarizer-v1.json"
+                        className="w-full px-3.5 py-2.5 rounded-xl text-xs font-mono bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+                        Estimated File Size (KB)
+                      </label>
+                      <input
+                        type="number"
+                        min={1}
+                        value={templateSizeKb}
+                        onChange={(e) => setTemplateSizeKb(parseInt(e.target.value, 10) || 1)}
+                        className="w-full px-3.5 py-2.5 rounded-xl text-xs bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500"
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+                      Template Description & Features
+                    </label>
+                    <textarea
+                      rows={2}
+                      value={templateDescription}
+                      onChange={(e) => setTemplateDescription(e.target.value)}
+                      placeholder="Briefly describe what this workflow accomplishes, prerequisites, and integration keys needed..."
+                      className="w-full px-3.5 py-2.5 rounded-xl text-xs bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-white/10 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500"
+                    />
+                  </div>
+
+                  {/* File Upload / Import JSON */}
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-xl bg-slate-50 dark:bg-white/[0.02] border border-slate-200/80 dark:border-white/5">
+                    <div>
+                      <span className="text-xs font-bold text-slate-900 dark:text-white block">
+                        Import From File
+                      </span>
+                      <span className="text-[11px] text-slate-500 dark:text-slate-400">
+                        Upload any existing .json workflow file to auto-populate filename, size, and code.
+                      </span>
+                    </div>
+                    <label className="inline-flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold bg-emerald-500 hover:bg-emerald-600 text-white cursor-pointer transition-colors shrink-0">
+                      <FileCode2 className="w-3.5 h-3.5" />
+                      Browse .json
+                      <input
+                        type="file"
+                        accept=".json,application/json"
+                        onChange={handleJsonFileUpload}
+                        className="hidden"
+                      />
+                    </label>
+                  </div>
+
+                  {/* Raw JSON Editor */}
+                  <div>
+                    <div className="flex items-center justify-between mb-1.5">
+                      <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">
+                        Raw JSON Workflow Content <span className="text-rose-500">*</span>
+                      </label>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          try {
+                            const parsed = JSON.parse(templateJsonContent || '{}');
+                            setTemplateJsonContent(JSON.stringify(parsed, null, 2));
+                            setJsonValidationError(null);
+                            onToast('JSON formatted successfully', 'success');
+                          } catch (err) {
+                            onToast('Cannot format invalid JSON', 'error');
+                          }
+                        }}
+                        className="text-[11px] text-emerald-600 dark:text-emerald-400 hover:underline font-medium"
+                      >
+                        Format / Prettify
+                      </button>
+                    </div>
+                    <textarea
+                      rows={8}
+                      required
+                      value={templateJsonContent}
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        setTemplateJsonContent(val);
+                        if (!val.trim()) {
+                          setJsonValidationError(null);
+                          return;
+                        }
+                        try {
+                          JSON.parse(val);
+                          setJsonValidationError(null);
+                        } catch (err) {
+                          setJsonValidationError(err instanceof Error ? err.message : 'Invalid JSON');
+                        }
+                      }}
+                      placeholder='{ "name": "My Workflow", "nodes": [...] }'
+                      className="w-full px-3.5 py-2.5 rounded-xl text-xs font-mono bg-slate-900 text-emerald-300 border border-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 leading-relaxed"
+                    />
+                    {jsonValidationError && (
+                      <div className="mt-1.5 p-2 rounded-lg bg-rose-500/10 border border-rose-500/20 text-rose-600 dark:text-rose-400 text-xs">
+                        ⚠️ JSON Syntax Error: {jsonValidationError}
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="flex items-center justify-end gap-3 pt-2">
+                    {editingTemplateId && (
+                      <button
+                        type="button"
+                        onClick={handleResetTemplateForm}
+                        className="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/5 transition-colors"
+                      >
+                        Cancel
+                      </button>
+                    )}
+                    <button
+                      type="submit"
+                      disabled={savingTemplate || Boolean(jsonValidationError)}
+                      className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-500 active:scale-95 disabled:opacity-50 transition-all shadow-md shadow-emerald-600/20"
+                    >
+                      {savingTemplate ? (
+                        <>
+                          <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                          Saving...
+                        </>
+                      ) : (
+                        <>
+                          <CheckCircle2 className="w-3.5 h-3.5" />
+                          {editingTemplateId ? 'Update Template' : 'Publish Template'}
+                        </>
+                      )}
+                    </button>
+                  </div>
+                </form>
+              </div>
+
+              {/* Published Templates List */}
+              <div className="p-5 sm:p-6 rounded-2xl bg-white dark:bg-white/[0.03] border border-slate-200/80 dark:border-white/10 shadow-sm space-y-3">
+                <h4 className="text-sm font-bold text-slate-900 dark:text-white flex items-center justify-between">
+                  <span>Available Templates ({templates.length})</span>
+                  <span className="text-[11px] text-slate-400 font-normal">
+                    Direct landing links for articles & external sharing
+                  </span>
+                </h4>
+
+                {templates.length === 0 ? (
+                  <div className="text-center py-8 text-xs text-slate-400">
+                    No templates published yet. Fill out the form above to add your first JSON workflow!
+                  </div>
+                ) : (
+                  <div className="space-y-3 pt-1">
+                    {templates.map((tpl) => (
+                      <div
+                        key={tpl.id}
+                        className="p-4 rounded-xl bg-slate-50 dark:bg-white/[0.02] border border-slate-200/70 dark:border-white/5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:border-emerald-500/30 transition-colors"
+                      >
+                        <div className="min-w-0 space-y-1">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <h5 className="text-xs font-bold text-slate-900 dark:text-white truncate">
+                              {tpl.title}
+                            </h5>
+                            <span className="text-[10px] px-2 py-0.5 rounded-full font-mono bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 font-semibold">
+                              /download/{tpl.slug}
+                            </span>
+                            <span className="text-[10px] px-2 py-0.5 rounded-full bg-slate-200 dark:bg-white/10 text-slate-700 dark:text-slate-300 font-mono">
+                              {tpl.size_kb} KB
+                            </span>
+                          </div>
+                          <p className="text-[11px] text-slate-500 dark:text-slate-400 font-mono truncate">
+                            File: {tpl.file_name}
+                          </p>
+                          {tpl.description && (
+                            <p className="text-[11px] text-slate-600 dark:text-slate-300 line-clamp-1">
+                              {tpl.description}
+                            </p>
+                          )}
+                        </div>
+
+                        <div className="flex items-center gap-2 shrink-0 self-end sm:self-center">
+                          <button
+                            type="button"
+                            onClick={() => handleCopyDownloadUrl(tpl.slug)}
+                            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-200 hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors"
+                            title="Copy Landing Page URL"
+                          >
+                            {copiedTemplateSlug === tpl.slug ? (
+                              <>
+                                <CheckCircle2 className="w-3 h-3 text-emerald-500" />
+                                <span className="text-emerald-600 dark:text-emerald-400">Copied</span>
+                              </>
+                            ) : (
+                              <>
+                                <Copy className="w-3 h-3" />
+                                <span>Copy Link</span>
+                              </>
+                            )}
+                          </button>
+
+                          <a
+                            href={`/download/${tpl.slug}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 text-slate-700 dark:text-slate-200 hover:text-cyan-500 dark:hover:text-cyan-400 transition-colors"
+                            title="Preview Landing Page"
+                          >
+                            <ExternalLink className="w-3 h-3" />
+                            <span>Preview</span>
+                          </a>
+
+                          <button
+                            type="button"
+                            onClick={() => handleEditTemplate(tpl)}
+                            className="p-1.5 rounded-lg text-slate-400 hover:text-amber-500 dark:hover:text-amber-400 hover:bg-slate-100 dark:hover:bg-white/5 transition-colors"
+                            title="Edit Template"
+                          >
+                            <Pencil className="w-3.5 h-3.5" />
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={() => void handleDeleteTemplate(tpl.id, tpl.title)}
+                            className="p-1.5 rounded-lg text-slate-400 hover:text-rose-500 dark:hover:text-rose-400 hover:bg-slate-100 dark:hover:bg-white/5 transition-colors"
+                            title="Delete Template"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
             </div>
           )}

@@ -28,6 +28,7 @@ export enum AdminStudioTab {
   Support = 'support',
   Requests = 'requests',
   Features = 'features',
+  Templates = 'templates',
 }
 
 export type SocialPlatformId = 'x' | 'linkedin' | 'facebook';
@@ -466,3 +467,15 @@ export const DEFAULT_SITE_FEATURES: SiteFeatures = {
   community_requests: true,
   user_comments: true,
 };
+
+export interface TemplateItem {
+  id: string;
+  title: string;
+  slug: string;
+  file_name: string;
+  size_kb: number;
+  description?: string;
+  json_content: string;
+  created_at?: string;
+}
+

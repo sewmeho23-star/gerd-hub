@@ -8,6 +8,7 @@ import {
   NewsItem,
   ReferralLeaderboardEntry,
   ReferralVisit,
+  TemplateItem,
 } from '../types';
 import {
   safeClone,
@@ -30,6 +31,7 @@ export const CACHE_KEYS = {
   adConfigs: 'gerd_hub_ad_configs_v2',
   catalogSnapshot: 'gerd_hub_catalog_snapshot_v2',
   adminSession: 'gerd_hub_admin_session_v2',
+  templates: 'gerd_hub_templates_v2',
 };
 
 const ACTIVE_SESSION_REF_KEY = 'gerd_hub_active_ref_code_v1';
@@ -1163,3 +1165,265 @@ export function clearAppLocalCache(): void {
     // Ignore storage clear errors
   }
 }
+
+// ---------------------------------------------------------------------------
+// Permanent Templates (JSON) Repository
+// ---------------------------------------------------------------------------
+
+export const DEFAULT_TEMPLATES: TemplateItem[] = [
+  {
+    id: 'tpl-rag-pdf-agent',
+    title: 'Autonomous RAG PDF Knowledge Agent',
+    slug: 'rag-pdf-agent-template',
+    file_name: 'GerdHub-RAG-PDF-Agent-v1.json',
+    size_kb: 24,
+    description:
+      'Complete autonomous n8n workflow for parsing multi-page PDF documents, generating vector embeddings, and executing conversational question-answering via OpenAI or Ollama.',
+    json_content: JSON.stringify(
+      {
+        name: 'GerdHub - Autonomous RAG PDF Knowledge Agent',
+        nodes: [
+          {
+            parameters: {},
+            id: '1c7d24e1-7d12-4f36-9e11-8a9d63c5e001',
+            name: 'When clicking ‘Test workflow’',
+            type: 'n8n-nodes-base.manualTrigger',
+            typeVersion: 1,
+            position: [240, 300],
+          },
+          {
+            parameters: { operation: 'download', fileId: { __rl: true, value: 'SAMPLE_PDF_DRIVE_ID', mode: 'id' } },
+            id: '2e8f35a2-8e23-4a47-af22-9b0e74d6f002',
+            name: 'Google Drive / Local PDF Source',
+            type: 'n8n-nodes-base.googleDrive',
+            typeVersion: 3,
+            position: [460, 300],
+          },
+          {
+            parameters: { dataType: 'binary', binaryPropertyName: 'data' },
+            id: '3f9a46b3-9f34-4b58-b033-0c1f85e7a003',
+            name: 'PDF Document Loader',
+            type: '@n8n/n8n-nodes-langchain.documentDefaultDataLoader',
+            typeVersion: 1,
+            position: [700, 300],
+          },
+          {
+            parameters: { chunkSize: 1000, chunkOverlap: 200, separators: ['\n\n', '\n', ' ', ''] },
+            id: '4a0b57c4-a045-4c69-c144-1d2a96f8b004',
+            name: 'Recursive Character Text Splitter',
+            type: '@n8n/n8n-nodes-langchain.textSplitterRecursiveCharacterTextSplitter',
+            typeVersion: 1,
+            position: [920, 300],
+          },
+          {
+            parameters: { model: 'text-embedding-3-small', options: {} },
+            id: '5b1c68d5-b156-4d7a-d255-2e3b07a9c005',
+            name: 'OpenAI / Ollama Embeddings',
+            type: '@n8n/n8n-nodes-langchain.embeddingsOpenAi',
+            typeVersion: 1.1,
+            position: [1140, 480],
+          },
+          {
+            parameters: { memory: 'inMemory' },
+            id: '6c2d79e6-c267-4e8b-e366-3f4c18b0d006',
+            name: 'In-Memory Vector Store',
+            type: '@n8n/n8n-nodes-langchain.vectorStoreInMemory',
+            typeVersion: 1,
+            position: [1140, 300],
+          },
+          {
+            parameters: { prompt: 'Answer user queries strictly based on the retrieved PDF document context.' },
+            id: '7d3e80f7-d378-4f9c-f477-4a5d29c1e007',
+            name: 'Question & Answer Chain',
+            type: '@n8n/n8n-nodes-langchain.chainLlm',
+            typeVersion: 1.4,
+            position: [1380, 300],
+          },
+        ],
+        connections: {
+          'When clicking ‘Test workflow’': { main: [[{ node: 'Google Drive / Local PDF Source', type: 'main', index: 0 }]] },
+          'Google Drive / Local PDF Source': { main: [[{ node: 'PDF Document Loader', type: 'main', index: 0 }]] },
+          'PDF Document Loader': { main: [[{ node: 'Recursive Character Text Splitter', type: 'main', index: 0 }]] },
+          'Recursive Character Text Splitter': { main: [[{ node: 'In-Memory Vector Store', type: 'main', index: 0 }]] },
+          'OpenAI / Ollama Embeddings': { ai_embedding: [[{ node: 'In-Memory Vector Store', type: 'ai_embedding', index: 0 }]] },
+          'In-Memory Vector Store': { main: [[{ node: 'Question & Answer Chain', type: 'main', index: 0 }]] },
+        },
+      },
+      null,
+      2
+    ),
+    created_at: '2026-12-08T00:00:00Z',
+  },
+  {
+    id: 'tpl-telegram-ai-bot',
+    title: 'Telegram AI Document Summarizer Bot',
+    slug: 'telegram-ai-summarizer-bot',
+    file_name: 'GerdHub-Telegram-AI-Summarizer-v1.json',
+    size_kb: 18,
+    description:
+      'Production n8n Telegram webhook bot that listens for uploaded PDF and audio notes, extracts core concepts with Gemini/Claude, and replies with structured study bullet points.',
+    json_content: JSON.stringify(
+      {
+        name: 'GerdHub - Telegram AI Document Summarizer Bot',
+        nodes: [
+          {
+            parameters: { updates: ['message'] },
+            id: 'tg-trigger-1',
+            name: 'Telegram Trigger',
+            type: 'n8n-nodes-base.telegramTrigger',
+            typeVersion: 1,
+            position: [240, 300],
+          },
+          {
+            parameters: { operation: 'get' },
+            id: 'tg-download-2',
+            name: 'Download Document',
+            type: 'n8n-nodes-base.telegram',
+            typeVersion: 1.2,
+            position: [460, 300],
+          },
+          {
+            parameters: { prompt: 'Extract core concepts and bulleted key takeaways from the document.' },
+            id: 'llm-summarize-3',
+            name: 'AI Summarizer Engine',
+            type: '@n8n/n8n-nodes-langchain.chainLlm',
+            typeVersion: 1.4,
+            position: [700, 300],
+          },
+          {
+            parameters: { chatId: '={{ $json.chat.id }}', text: '={{ $json.output }}' },
+            id: 'tg-reply-4',
+            name: 'Send Telegram Summary',
+            type: 'n8n-nodes-base.telegram',
+            typeVersion: 1.2,
+            position: [940, 300],
+          },
+        ],
+        connections: {
+          'Telegram Trigger': { main: [[{ node: 'Download Document', type: 'main', index: 0 }]] },
+          'Download Document': { main: [[{ node: 'AI Summarizer Engine', type: 'main', index: 0 }]] },
+          'AI Summarizer Engine': { main: [[{ node: 'Send Telegram Summary', type: 'main', index: 0 }]] },
+        },
+      },
+      null,
+      2
+    ),
+    created_at: '2026-12-10T00:00:00Z',
+  },
+];
+
+function slugifyTemplate(text: string): string {
+  return String(text ?? '')
+    .normalize('NFKD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 80) || 'workflow-template';
+}
+
+export async function fetchTemplates(): Promise<TemplateItem[]> {
+  const local = readLocalList<TemplateItem>(CACHE_KEYS.templates, DEFAULT_TEMPLATES);
+  if (isDemoMode || !supabase) {
+    return local;
+  }
+  const client = supabase;
+  return dbQuery(
+    async () => {
+      const { data, error } = await client
+        .from('templates')
+        .select('*')
+        .order('created_at', { ascending: false });
+      if (error) {
+        console.warn('Supabase templates fetch failed, using local cache:', error.message);
+        return local;
+      }
+      const list = (data as TemplateItem[]) || [];
+      const merged = list.length > 0 ? list : local;
+      writeLocalList(CACHE_KEYS.templates, merged);
+      return merged;
+    },
+    local
+  );
+}
+
+export async function fetchTemplateBySlug(slug: string): Promise<TemplateItem | null> {
+  const cleanSlug = slugifyTemplate(slug);
+  const localList = readLocalList<TemplateItem>(CACHE_KEYS.templates, DEFAULT_TEMPLATES);
+  const localMatch = localList.find((t) => slugifyTemplate(t.slug) === cleanSlug);
+
+  if (isDemoMode || !supabase) {
+    return localMatch || null;
+  }
+  const client = supabase;
+  return dbQuery(
+    async () => {
+      const { data, error } = await client
+        .from('templates')
+        .select('*')
+        .eq('slug', cleanSlug)
+        .maybeSingle();
+      if (error) {
+        console.warn('Supabase fetchTemplateBySlug failed, using local fallback:', error.message);
+        return localMatch || null;
+      }
+      return (data as TemplateItem) || localMatch || null;
+    },
+    localMatch || null
+  );
+}
+
+export async function saveTemplateItem(
+  item: Omit<TemplateItem, 'id' | 'created_at'> & { id?: string; created_at?: string }
+): Promise<TemplateItem> {
+  await requireAuthorizedAdmin();
+
+  const slug = item.slug ? slugifyTemplate(item.slug) : slugifyTemplate(item.title);
+  const fileName = (item.file_name || `${slug}.json`).trim().replace(/[^a-zA-Z0-9._-]/g, '_');
+  const record: TemplateItem = {
+    id: item.id && UUID_RE.test(item.id) ? item.id : (typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : `tpl-${Date.now()}`),
+    title: sanitizePlainText(item.title, 200) || 'Untitled AI Template',
+    slug,
+    file_name: fileName.endsWith('.json') ? fileName : `${fileName}.json`,
+    size_kb: safeFinite(item.size_kb, 1),
+    description: sanitizeRichText(item.description || '', 2000),
+    json_content: typeof item.json_content === 'string' ? item.json_content : JSON.stringify(item.json_content, null, 2),
+    created_at: item.created_at || new Date().toISOString(),
+  };
+
+  const list = readLocalList<TemplateItem>(CACHE_KEYS.templates, DEFAULT_TEMPLATES);
+  const exists = list.some((t) => t.id === record.id || t.slug === record.slug);
+  const next = exists
+    ? list.map((t) => (t.id === record.id || t.slug === record.slug ? record : t))
+    : [record, ...list];
+  writeLocalList(CACHE_KEYS.templates, next);
+
+  if (isDemoMode || !supabase) {
+    return record;
+  }
+
+  const { data, error } = await supabase.from('templates').upsert(record).select().single();
+  if (error) {
+    console.warn('Supabase templates upsert error, saved locally:', error.message);
+    return record;
+  }
+  return data as TemplateItem;
+}
+
+export async function deleteTemplateItem(id: string): Promise<void> {
+  await requireAuthorizedAdmin();
+
+  const list = readLocalList<TemplateItem>(CACHE_KEYS.templates, DEFAULT_TEMPLATES);
+  const next = list.filter((t) => t.id !== id);
+  writeLocalList(CACHE_KEYS.templates, next);
+
+  if (isDemoMode || !supabase) {
+    return;
+  }
+
+  const { error } = await supabase.from('templates').delete().eq('id', id);
+  if (error) {
+    console.warn('Supabase deleteTemplateItem error, deleted locally:', error.message);
+  }
+}
+
